@@ -4,6 +4,9 @@ enum TaskColor { standard, blue, yellow, red }
 /// Status atual da task
 enum TaskStatus { active, completed, scheduled, archived }
 
+/// Ciclo de vida de uma rotina diária (Fase 5)
+enum RoutineLifecycleState { prepared, reviewed, started, closed }
+
 /// Divisão da rotina
 enum DivisionType { morning, afternoon, night, tomorrow }
 

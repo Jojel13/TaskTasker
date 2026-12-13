@@ -1,4 +1,5 @@
 import 'package:isar/isar.dart';
+import 'enums.dart';
 import 'routine_day.dart';
 
 part 'routine.g.dart';
@@ -16,6 +17,13 @@ class Routine {
   late DateTime date;
 
   late DateTime createdAt;
+
+  /// Estado do ciclo de vida da rotina (preparada, revisada, iniciada, encerrada)
+  @Enumerated(EnumType.name)
+  RoutineLifecycleState lifecycleState = RoutineLifecycleState.prepared;
+
+  /// True quando criada automaticamente no boot/retomada sem ação manual do usuário
+  bool autoPrepared = false;
 
   final days = IsarLinks<RoutineDay>();
 }

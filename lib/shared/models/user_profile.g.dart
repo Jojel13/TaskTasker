@@ -38,93 +38,153 @@ const UserProfileSchema = CollectionSchema(
       name: r'currentLevel',
       type: IsarType.long,
     ),
-    r'divisionAfternoonName': PropertySchema(
+    r'defaultSnoozeMinutes': PropertySchema(
       id: 4,
+      name: r'defaultSnoozeMinutes',
+      type: IsarType.long,
+    ),
+    r'divisionAfternoonName': PropertySchema(
+      id: 5,
       name: r'divisionAfternoonName',
       type: IsarType.string,
     ),
     r'divisionMorningName': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'divisionMorningName',
       type: IsarType.string,
     ),
     r'divisionNightName': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'divisionNightName',
       type: IsarType.string,
     ),
     r'divisionTomorrowName': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'divisionTomorrowName',
       type: IsarType.string,
     ),
+    r'eveningReviewEnabled': PropertySchema(
+      id: 9,
+      name: r'eveningReviewEnabled',
+      type: IsarType.bool,
+    ),
+    r'eveningReviewHour': PropertySchema(
+      id: 10,
+      name: r'eveningReviewHour',
+      type: IsarType.long,
+    ),
+    r'eveningReviewMinute': PropertySchema(
+      id: 11,
+      name: r'eveningReviewMinute',
+      type: IsarType.long,
+    ),
     r'lastOpenedDate': PropertySchema(
-      id: 8,
+      id: 12,
       name: r'lastOpenedDate',
       type: IsarType.dateTime,
     ),
     r'lastRoutineDate': PropertySchema(
-      id: 9,
+      id: 13,
       name: r'lastRoutineDate',
       type: IsarType.dateTime,
     ),
     r'lastWeekendInjection': PropertySchema(
-      id: 10,
+      id: 14,
       name: r'lastWeekendInjection',
       type: IsarType.dateTime,
     ),
     r'notifAfternoonOffsetMin': PropertySchema(
-      id: 11,
+      id: 15,
       name: r'notifAfternoonOffsetMin',
       type: IsarType.long,
     ),
     r'notifEnabled': PropertySchema(
-      id: 12,
+      id: 16,
       name: r'notifEnabled',
       type: IsarType.bool,
     ),
     r'notifMorningOffsetMin': PropertySchema(
-      id: 13,
+      id: 17,
       name: r'notifMorningOffsetMin',
       type: IsarType.long,
     ),
     r'notifNightOffsetMin': PropertySchema(
-      id: 14,
+      id: 18,
       name: r'notifNightOffsetMin',
       type: IsarType.long,
     ),
     r'notificationFrequencyHours': PropertySchema(
-      id: 15,
+      id: 19,
       name: r'notificationFrequencyHours',
       type: IsarType.long,
     ),
+    r'planningReminderDays': PropertySchema(
+      id: 20,
+      name: r'planningReminderDays',
+      type: IsarType.longList,
+    ),
+    r'planningReminderEnabled': PropertySchema(
+      id: 21,
+      name: r'planningReminderEnabled',
+      type: IsarType.bool,
+    ),
+    r'planningReminderHour': PropertySchema(
+      id: 22,
+      name: r'planningReminderHour',
+      type: IsarType.long,
+    ),
+    r'planningReminderMinute': PropertySchema(
+      id: 23,
+      name: r'planningReminderMinute',
+      type: IsarType.long,
+    ),
+    r'planningReminderSound': PropertySchema(
+      id: 24,
+      name: r'planningReminderSound',
+      type: IsarType.bool,
+    ),
+    r'quietHoursEnabled': PropertySchema(
+      id: 25,
+      name: r'quietHoursEnabled',
+      type: IsarType.bool,
+    ),
+    r'quietHoursEndHour': PropertySchema(
+      id: 26,
+      name: r'quietHoursEndHour',
+      type: IsarType.long,
+    ),
+    r'quietHoursStartHour': PropertySchema(
+      id: 27,
+      name: r'quietHoursStartHour',
+      type: IsarType.long,
+    ),
     r'routineName': PropertySchema(
-      id: 16,
+      id: 28,
       name: r'routineName',
       type: IsarType.string,
     ),
     r'schemaVersion': PropertySchema(
-      id: 17,
+      id: 29,
       name: r'schemaVersion',
       type: IsarType.long,
     ),
     r'streakDays': PropertySchema(
-      id: 18,
+      id: 30,
       name: r'streakDays',
       type: IsarType.long,
     ),
     r'streakRecord': PropertySchema(
-      id: 19,
+      id: 31,
       name: r'streakRecord',
       type: IsarType.long,
     ),
     r'totalXP': PropertySchema(
-      id: 20,
+      id: 32,
       name: r'totalXP',
       type: IsarType.long,
     ),
     r'useBrightnessOverride': PropertySchema(
-      id: 21,
+      id: 33,
       name: r'useBrightnessOverride',
       type: IsarType.bool,
     )
@@ -153,6 +213,7 @@ int _userProfileEstimateSize(
   bytesCount += 3 + object.divisionMorningName.length * 3;
   bytesCount += 3 + object.divisionNightName.length * 3;
   bytesCount += 3 + object.divisionTomorrowName.length * 3;
+  bytesCount += 3 + object.planningReminderDays.length * 8;
   bytesCount += 3 + object.routineName.length * 3;
   return bytesCount;
 }
@@ -167,24 +228,36 @@ void _userProfileSerialize(
   writer.writeByte(offsets[1], object.appTheme.index);
   writer.writeBool(offsets[2], object.brightnessOverride);
   writer.writeLong(offsets[3], object.currentLevel);
-  writer.writeString(offsets[4], object.divisionAfternoonName);
-  writer.writeString(offsets[5], object.divisionMorningName);
-  writer.writeString(offsets[6], object.divisionNightName);
-  writer.writeString(offsets[7], object.divisionTomorrowName);
-  writer.writeDateTime(offsets[8], object.lastOpenedDate);
-  writer.writeDateTime(offsets[9], object.lastRoutineDate);
-  writer.writeDateTime(offsets[10], object.lastWeekendInjection);
-  writer.writeLong(offsets[11], object.notifAfternoonOffsetMin);
-  writer.writeBool(offsets[12], object.notifEnabled);
-  writer.writeLong(offsets[13], object.notifMorningOffsetMin);
-  writer.writeLong(offsets[14], object.notifNightOffsetMin);
-  writer.writeLong(offsets[15], object.notificationFrequencyHours);
-  writer.writeString(offsets[16], object.routineName);
-  writer.writeLong(offsets[17], object.schemaVersion);
-  writer.writeLong(offsets[18], object.streakDays);
-  writer.writeLong(offsets[19], object.streakRecord);
-  writer.writeLong(offsets[20], object.totalXP);
-  writer.writeBool(offsets[21], object.useBrightnessOverride);
+  writer.writeLong(offsets[4], object.defaultSnoozeMinutes);
+  writer.writeString(offsets[5], object.divisionAfternoonName);
+  writer.writeString(offsets[6], object.divisionMorningName);
+  writer.writeString(offsets[7], object.divisionNightName);
+  writer.writeString(offsets[8], object.divisionTomorrowName);
+  writer.writeBool(offsets[9], object.eveningReviewEnabled);
+  writer.writeLong(offsets[10], object.eveningReviewHour);
+  writer.writeLong(offsets[11], object.eveningReviewMinute);
+  writer.writeDateTime(offsets[12], object.lastOpenedDate);
+  writer.writeDateTime(offsets[13], object.lastRoutineDate);
+  writer.writeDateTime(offsets[14], object.lastWeekendInjection);
+  writer.writeLong(offsets[15], object.notifAfternoonOffsetMin);
+  writer.writeBool(offsets[16], object.notifEnabled);
+  writer.writeLong(offsets[17], object.notifMorningOffsetMin);
+  writer.writeLong(offsets[18], object.notifNightOffsetMin);
+  writer.writeLong(offsets[19], object.notificationFrequencyHours);
+  writer.writeLongList(offsets[20], object.planningReminderDays);
+  writer.writeBool(offsets[21], object.planningReminderEnabled);
+  writer.writeLong(offsets[22], object.planningReminderHour);
+  writer.writeLong(offsets[23], object.planningReminderMinute);
+  writer.writeBool(offsets[24], object.planningReminderSound);
+  writer.writeBool(offsets[25], object.quietHoursEnabled);
+  writer.writeLong(offsets[26], object.quietHoursEndHour);
+  writer.writeLong(offsets[27], object.quietHoursStartHour);
+  writer.writeString(offsets[28], object.routineName);
+  writer.writeLong(offsets[29], object.schemaVersion);
+  writer.writeLong(offsets[30], object.streakDays);
+  writer.writeLong(offsets[31], object.streakRecord);
+  writer.writeLong(offsets[32], object.totalXP);
+  writer.writeBool(offsets[33], object.useBrightnessOverride);
 }
 
 UserProfile _userProfileDeserialize(
@@ -200,25 +273,37 @@ UserProfile _userProfileDeserialize(
           AppThemeType.cyberpunkDark;
   object.brightnessOverride = reader.readBool(offsets[2]);
   object.currentLevel = reader.readLong(offsets[3]);
-  object.divisionAfternoonName = reader.readString(offsets[4]);
-  object.divisionMorningName = reader.readString(offsets[5]);
-  object.divisionNightName = reader.readString(offsets[6]);
-  object.divisionTomorrowName = reader.readString(offsets[7]);
+  object.defaultSnoozeMinutes = reader.readLong(offsets[4]);
+  object.divisionAfternoonName = reader.readString(offsets[5]);
+  object.divisionMorningName = reader.readString(offsets[6]);
+  object.divisionNightName = reader.readString(offsets[7]);
+  object.divisionTomorrowName = reader.readString(offsets[8]);
+  object.eveningReviewEnabled = reader.readBool(offsets[9]);
+  object.eveningReviewHour = reader.readLong(offsets[10]);
+  object.eveningReviewMinute = reader.readLong(offsets[11]);
   object.id = id;
-  object.lastOpenedDate = reader.readDateTimeOrNull(offsets[8]);
-  object.lastRoutineDate = reader.readDateTimeOrNull(offsets[9]);
-  object.lastWeekendInjection = reader.readDateTimeOrNull(offsets[10]);
-  object.notifAfternoonOffsetMin = reader.readLong(offsets[11]);
-  object.notifEnabled = reader.readBool(offsets[12]);
-  object.notifMorningOffsetMin = reader.readLong(offsets[13]);
-  object.notifNightOffsetMin = reader.readLong(offsets[14]);
-  object.notificationFrequencyHours = reader.readLong(offsets[15]);
-  object.routineName = reader.readString(offsets[16]);
-  object.schemaVersion = reader.readLong(offsets[17]);
-  object.streakDays = reader.readLong(offsets[18]);
-  object.streakRecord = reader.readLong(offsets[19]);
-  object.totalXP = reader.readLong(offsets[20]);
-  object.useBrightnessOverride = reader.readBool(offsets[21]);
+  object.lastOpenedDate = reader.readDateTimeOrNull(offsets[12]);
+  object.lastRoutineDate = reader.readDateTimeOrNull(offsets[13]);
+  object.lastWeekendInjection = reader.readDateTimeOrNull(offsets[14]);
+  object.notifAfternoonOffsetMin = reader.readLong(offsets[15]);
+  object.notifEnabled = reader.readBool(offsets[16]);
+  object.notifMorningOffsetMin = reader.readLong(offsets[17]);
+  object.notifNightOffsetMin = reader.readLong(offsets[18]);
+  object.notificationFrequencyHours = reader.readLong(offsets[19]);
+  object.planningReminderDays = reader.readLongList(offsets[20]) ?? [];
+  object.planningReminderEnabled = reader.readBool(offsets[21]);
+  object.planningReminderHour = reader.readLong(offsets[22]);
+  object.planningReminderMinute = reader.readLong(offsets[23]);
+  object.planningReminderSound = reader.readBool(offsets[24]);
+  object.quietHoursEnabled = reader.readBool(offsets[25]);
+  object.quietHoursEndHour = reader.readLong(offsets[26]);
+  object.quietHoursStartHour = reader.readLong(offsets[27]);
+  object.routineName = reader.readString(offsets[28]);
+  object.schemaVersion = reader.readLong(offsets[29]);
+  object.streakDays = reader.readLong(offsets[30]);
+  object.streakRecord = reader.readLong(offsets[31]);
+  object.totalXP = reader.readLong(offsets[32]);
+  object.useBrightnessOverride = reader.readBool(offsets[33]);
   return object;
 }
 
@@ -239,7 +324,7 @@ P _userProfileDeserializeProp<P>(
     case 3:
       return (reader.readLong(offset)) as P;
     case 4:
-      return (reader.readString(offset)) as P;
+      return (reader.readLong(offset)) as P;
     case 5:
       return (reader.readString(offset)) as P;
     case 6:
@@ -247,23 +332,23 @@ P _userProfileDeserializeProp<P>(
     case 7:
       return (reader.readString(offset)) as P;
     case 8:
-      return (reader.readDateTimeOrNull(offset)) as P;
+      return (reader.readString(offset)) as P;
     case 9:
-      return (reader.readDateTimeOrNull(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 10:
-      return (reader.readDateTimeOrNull(offset)) as P;
+      return (reader.readLong(offset)) as P;
     case 11:
       return (reader.readLong(offset)) as P;
     case 12:
-      return (reader.readBool(offset)) as P;
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 13:
-      return (reader.readLong(offset)) as P;
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 14:
-      return (reader.readLong(offset)) as P;
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 15:
       return (reader.readLong(offset)) as P;
     case 16:
-      return (reader.readString(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 17:
       return (reader.readLong(offset)) as P;
     case 18:
@@ -271,8 +356,32 @@ P _userProfileDeserializeProp<P>(
     case 19:
       return (reader.readLong(offset)) as P;
     case 20:
-      return (reader.readLong(offset)) as P;
+      return (reader.readLongList(offset) ?? []) as P;
     case 21:
+      return (reader.readBool(offset)) as P;
+    case 22:
+      return (reader.readLong(offset)) as P;
+    case 23:
+      return (reader.readLong(offset)) as P;
+    case 24:
+      return (reader.readBool(offset)) as P;
+    case 25:
+      return (reader.readBool(offset)) as P;
+    case 26:
+      return (reader.readLong(offset)) as P;
+    case 27:
+      return (reader.readLong(offset)) as P;
+    case 28:
+      return (reader.readString(offset)) as P;
+    case 29:
+      return (reader.readLong(offset)) as P;
+    case 30:
+      return (reader.readLong(offset)) as P;
+    case 31:
+      return (reader.readLong(offset)) as P;
+    case 32:
+      return (reader.readLong(offset)) as P;
+    case 33:
       return (reader.readBool(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -524,6 +633,62 @@ extension UserProfileQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.between(
         property: r'currentLevel',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      defaultSnoozeMinutesEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'defaultSnoozeMinutes',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      defaultSnoozeMinutesGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'defaultSnoozeMinutes',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      defaultSnoozeMinutesLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'defaultSnoozeMinutes',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      defaultSnoozeMinutesBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'defaultSnoozeMinutes',
         lower: lower,
         includeLower: includeLower,
         upper: upper,
@@ -1077,6 +1242,128 @@ extension UserProfileQueryFilter
     });
   }
 
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      eveningReviewEnabledEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'eveningReviewEnabled',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      eveningReviewHourEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'eveningReviewHour',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      eveningReviewHourGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'eveningReviewHour',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      eveningReviewHourLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'eveningReviewHour',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      eveningReviewHourBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'eveningReviewHour',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      eveningReviewMinuteEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'eveningReviewMinute',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      eveningReviewMinuteGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'eveningReviewMinute',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      eveningReviewMinuteLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'eveningReviewMinute',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      eveningReviewMinuteBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'eveningReviewMinute',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
   QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition> idEqualTo(
       Id value) {
     return QueryBuilder.apply(this, (query) {
@@ -1587,6 +1874,405 @@ extension UserProfileQueryFilter
   }
 
   QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderDaysElementEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'planningReminderDays',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderDaysElementGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'planningReminderDays',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderDaysElementLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'planningReminderDays',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderDaysElementBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'planningReminderDays',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderDaysLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'planningReminderDays',
+        length,
+        true,
+        length,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderDaysIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'planningReminderDays',
+        0,
+        true,
+        0,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderDaysIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'planningReminderDays',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderDaysLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'planningReminderDays',
+        0,
+        true,
+        length,
+        include,
+      );
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderDaysLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'planningReminderDays',
+        length,
+        include,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderDaysLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'planningReminderDays',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderEnabledEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'planningReminderEnabled',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderHourEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'planningReminderHour',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderHourGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'planningReminderHour',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderHourLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'planningReminderHour',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderHourBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'planningReminderHour',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderMinuteEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'planningReminderMinute',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderMinuteGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'planningReminderMinute',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderMinuteLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'planningReminderMinute',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderMinuteBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'planningReminderMinute',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      planningReminderSoundEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'planningReminderSound',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      quietHoursEnabledEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'quietHoursEnabled',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      quietHoursEndHourEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'quietHoursEndHour',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      quietHoursEndHourGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'quietHoursEndHour',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      quietHoursEndHourLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'quietHoursEndHour',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      quietHoursEndHourBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'quietHoursEndHour',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      quietHoursStartHourEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'quietHoursStartHour',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      quietHoursStartHourGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'quietHoursStartHour',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      quietHoursStartHourLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'quietHoursStartHour',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      quietHoursStartHourBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'quietHoursStartHour',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
       routineNameEqualTo(
     String value, {
     bool caseSensitive = true,
@@ -2017,6 +2703,20 @@ extension UserProfileQuerySortBy
   }
 
   QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByDefaultSnoozeMinutes() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'defaultSnoozeMinutes', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByDefaultSnoozeMinutesDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'defaultSnoozeMinutes', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
       sortByDivisionAfternoonName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'divisionAfternoonName', Sort.asc);
@@ -2069,6 +2769,48 @@ extension UserProfileQuerySortBy
       sortByDivisionTomorrowNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'divisionTomorrowName', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByEveningReviewEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'eveningReviewEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByEveningReviewEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'eveningReviewEnabled', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByEveningReviewHour() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'eveningReviewHour', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByEveningReviewHourDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'eveningReviewHour', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByEveningReviewMinute() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'eveningReviewMinute', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByEveningReviewMinuteDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'eveningReviewMinute', Sort.desc);
     });
   }
 
@@ -2178,6 +2920,104 @@ extension UserProfileQuerySortBy
       sortByNotificationFrequencyHoursDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'notificationFrequencyHours', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByPlanningReminderEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'planningReminderEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByPlanningReminderEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'planningReminderEnabled', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByPlanningReminderHour() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'planningReminderHour', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByPlanningReminderHourDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'planningReminderHour', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByPlanningReminderMinute() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'planningReminderMinute', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByPlanningReminderMinuteDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'planningReminderMinute', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByPlanningReminderSound() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'planningReminderSound', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByPlanningReminderSoundDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'planningReminderSound', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByQuietHoursEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'quietHoursEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByQuietHoursEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'quietHoursEnabled', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByQuietHoursEndHour() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'quietHoursEndHour', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByQuietHoursEndHourDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'quietHoursEndHour', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByQuietHoursStartHour() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'quietHoursStartHour', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByQuietHoursStartHourDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'quietHoursStartHour', Sort.desc);
     });
   }
 
@@ -2314,6 +3154,20 @@ extension UserProfileQuerySortThenBy
   }
 
   QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByDefaultSnoozeMinutes() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'defaultSnoozeMinutes', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByDefaultSnoozeMinutesDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'defaultSnoozeMinutes', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
       thenByDivisionAfternoonName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'divisionAfternoonName', Sort.asc);
@@ -2366,6 +3220,48 @@ extension UserProfileQuerySortThenBy
       thenByDivisionTomorrowNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'divisionTomorrowName', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByEveningReviewEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'eveningReviewEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByEveningReviewEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'eveningReviewEnabled', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByEveningReviewHour() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'eveningReviewHour', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByEveningReviewHourDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'eveningReviewHour', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByEveningReviewMinute() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'eveningReviewMinute', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByEveningReviewMinuteDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'eveningReviewMinute', Sort.desc);
     });
   }
 
@@ -2490,6 +3386,104 @@ extension UserProfileQuerySortThenBy
     });
   }
 
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByPlanningReminderEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'planningReminderEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByPlanningReminderEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'planningReminderEnabled', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByPlanningReminderHour() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'planningReminderHour', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByPlanningReminderHourDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'planningReminderHour', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByPlanningReminderMinute() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'planningReminderMinute', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByPlanningReminderMinuteDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'planningReminderMinute', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByPlanningReminderSound() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'planningReminderSound', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByPlanningReminderSoundDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'planningReminderSound', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByQuietHoursEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'quietHoursEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByQuietHoursEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'quietHoursEnabled', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByQuietHoursEndHour() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'quietHoursEndHour', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByQuietHoursEndHourDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'quietHoursEndHour', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByQuietHoursStartHour() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'quietHoursStartHour', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByQuietHoursStartHourDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'quietHoursStartHour', Sort.desc);
+    });
+  }
+
   QueryBuilder<UserProfile, UserProfile, QAfterSortBy> thenByRoutineName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'routineName', Sort.asc);
@@ -2596,6 +3590,13 @@ extension UserProfileQueryWhereDistinct
   }
 
   QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByDefaultSnoozeMinutes() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'defaultSnoozeMinutes');
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
       distinctByDivisionAfternoonName({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'divisionAfternoonName',
@@ -2624,6 +3625,27 @@ extension UserProfileQueryWhereDistinct
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'divisionTomorrowName',
           caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByEveningReviewEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'eveningReviewEnabled');
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByEveningReviewHour() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'eveningReviewHour');
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByEveningReviewMinute() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'eveningReviewMinute');
     });
   }
 
@@ -2678,6 +3700,62 @@ extension UserProfileQueryWhereDistinct
       distinctByNotificationFrequencyHours() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'notificationFrequencyHours');
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByPlanningReminderDays() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'planningReminderDays');
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByPlanningReminderEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'planningReminderEnabled');
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByPlanningReminderHour() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'planningReminderHour');
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByPlanningReminderMinute() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'planningReminderMinute');
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByPlanningReminderSound() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'planningReminderSound');
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByQuietHoursEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'quietHoursEnabled');
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByQuietHoursEndHour() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'quietHoursEndHour');
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByQuietHoursStartHour() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'quietHoursStartHour');
     });
   }
 
@@ -2754,6 +3832,13 @@ extension UserProfileQueryProperty
     });
   }
 
+  QueryBuilder<UserProfile, int, QQueryOperations>
+      defaultSnoozeMinutesProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'defaultSnoozeMinutes');
+    });
+  }
+
   QueryBuilder<UserProfile, String, QQueryOperations>
       divisionAfternoonNameProperty() {
     return QueryBuilder.apply(this, (query) {
@@ -2779,6 +3864,26 @@ extension UserProfileQueryProperty
       divisionTomorrowNameProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'divisionTomorrowName');
+    });
+  }
+
+  QueryBuilder<UserProfile, bool, QQueryOperations>
+      eveningReviewEnabledProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'eveningReviewEnabled');
+    });
+  }
+
+  QueryBuilder<UserProfile, int, QQueryOperations> eveningReviewHourProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'eveningReviewHour');
+    });
+  }
+
+  QueryBuilder<UserProfile, int, QQueryOperations>
+      eveningReviewMinuteProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'eveningReviewMinute');
     });
   }
 
@@ -2834,6 +3939,61 @@ extension UserProfileQueryProperty
       notificationFrequencyHoursProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'notificationFrequencyHours');
+    });
+  }
+
+  QueryBuilder<UserProfile, List<int>, QQueryOperations>
+      planningReminderDaysProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'planningReminderDays');
+    });
+  }
+
+  QueryBuilder<UserProfile, bool, QQueryOperations>
+      planningReminderEnabledProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'planningReminderEnabled');
+    });
+  }
+
+  QueryBuilder<UserProfile, int, QQueryOperations>
+      planningReminderHourProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'planningReminderHour');
+    });
+  }
+
+  QueryBuilder<UserProfile, int, QQueryOperations>
+      planningReminderMinuteProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'planningReminderMinute');
+    });
+  }
+
+  QueryBuilder<UserProfile, bool, QQueryOperations>
+      planningReminderSoundProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'planningReminderSound');
+    });
+  }
+
+  QueryBuilder<UserProfile, bool, QQueryOperations>
+      quietHoursEnabledProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'quietHoursEnabled');
+    });
+  }
+
+  QueryBuilder<UserProfile, int, QQueryOperations> quietHoursEndHourProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'quietHoursEndHour');
+    });
+  }
+
+  QueryBuilder<UserProfile, int, QQueryOperations>
+      quietHoursStartHourProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'quietHoursStartHour');
     });
   }
 

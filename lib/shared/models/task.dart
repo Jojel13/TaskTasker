@@ -68,6 +68,40 @@ class Task {
   // ─── Subtasks embedded ───────────────────────────────────────
   List<Subtask> subtasks = [];
 
+  // ─── Identidade estável e ciclo de vida (Fase 3 / Schema v4) ─
+  /// UUID lógico estável compartilhado por cópias de uma mesma obrigação
+  /// permanente (amarela/vermelha/FDS/Inbox). Ocorrências de hábitos azuis
+  /// possuem `habitId` compartilhado e `occurrenceDate` individual.
+  @Index()
+  String? rootId;
+
+  /// Data normalizada (yyyy-MM-dd) da ocorrência à qual esta tarefa pertence.
+  @Index()
+  DateTime? occurrenceDate;
+
+  /// Data planejada de execução (distinta do prazo final e do horário de alarme).
+  DateTime? plannedDate;
+
+  /// Prazo de entrega / vencimento explícito (espelhado com scheduledDate em vermelhas).
+  DateTime? dueDate;
+
+  /// Timestamp exato da conclusão (preserva histórico detalhado).
+  DateTime? completedAt;
+
+  /// Timestamp de arquivamento lógico (remove da lista ativa sem apagar histórico).
+  @Index()
+  DateTime? archivedAt;
+
+  /// Se true, a tarefa vive na Caixa de Entrada permanente (Inbox) sem exigir rotina.
+  @Index()
+  bool isInboxTask = false;
+
+  /// Se true, o alarme dispara independentemente de uma rotina diária ter sido iniciada.
+  bool alarmIndependent = false;
+
+  /// Controle incremental de versão da entidade.
+  int version = 1;
+
   // ─── Foco/Pomodoro (Fase 7) ──────────────────────────────────
   int focusCount = 0;
 

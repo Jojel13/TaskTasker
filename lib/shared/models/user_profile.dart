@@ -39,6 +39,24 @@ class UserProfile {
   bool brightnessOverride = false;
   bool useBrightnessOverride = false;
 
+  // ─── Lembrete de Planejamento Diário (TT-02 / Fase 5) ────────
+  bool planningReminderEnabled = true;
+  int planningReminderHour = 8;
+  int planningReminderMinute = 0;
+  List<int> planningReminderDays = [1, 2, 3, 4, 5, 6, 7];
+  bool planningReminderSound = true;
+
+  // ─── Revisão Noturna Opcional (Fase 5) ───────────────────────
+  bool eveningReviewEnabled = false;
+  int eveningReviewHour = 21;
+  int eveningReviewMinute = 0;
+
+  // ─── Horário de Silêncio e Adiamento (Fase 4) ────────────────
+  bool quietHoursEnabled = false;
+  int quietHoursStartHour = 22;
+  int quietHoursEndHour = 7;
+  int defaultSnoozeMinutes = 15;
+
   // ─── Migrações ───────────────────────────────────────────────
   int schemaVersion = 1;
 }

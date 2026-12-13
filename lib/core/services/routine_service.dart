@@ -18,11 +18,14 @@ import '../utils/habit_id.dart';
 class RoutineService {
   final Isar _isar;
   final XpService _xp;
+  final DateTime Function() _clock;
 
-  RoutineService(this._isar) : _xp = XpService(_isar);
+  RoutineService(this._isar, {DateTime Function()? clock})
+      : _clock = clock ?? DateTime.now,
+        _xp = XpService(_isar);
 
   DateTime _today() {
-    final n = DateTime.now();
+    final n = _clock();
     return DateTime(n.year, n.month, n.day);
   }
 
@@ -209,7 +212,7 @@ class RoutineService {
       final r = Routine()
         ..name = profile.routineName
         ..date = today
-        ..createdAt = DateTime.now();
+        ..createdAt = _clock();
       await _isar.routines.put(r);
 
       for (final division in DivisionType.values) {
@@ -391,7 +394,7 @@ class RoutineService {
       }
       final task = Task()
         ..text = text
-        ..createdAt = DateTime.now()
+        ..createdAt = _clock()
         ..sortOrder = maxSort + 1
         ..color = TaskColor.standard
         ..status = TaskStatus.active;
@@ -422,7 +425,7 @@ class RoutineService {
     // Ler task ANTES da transação para decisão de XP
     final task = await _isar.tasks.get(taskId);
     final String? imageToDelete = task?.imageFileName;
-    final now = DateTime.now();
+    final now = _clock();
     final today = DateTime(now.year, now.month, now.day);
 
     if (task != null && task.color == TaskColor.blue) {
@@ -539,20 +542,20 @@ class RoutineService {
 
     await _isar.writeTxn(() async {
       task.status = nowCompleted ? TaskStatus.completed : TaskStatus.active;
-      task.completedOnDate = nowCompleted ? DateTime.now() : null;
+      task.completedOnDate = nowCompleted ? _clock() : null;
 
       // Cascata em subtasks e mini-tasks
       if (nowCompleted) {
         for (final sub in task.subtasks) {
           if (!sub.isCompleted) {
             sub.isCompleted = true;
-            sub.completedAt = DateTime.now();
+            sub.completedAt = _clock();
             subtasksXpDelta += 3;
           }
           for (final mini in sub.miniTasks) {
             if (!mini.isCompleted) {
               mini.isCompleted = true;
-              mini.completedAt = DateTime.now();
+              mini.completedAt = _clock();
               subtasksXpDelta += 5;
             }
           }
@@ -598,7 +601,7 @@ class RoutineService {
       await AlarmService.cancelAlarm(task.id);
       await AlarmService.cancelRedTaskNotification(task.id);
       if (task.color == TaskColor.blue && task.habitId != null) {
-        final now = DateTime.now();
+        final now = _clock();
         await AlarmService.cancelHabitAlarmForDay(
           task.habitId!,
           DateTime(now.year, now.month, now.day),
@@ -631,7 +634,7 @@ class RoutineService {
     // Ao virar azul: atribuir habitId se não tiver e criar/reativar no catálogo BlueHabit
     if (next == TaskColor.blue) {
       task.habitId ??= HabitIdGenerator.generate();
-      task.cadenceAnchor ??= DateTime.now();
+      task.cadenceAnchor ??= _clock();
       task.isRecurrenceActive = true;
 
       final existingHabit = await _isar.blueHabits
@@ -660,15 +663,15 @@ class RoutineService {
           ..alarmFullScreen = task.alarmFullScreen
           ..isActive = true
           ..cadenceAnchor = task.cadenceAnchor
-          ..createdAt = DateTime.now()
-          ..updatedAt = DateTime.now();
+          ..createdAt = _clock()
+          ..updatedAt = _clock();
         await _isar.writeTxn(() => _isar.blueHabits.put(newHabit));
       } else {
         existingHabit.isActive = true;
         existingHabit.recurrenceEndDate = null;
         existingHabit.text = task.text.trim();
         existingHabit.targetDivision = targetDivision;
-        existingHabit.updatedAt = DateTime.now();
+        existingHabit.updatedAt = _clock();
         await _isar.writeTxn(() => _isar.blueHabits.put(existingHabit));
       }
     }
@@ -684,8 +687,8 @@ class RoutineService {
             .findFirst();
         if (habit != null) {
           habit.isActive = false;
-          habit.recurrenceEndDate = DateTime.now();
-          habit.updatedAt = DateTime.now();
+          habit.recurrenceEndDate = _clock();
+          habit.updatedAt = _clock();
           await _isar.writeTxn(() => _isar.blueHabits.put(habit));
         }
       }
@@ -941,7 +944,7 @@ class RoutineService {
   }
 
   Future<void> deleteAllPastRoutines() async {
-    final now = DateTime.now();
+    final now = _clock();
     final today = DateTime(now.year, now.month, now.day);
     final pastRoutines = await _isar.routines.filter().dateLessThan(today).findAll();
     for (final r in pastRoutines) {
@@ -995,7 +998,7 @@ class RoutineService {
         ..alarmFullScreen = habit.alarmFullScreen
         ..status = wasCompletedToday ? TaskStatus.completed : TaskStatus.active
         ..completedOnDate = wasCompletedToday ? today : null
-        ..createdAt = DateTime.now();
+        ..createdAt = _clock();
 
       final targetDivision = (habit.targetDivision == DivisionType.tomorrow)
           ? DivisionType.morning
@@ -1153,14 +1156,14 @@ class RoutineService {
     habit.text = newText.trim();
     habit.frequency = newFrequency;
     habit.frequencyDays = List<int>.from(newDays);
-    habit.updatedAt = DateTime.now();
+    habit.updatedAt = _clock();
 
     await _isar.writeTxn(() async {
       await _isar.blueHabits.put(habit);
     });
 
     // Atualiza a tarefa de HOJE se ela existir na rotina de hoje e ainda não estiver concluída
-    final now = DateTime.now();
+    final now = _clock();
     final today = DateTime(now.year, now.month, now.day);
     final todayRoutine = await _isar.routines
         .filter()
@@ -1201,7 +1204,7 @@ class RoutineService {
     }
     if (targetHabitId == null) return;
 
-    final now = DateTime.now();
+    final now = _clock();
     final today = DateTime(now.year, now.month, now.day);
 
     final habit = await _isar.blueHabits
@@ -1251,7 +1254,7 @@ class RoutineService {
         .filter()
         .habitIdEqualTo(habitId)
         .findFirst();
-    final now = DateTime.now();
+    final now = _clock();
     final today = DateTime(now.year, now.month, now.day);
     if (habit != null) {
       habit.lastCompletedDate = today;
@@ -1274,7 +1277,7 @@ class RoutineService {
   Future<Task> addWeekendTask(String text) async {
     final task = Task()
       ..text = text.trim()
-      ..createdAt = DateTime.now()
+      ..createdAt = _clock()
       ..color = TaskColor.standard
       ..status = TaskStatus.active
       ..isWeekendTask = true;

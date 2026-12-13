@@ -21,6 +21,9 @@ class AlarmService {
 
   static bool _initialized = false;
 
+  /// Relógio injetável para testes determinísticos (padrão: [DateTime.now]).
+  static DateTime Function() clock = DateTime.now;
+
   // ─── Inicialização ────────────────────────────────────────────────
 
   /// Deve ser chamado em main(), após [NotificationService.initialize()].
@@ -85,7 +88,7 @@ class AlarmService {
     await cancelAlarm(task.id);
 
     final alarmAt = task.alarmTime!;
-    final now = DateTime.now();
+    final now = clock();
 
     // Se o horário já passou, não agendar
     if (alarmAt.isBefore(now)) return;
@@ -127,7 +130,7 @@ class AlarmService {
   /// [payload] permite manter o vínculo com um hábito (`habit_alarm_<id>`).
   static Future<void> scheduleSnooze(Task task, int minutes,
       {bool soundEnabled = true, String? payload}) async {
-    final snoozeTime = DateTime.now().add(Duration(minutes: minutes));
+    final snoozeTime = clock().add(Duration(minutes: minutes));
     final tzAlarm = tz.TZDateTime.from(snoozeTime, tz.local);
 
     await _plugin.zonedSchedule(
@@ -194,7 +197,7 @@ class AlarmService {
   }) async {
     final habitId = sample.habitId;
     if (habitId == null) return;
-    final now = DateTime.now();
+    final now = clock();
     final today = DateTime(now.year, now.month, now.day);
 
     for (int d = 0; d <= habitWindowDays; d++) {
@@ -229,7 +232,7 @@ class AlarmService {
     bool soundEnabled = true,
   }) async {
     final habitId = habit.habitId;
-    final now = DateTime.now();
+    final now = clock();
     final today = DateTime(now.year, now.month, now.day);
 
     for (int d = 0; d <= habitWindowDays; d++) {
@@ -277,7 +280,7 @@ class AlarmService {
 
   /// Cancela toda a janela de pré-agendamento de um hábito (encerrado/sem alarme).
   static Future<void> cancelHabitAlarms(String habitId) async {
-    final now = DateTime.now();
+    final now = clock();
     final today = DateTime(now.year, now.month, now.day);
     for (int d = -1; d <= habitWindowDays; d++) {
       await _plugin.cancel(id: _habitNotifId(habitId, today.add(Duration(days: d))));
@@ -305,7 +308,7 @@ class AlarmService {
       0,
     );
 
-    final now = DateTime.now();
+    final now = clock();
     if (alarmAt.isBefore(now)) return; // Se já passou, não agendar
 
     final tzAlarm = tz.TZDateTime.from(alarmAt, tz.local);
@@ -424,7 +427,7 @@ class AlarmService {
   static NotificationDetails _redTaskDetails(Task task, {bool soundEnabled = true}) {
     final Int64List vibrationPattern = Int64List.fromList([0, 800, 300, 800, 300, 800]);
     
-    final now = DateTime.now();
+    final now = clock();
     final isToday = task.scheduledDate != null &&
         task.scheduledDate!.year == now.year &&
         task.scheduledDate!.month == now.month &&

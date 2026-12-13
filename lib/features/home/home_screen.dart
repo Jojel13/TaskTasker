@@ -13,6 +13,7 @@ import 'settings_screen.dart';
 import '../dashboard/xp_dashboard_screen.dart';
 import '../analytics/analytics_screen.dart';
 import '../weekly_summary/weekly_summary_screen.dart';
+import '../../shared/widgets/pixel_effect_sprite.dart';
 import '../../shared/widgets/xp_bar.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -70,7 +71,10 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  const Text('🔥', style: TextStyle(fontSize: 13)),
+                  const PixelEffectSprite(
+                    effectName: 'pixel_flame',
+                    size: 16,
+                  ),
                   const SizedBox(width: 4),
                   Text(
                     '${profile?.streakDays ?? 0}',
@@ -406,14 +410,18 @@ class _TodayProgressBanner extends ConsumerWidget {
            ),
             child: Row(
               children: [
-                Icon(
-                  isPerfect ? Icons.star_rounded : Icons.track_changes_rounded,
-                  color: isPerfect ? theme.taskYellow : theme.primary,
-                  size: isPerfect ? 24 : 20,
-                )
-                    .animate(target: isPerfect ? 1 : 0)
-                    .scaleXY(end: 1.2, duration: 600.ms, curve: Curves.easeOutBack)
-                    .shimmer(delay: 1000.ms, duration: 1500.ms),
+                isPerfect
+                    ? const PixelEffectSprite(
+                        effectName: 'pixel_star',
+                        size: 24,
+                      )
+                        .animate()
+                        .scaleXY(end: 1.15, duration: 600.ms, curve: Curves.easeOutBack)
+                    : Icon(
+                        Icons.track_changes_rounded,
+                        color: theme.primary,
+                        size: 20,
+                      ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

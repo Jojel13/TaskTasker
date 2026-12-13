@@ -5,6 +5,7 @@ import '../../core/theme/theme_config.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/providers/core_providers.dart';
 import '../../core/services/xp_service.dart';
+import '../../shared/mascot/mascot_state_controller.dart';
 import '../../shared/widgets/sapo_mascot_widget.dart';
 import 'package:flutter_heatmap_calendar/flutter_heatmap_calendar.dart';
 
@@ -54,6 +55,28 @@ class XpDashboardScreen extends ConsumerWidget {
           icon: Icon(Icons.arrow_back_ios_new_rounded, color: theme.primary, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
+        actions: [
+          Consumer(
+            builder: (context, ref, _) {
+              final reduced = ref.watch(mascotReduceMotionProvider);
+              return IconButton(
+                tooltip: reduced
+                    ? 'Ativar animações do mascote'
+                    : 'Reduzir animações do mascote',
+                icon: Icon(
+                  reduced
+                      ? Icons.motion_photos_off_rounded
+                      : Icons.motion_photos_on_rounded,
+                  color: reduced ? theme.textMuted : theme.primary,
+                  size: 20,
+                ),
+                onPressed: () {
+                  ref.read(mascotReduceMotionProvider.notifier).state = !reduced;
+                },
+              );
+            },
+          ),
+        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -61,8 +84,8 @@ class XpDashboardScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Mascot interativo animado
-              const SapoMascotWidget(size: 120),
+              // Mascot interativo animado (128px = escala inteira 2x de 64x64)
+              const SapoMascotWidget(size: 128),
               const SizedBox(height: 8),
               // Setinha apontando para cima (△)
               CustomPaint(

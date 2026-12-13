@@ -7,6 +7,7 @@ import '../../core/theme/theme_config.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../shared/models/task.dart';
 import '../../core/services/notification_service.dart';
+import '../../shared/widgets/sapo_mascot_widget.dart';
 
 class FocusScreen extends ConsumerStatefulWidget {
   final Task task;
@@ -368,7 +369,12 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
       ),
       child: Row(
         children: [
-          const Text('🐸', style: TextStyle(fontSize: 20)),
+          SapoMascotWidget(
+            size: 44,
+            isHeader: true,
+            showBorder: false,
+            forcedState: _isRunning ? 'focus' : null,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(

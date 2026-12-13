@@ -10,6 +10,7 @@ import '../../shared/models/routine.dart';
 import '../../shared/models/xp_event.dart';
 import '../../shared/models/enums.dart';
 import '../../shared/models/user_profile.dart';
+import '../../shared/widgets/sapo_mascot_widget.dart';
 
 class WeeklySummaryData {
   final DateTime startDate;
@@ -422,16 +423,10 @@ class _WeeklySummaryScreenState extends ConsumerState<WeeklySummaryScreen> {
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          // Sapo Mascot Icon
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: theme.accent.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: const Text('🐸', style: TextStyle(fontSize: 28)),
+          // Sapo Mascot em Pixel Art
+          const SapoMascotWidget(
+            size: 52,
+            isHeader: true,
           ),
           const SizedBox(width: 14),
           Expanded(

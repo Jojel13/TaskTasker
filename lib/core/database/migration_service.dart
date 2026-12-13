@@ -1,10 +1,15 @@
+import 'dart:io';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:isar/isar.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:uuid/uuid.dart';
 import '../../shared/models/blue_habit.dart';
+import '../../shared/models/routine.dart';
 import '../../shared/models/routine_day.dart';
 import '../../shared/models/task.dart';
 import '../../shared/models/user_profile.dart';
 import '../../shared/models/enums.dart';
+import '../services/backup_service.dart';
 import '../utils/habit_id.dart';
 
 /// Migrações de dados versionadas pelo campo [UserProfile.schemaVersion].
@@ -14,12 +19,19 @@ import '../utils/habit_id.dart';
 class MigrationService {
   MigrationService._();
 
-  static const int currentSchemaVersion = 3;
+  static const int currentSchemaVersion = 4;
+  static const Uuid _uuid = Uuid();
+
+  /// Hook opcional para testes definirem diretório de backup pré-migração.
+  static Future<Directory> Function()? backupDirectoryProvider;
 
   static Future<void> run(Isar isar) async {
     final profile = await isar.userProfiles.get(1);
     if (profile == null) return;
     if (profile.schemaVersion >= currentSchemaVersion) return;
+
+    // Backup pré-migração (best-effort: nunca impede a migração se path_provider não estiver disponível em testes)
+    await _writePreMigrationSnapshot(isar, profile.schemaVersion);
 
     try {
       if (profile.schemaVersion < 2) {
@@ -28,12 +40,35 @@ class MigrationService {
       if (profile.schemaVersion < 3) {
         await _migrateToV3(isar);
       }
+      if (profile.schemaVersion < 4) {
+        await _migrateToV4(isar);
+      }
 
       profile.schemaVersion = currentSchemaVersion;
       await isar.writeTxn(() => isar.userProfiles.put(profile));
     } catch (e) {
       // Não bloqueia a abertura do app; tenta novamente no próximo boot.
       debugPrint('MigrationService error: $e');
+    }
+  }
+
+  static Future<File?> _writePreMigrationSnapshot(Isar isar, int fromVersion) async {
+    try {
+      final dir = backupDirectoryProvider != null
+          ? await backupDirectoryProvider!()
+          : await getApplicationDocumentsDirectory();
+      final backupDir = Directory('${dir.path}/migration_backups');
+      if (!await backupDir.exists()) {
+        await backupDir.create(recursive: true);
+      }
+      final json = await BackupService(isar).exportBackupData();
+      final stamp = DateTime.now().millisecondsSinceEpoch;
+      final file = File('${backupDir.path}/pre_v${fromVersion}_to_v${currentSchemaVersion}_$stamp.json');
+      await file.writeAsString(json);
+      return file;
+    } catch (e) {
+      debugPrint('Pre-migration backup skipped: $e');
+      return null;
     }
   }
 
@@ -109,7 +144,6 @@ class MigrationService {
     final blues = await isar.tasks.filter().colorEqualTo(TaskColor.blue).findAll();
     if (blues.isEmpty) return;
 
-    // Agrupar por habitId (ou texto em minúsculo se nulo)
     final groups = <String, List<Task>>{};
     for (final t in blues) {
       final key = (t.habitId != null && t.habitId!.trim().isNotEmpty)
@@ -130,7 +164,6 @@ class MigrationService {
           .firstWhere((h) => h != null && h.trim().isNotEmpty, orElse: () => null);
       final habitId = existingHabitId ?? HabitIdGenerator.generate();
 
-      // Checar se já existe no banco (idempotência)
       final existingHabit = await isar.blueHabits
           .filter()
           .habitIdEqualTo(habitId)
@@ -139,7 +172,6 @@ class MigrationService {
       final latest = group.last;
 
       if (existingHabit == null) {
-        // Descobrir a divisão onde este hábito esteve por último
         DivisionType targetDivision = DivisionType.morning;
         final parentDay = await isar.routineDays
             .filter()
@@ -169,7 +201,6 @@ class MigrationService {
         habitsToPut.add(habit);
       }
 
-      // Garantir que todas as tasks do grupo tenham o habitId correto
       for (final t in group) {
         if (t.habitId != habitId) {
           t.habitId = habitId;
@@ -192,6 +223,109 @@ class MigrationService {
     debugPrint(
       'MigrationService v3: ${habitsToPut.length} BlueHabits criados, '
       '${tasksToUpdate.length} tasks vinculadas ao habitId.',
+    );
+  }
+
+  /// v4 (Fase 3): atribui identidade lógica estável (`rootId`), separa datas
+  /// (`dueDate`, `occurrenceDate`, `completedAt`, `archivedAt`), preserva alarmes
+  /// independentes de vermelhas e define ciclo de vida em rotinas preexistentes.
+  ///
+  /// NUNCA agrupa tarefas antigas apenas por título igual — só compartilha
+  /// `rootId` quando há vínculo relacional explícito (`weekendOriginId`).
+  static Future<void> _migrateToV4(Isar isar) async {
+    final allTasks = await isar.tasks.where().findAll();
+    final taskById = <int, Task>{for (final t in allTasks) t.id: t};
+
+    // Mapear cada task à data da rotina que a contém (para preencher occurrenceDate)
+    final taskRoutineDate = <int, DateTime>{};
+    final allRoutines = await isar.routines.where().findAll();
+    final routinesToUpdate = <Routine>[];
+    for (final r in allRoutines) {
+      if (!r.autoPrepared && r.lifecycleState == RoutineLifecycleState.prepared) {
+        r.lifecycleState = RoutineLifecycleState.started;
+        routinesToUpdate.add(r);
+      }
+      await r.days.load();
+      final normDate = DateTime(r.date.year, r.date.month, r.date.day);
+      for (final d in r.days) {
+        await d.tasks.load();
+        for (final t in d.tasks) {
+          taskRoutineDate[t.id] = normDate;
+        }
+      }
+    }
+
+    final tasksToUpdate = <Task>[];
+
+    // Passo 1: garantir rootId em origens (sem weekendOriginId) primeiro
+    for (final t in allTasks) {
+      if (t.weekendOriginId != null) continue;
+      bool changed = false;
+      if (t.rootId == null || t.rootId!.isEmpty) {
+        t.rootId = _uuid.v4();
+        changed = true;
+      }
+      if (t.occurrenceDate == null && taskRoutineDate.containsKey(t.id)) {
+        t.occurrenceDate = taskRoutineDate[t.id];
+        changed = true;
+      }
+      if (t.color == TaskColor.red && t.scheduledDate != null && t.dueDate == null) {
+        t.dueDate = t.scheduledDate;
+        changed = true;
+      }
+      if (t.color == TaskColor.red && t.hasAlarm && !t.alarmIndependent) {
+        t.alarmIndependent = true;
+        changed = true;
+      }
+      if (t.status == TaskStatus.completed && t.completedAt == null) {
+        t.completedAt = t.completedOnDate ?? t.createdAt;
+        changed = true;
+      }
+      if (t.isWeekendTask &&
+          t.weekendOriginId == null &&
+          t.status == TaskStatus.completed &&
+          t.archivedAt == null) {
+        t.archivedAt = t.completedAt ?? t.completedOnDate ?? t.createdAt;
+        changed = true;
+      }
+      if (changed) tasksToUpdate.add(t);
+    }
+
+    // Passo 2: cópias com weekendOriginId explícito herdam o rootId da origem
+    for (final t in allTasks) {
+      if (t.weekendOriginId == null) continue;
+      bool changed = false;
+      final origin = taskById[t.weekendOriginId!];
+      final targetRootId = origin?.rootId ?? _uuid.v4();
+      if (t.rootId != targetRootId) {
+        t.rootId = targetRootId;
+        changed = true;
+      }
+      if (t.occurrenceDate == null && taskRoutineDate.containsKey(t.id)) {
+        t.occurrenceDate = taskRoutineDate[t.id];
+        changed = true;
+      }
+      if (t.status == TaskStatus.completed && t.completedAt == null) {
+        t.completedAt = t.completedOnDate ?? t.createdAt;
+        changed = true;
+      }
+      if (changed) tasksToUpdate.add(t);
+    }
+
+    if (tasksToUpdate.isNotEmpty || routinesToUpdate.isNotEmpty) {
+      await isar.writeTxn(() async {
+        if (tasksToUpdate.isNotEmpty) {
+          await isar.tasks.putAll(tasksToUpdate);
+        }
+        if (routinesToUpdate.isNotEmpty) {
+          await isar.routines.putAll(routinesToUpdate);
+        }
+      });
+    }
+
+    debugPrint(
+      'MigrationService v4: ${tasksToUpdate.length} tasks migradas com rootId/datas, '
+      '${routinesToUpdate.length} rotinas atualizadas.',
     );
   }
 }

@@ -53,6 +53,15 @@ class BackupService {
       'recurrenceEndDate': task.recurrenceEndDate?.toIso8601String(),
       'isWeekendTask': task.isWeekendTask,
       'weekendOriginId': task.weekendOriginId,
+      'rootId': task.rootId,
+      'occurrenceDate': task.occurrenceDate?.toIso8601String(),
+      'plannedDate': task.plannedDate?.toIso8601String(),
+      'dueDate': task.dueDate?.toIso8601String(),
+      'completedAt': task.completedAt?.toIso8601String(),
+      'archivedAt': task.archivedAt?.toIso8601String(),
+      'isInboxTask': task.isInboxTask,
+      'alarmIndependent': task.alarmIndependent,
+      'version': task.version,
       'subtasks': task.subtasks.map((s) => _subtaskToJson(s)).toList(),
     };
   }
@@ -92,6 +101,8 @@ class BackupService {
       'name': r.name,
       'date': r.date.toIso8601String(),
       'createdAt': r.createdAt.toIso8601String(),
+      'lifecycleState': r.lifecycleState.name,
+      'autoPrepared': r.autoPrepared,
       'dayIds': r.days.map((d) => d.id).toList(),
     };
   }
@@ -120,6 +131,18 @@ class BackupService {
       'alarmSoundEnabled': p.alarmSoundEnabled,
       'brightnessOverride': p.brightnessOverride,
       'useBrightnessOverride': p.useBrightnessOverride,
+      'planningReminderEnabled': p.planningReminderEnabled,
+      'planningReminderHour': p.planningReminderHour,
+      'planningReminderMinute': p.planningReminderMinute,
+      'planningReminderDays': p.planningReminderDays,
+      'planningReminderSound': p.planningReminderSound,
+      'eveningReviewEnabled': p.eveningReviewEnabled,
+      'eveningReviewHour': p.eveningReviewHour,
+      'eveningReviewMinute': p.eveningReviewMinute,
+      'quietHoursEnabled': p.quietHoursEnabled,
+      'quietHoursStartHour': p.quietHoursStartHour,
+      'quietHoursEndHour': p.quietHoursEndHour,
+      'defaultSnoozeMinutes': p.defaultSnoozeMinutes,
       'schemaVersion': p.schemaVersion,
     };
   }
@@ -180,7 +203,16 @@ class BackupService {
       ..isRecurrenceActive = json['isRecurrenceActive'] as bool? ?? true
       ..recurrenceEndDate = json['recurrenceEndDate'] != null ? DateTime.parse(json['recurrenceEndDate'] as String) : null
       ..isWeekendTask = json['isWeekendTask'] as bool? ?? false
-      ..weekendOriginId = json['weekendOriginId'] as int?;
+      ..weekendOriginId = json['weekendOriginId'] as int?
+      ..rootId = json['rootId'] as String?
+      ..occurrenceDate = json['occurrenceDate'] != null ? DateTime.parse(json['occurrenceDate'] as String) : null
+      ..plannedDate = json['plannedDate'] != null ? DateTime.parse(json['plannedDate'] as String) : null
+      ..dueDate = json['dueDate'] != null ? DateTime.parse(json['dueDate'] as String) : null
+      ..completedAt = json['completedAt'] != null ? DateTime.parse(json['completedAt'] as String) : null
+      ..archivedAt = json['archivedAt'] != null ? DateTime.parse(json['archivedAt'] as String) : null
+      ..isInboxTask = json['isInboxTask'] as bool? ?? false
+      ..alarmIndependent = json['alarmIndependent'] as bool? ?? false
+      ..version = json['version'] as int? ?? 1;
 
     if (json['subtasks'] != null) {
       task.subtasks = (json['subtasks'] as List)
@@ -222,11 +254,20 @@ class BackupService {
   }
 
   Routine _routineFromJson(Map<String, dynamic> json) {
+    final lcName = json['lifecycleState'] as String?;
+    final lifecycle = lcName != null
+        ? RoutineLifecycleState.values.firstWhere(
+            (e) => e.name == lcName,
+            orElse: () => RoutineLifecycleState.started,
+          )
+        : RoutineLifecycleState.started;
     return Routine()
       ..id = json['id'] as int
       ..name = json['name'] as String
       ..date = DateTime.parse(json['date'] as String)
-      ..createdAt = DateTime.parse(json['createdAt'] as String);
+      ..createdAt = DateTime.parse(json['createdAt'] as String)
+      ..lifecycleState = lifecycle
+      ..autoPrepared = json['autoPrepared'] as bool? ?? false;
   }
 
   UserProfile _userProfileFromJson(Map<String, dynamic> json) {
@@ -253,6 +294,18 @@ class BackupService {
       ..alarmSoundEnabled = json['alarmSoundEnabled'] as bool? ?? true
       ..brightnessOverride = json['brightnessOverride'] as bool? ?? false
       ..useBrightnessOverride = json['useBrightnessOverride'] as bool? ?? false
+      ..planningReminderEnabled = json['planningReminderEnabled'] as bool? ?? true
+      ..planningReminderHour = json['planningReminderHour'] as int? ?? 8
+      ..planningReminderMinute = json['planningReminderMinute'] as int? ?? 0
+      ..planningReminderDays = (json['planningReminderDays'] as List?)?.cast<int>() ?? [1, 2, 3, 4, 5, 6, 7]
+      ..planningReminderSound = json['planningReminderSound'] as bool? ?? true
+      ..eveningReviewEnabled = json['eveningReviewEnabled'] as bool? ?? false
+      ..eveningReviewHour = json['eveningReviewHour'] as int? ?? 21
+      ..eveningReviewMinute = json['eveningReviewMinute'] as int? ?? 0
+      ..quietHoursEnabled = json['quietHoursEnabled'] as bool? ?? false
+      ..quietHoursStartHour = json['quietHoursStartHour'] as int? ?? 22
+      ..quietHoursEndHour = json['quietHoursEndHour'] as int? ?? 7
+      ..defaultSnoozeMinutes = json['defaultSnoozeMinutes'] as int? ?? 15
       ..schemaVersion = json['schemaVersion'] as int? ?? 1;
   }
 
@@ -304,7 +357,7 @@ class BackupService {
     final xpEvents = await isar.xPEvents.where().findAll();
 
     final backup = {
-      'version': 3,
+      'version': 4,
       'exportedAt': DateTime.now().toIso8601String(),
       'userProfile': profile != null ? _userProfileToJson(profile) : null,
       'blueHabits': blueHabits.map((h) => _blueHabitToJson(h)).toList(),

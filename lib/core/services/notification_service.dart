@@ -6,6 +6,7 @@ import 'package:workmanager/workmanager.dart' hide TaskStatus;
 import 'package:path_provider/path_provider.dart';
 import 'package:isar/isar.dart';
 import '../database/isar_service.dart';
+import '../../shared/models/blue_habit.dart';
 import '../../shared/models/routine.dart';
 import '../../shared/models/routine_day.dart';
 import '../../shared/models/task.dart';
@@ -34,7 +35,7 @@ void notificationTapBackground(NotificationResponse response) async {
       // pois a conclusão pode re-agendar alarmes (hábitos).
       final dir = await getApplicationDocumentsDirectory();
       isar = await Isar.open(
-        [RoutineSchema, RoutineDaySchema, TaskSchema, UserProfileSchema, XPEventSchema],
+        [BlueHabitSchema, RoutineSchema, RoutineDaySchema, TaskSchema, UserProfileSchema, XPEventSchema],
         directory: dir.path,
         name: 'tasktasker_db',
       );
@@ -80,7 +81,7 @@ void callbackDispatcher() {
       // Init ISAR in background isolate
       final dir = await getApplicationDocumentsDirectory();
       final isar = await Isar.open(
-        [RoutineSchema, RoutineDaySchema, TaskSchema, UserProfileSchema, XPEventSchema],
+        [BlueHabitSchema, RoutineSchema, RoutineDaySchema, TaskSchema, UserProfileSchema, XPEventSchema],
         directory: dir.path,
         name: 'tasktasker_db',
       );

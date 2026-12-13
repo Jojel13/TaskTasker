@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/core_providers.dart';
 import '../../../core/theme/theme_config.dart';
 import '../../../core/services/permission_service.dart';
+import '../../../shared/models/blue_habit.dart';
 import '../../../shared/models/task.dart';
 import '../../../shared/models/enums.dart';
 
@@ -12,7 +13,7 @@ class AlarmSheet extends ConsumerStatefulWidget {
 
   const AlarmSheet({super.key, required this.task});
 
-  /// Abre o bottom sheet de alarme.
+  /// Abre o bottom sheet de alarme para uma tarefa de rotina.
   static Future<void> show(BuildContext context, Task task) {
     return showModalBottomSheet(
       context: context,
@@ -24,6 +25,19 @@ class AlarmSheet extends ConsumerStatefulWidget {
         child: AlarmSheet(task: task),
       ),
     );
+  }
+
+  /// Abre o bottom sheet de alarme para um hábito mestre (BlueHabit).
+  static Future<void> showForHabit(BuildContext context, BlueHabit habit) {
+    final transientTask = Task()
+      ..text = habit.text
+      ..color = TaskColor.blue
+      ..habitId = habit.habitId
+      ..alarmTime = habit.alarmTime
+      ..alarmRepeat = habit.alarmRepeat
+      ..alarmFullScreen = habit.alarmFullScreen;
+
+    return show(context, transientTask);
   }
 
   @override

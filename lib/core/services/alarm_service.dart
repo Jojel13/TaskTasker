@@ -5,6 +5,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:flutter_timezone/flutter_timezone.dart';
+import '../../shared/models/blue_habit.dart';
 import '../../shared/models/task.dart';
 import '../../shared/models/enums.dart';
 import '../utils/blue_cadence.dart';
@@ -215,6 +216,54 @@ class AlarmService {
         body: 'Toque para abrir o TaskTasker',
         scheduledDate: tz.TZDateTime.from(at, tz.local),
         notificationDetails: _details(sample, 1, soundEnabled: soundEnabled),
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        payload: habitPayload(habitId),
+      );
+    }
+  }
+
+  /// Re-agenda a janela de [habitWindowDays] dias do hábito mestre [habit].
+  static Future<void> refreshHabitAlarmsForHabit(
+    BlueHabit habit, {
+    required bool includeToday,
+    bool soundEnabled = true,
+  }) async {
+    final habitId = habit.habitId;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    for (int d = 0; d <= habitWindowDays; d++) {
+      final day = today.add(Duration(days: d));
+      final id = _habitNotifId(habitId, day);
+      await _plugin.cancel(id: id);
+
+      if (d == 0 && !includeToday) continue;
+      if (habit.alarmTime == null || !habit.isActive) continue;
+      if (!BlueCadence.isHabitEligibleOn(habit, day)) continue;
+
+      // Se o hábito já foi concluído neste dia, não agenda
+      if (habit.lastCompletedDate != null &&
+          habit.lastCompletedDate!.year == day.year &&
+          habit.lastCompletedDate!.month == day.month &&
+          habit.lastCompletedDate!.day == day.day) {
+        continue;
+      }
+
+      final at = DateTime(day.year, day.month, day.day,
+          habit.alarmTime!.hour, habit.alarmTime!.minute);
+      if (!at.isAfter(now)) continue;
+
+      final dummyTask = Task()
+        ..text = habit.text
+        ..color = TaskColor.blue
+        ..alarmFullScreen = habit.alarmFullScreen;
+
+      await _plugin.zonedSchedule(
+        id: id,
+        title: '⏰ ${habit.text}',
+        body: 'Toque para abrir o TaskTasker',
+        scheduledDate: tz.TZDateTime.from(at, tz.local),
+        notificationDetails: _details(dummyTask, 1, soundEnabled: soundEnabled),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         payload: habitPayload(habitId),
       );

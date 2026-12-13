@@ -161,6 +161,32 @@ const TaskSchema = CollectionSchema(
         )
       ],
     ),
+    r'status': IndexSchema(
+      id: -107785170620420283,
+      name: r'status',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'status',
+          type: IndexType.hash,
+          caseSensitive: true,
+        )
+      ],
+    ),
+    r'completedOnDate': IndexSchema(
+      id: -7833315754589508927,
+      name: r'completedOnDate',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'completedOnDate',
+          type: IndexType.value,
+          caseSensitive: false,
+        )
+      ],
+    ),
     r'habitId': IndexSchema(
       id: 1000409552522198739,
       name: r'habitId',
@@ -436,6 +462,14 @@ extension TaskQueryWhereSort on QueryBuilder<Task, Task, QWhere> {
     });
   }
 
+  QueryBuilder<Task, Task, QAfterWhere> anyCompletedOnDate() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        const IndexWhereClause.any(indexName: r'completedOnDate'),
+      );
+    });
+  }
+
   QueryBuilder<Task, Task, QAfterWhere> anyIsRecurrenceActive() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
@@ -551,6 +585,160 @@ extension TaskQueryWhere on QueryBuilder<Task, Task, QWhereClause> {
               includeUpper: false,
             ));
       }
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterWhereClause> statusEqualTo(TaskStatus status) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'status',
+        value: [status],
+      ));
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterWhereClause> statusNotEqualTo(
+      TaskStatus status) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'status',
+              lower: [],
+              upper: [status],
+              includeUpper: false,
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'status',
+              lower: [status],
+              includeLower: false,
+              upper: [],
+            ));
+      } else {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'status',
+              lower: [status],
+              includeLower: false,
+              upper: [],
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'status',
+              lower: [],
+              upper: [status],
+              includeUpper: false,
+            ));
+      }
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterWhereClause> completedOnDateIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'completedOnDate',
+        value: [null],
+      ));
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterWhereClause> completedOnDateIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.between(
+        indexName: r'completedOnDate',
+        lower: [null],
+        includeLower: false,
+        upper: [],
+      ));
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterWhereClause> completedOnDateEqualTo(
+      DateTime? completedOnDate) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'completedOnDate',
+        value: [completedOnDate],
+      ));
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterWhereClause> completedOnDateNotEqualTo(
+      DateTime? completedOnDate) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'completedOnDate',
+              lower: [],
+              upper: [completedOnDate],
+              includeUpper: false,
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'completedOnDate',
+              lower: [completedOnDate],
+              includeLower: false,
+              upper: [],
+            ));
+      } else {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'completedOnDate',
+              lower: [completedOnDate],
+              includeLower: false,
+              upper: [],
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'completedOnDate',
+              lower: [],
+              upper: [completedOnDate],
+              includeUpper: false,
+            ));
+      }
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterWhereClause> completedOnDateGreaterThan(
+    DateTime? completedOnDate, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.between(
+        indexName: r'completedOnDate',
+        lower: [completedOnDate],
+        includeLower: include,
+        upper: [],
+      ));
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterWhereClause> completedOnDateLessThan(
+    DateTime? completedOnDate, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.between(
+        indexName: r'completedOnDate',
+        lower: [],
+        upper: [completedOnDate],
+        includeUpper: include,
+      ));
+    });
+  }
+
+  QueryBuilder<Task, Task, QAfterWhereClause> completedOnDateBetween(
+    DateTime? lowerCompletedOnDate,
+    DateTime? upperCompletedOnDate, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.between(
+        indexName: r'completedOnDate',
+        lower: [lowerCompletedOnDate],
+        includeLower: includeLower,
+        upper: [upperCompletedOnDate],
+        includeUpper: includeUpper,
+      ));
     });
   }
 

@@ -19,6 +19,7 @@ class Task {
   late TaskColor color;
 
   @Enumerated(EnumType.name)
+  @Index()
   TaskStatus status = TaskStatus.active;
 
   // ─── Task Vermelha ───────────────────────────────────────────
@@ -26,6 +27,7 @@ class Task {
 
   // ─── Task Amarela — controle de propagação ───────────────────
   // null = não concluída = propaga para próxima rotina
+  @Index()
   DateTime? completedOnDate;
 
   // ─── Imagem (apenas nome do arquivo, não path completo) ──────

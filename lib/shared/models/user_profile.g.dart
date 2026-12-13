@@ -103,23 +103,28 @@ const UserProfileSchema = CollectionSchema(
       name: r'routineName',
       type: IsarType.string,
     ),
-    r'streakDays': PropertySchema(
+    r'schemaVersion': PropertySchema(
       id: 17,
+      name: r'schemaVersion',
+      type: IsarType.long,
+    ),
+    r'streakDays': PropertySchema(
+      id: 18,
       name: r'streakDays',
       type: IsarType.long,
     ),
     r'streakRecord': PropertySchema(
-      id: 18,
+      id: 19,
       name: r'streakRecord',
       type: IsarType.long,
     ),
     r'totalXP': PropertySchema(
-      id: 19,
+      id: 20,
       name: r'totalXP',
       type: IsarType.long,
     ),
     r'useBrightnessOverride': PropertySchema(
-      id: 20,
+      id: 21,
       name: r'useBrightnessOverride',
       type: IsarType.bool,
     )
@@ -175,10 +180,11 @@ void _userProfileSerialize(
   writer.writeLong(offsets[14], object.notifNightOffsetMin);
   writer.writeLong(offsets[15], object.notificationFrequencyHours);
   writer.writeString(offsets[16], object.routineName);
-  writer.writeLong(offsets[17], object.streakDays);
-  writer.writeLong(offsets[18], object.streakRecord);
-  writer.writeLong(offsets[19], object.totalXP);
-  writer.writeBool(offsets[20], object.useBrightnessOverride);
+  writer.writeLong(offsets[17], object.schemaVersion);
+  writer.writeLong(offsets[18], object.streakDays);
+  writer.writeLong(offsets[19], object.streakRecord);
+  writer.writeLong(offsets[20], object.totalXP);
+  writer.writeBool(offsets[21], object.useBrightnessOverride);
 }
 
 UserProfile _userProfileDeserialize(
@@ -208,10 +214,11 @@ UserProfile _userProfileDeserialize(
   object.notifNightOffsetMin = reader.readLong(offsets[14]);
   object.notificationFrequencyHours = reader.readLong(offsets[15]);
   object.routineName = reader.readString(offsets[16]);
-  object.streakDays = reader.readLong(offsets[17]);
-  object.streakRecord = reader.readLong(offsets[18]);
-  object.totalXP = reader.readLong(offsets[19]);
-  object.useBrightnessOverride = reader.readBool(offsets[20]);
+  object.schemaVersion = reader.readLong(offsets[17]);
+  object.streakDays = reader.readLong(offsets[18]);
+  object.streakRecord = reader.readLong(offsets[19]);
+  object.totalXP = reader.readLong(offsets[20]);
+  object.useBrightnessOverride = reader.readBool(offsets[21]);
   return object;
 }
 
@@ -264,6 +271,8 @@ P _userProfileDeserializeProp<P>(
     case 19:
       return (reader.readLong(offset)) as P;
     case 20:
+      return (reader.readLong(offset)) as P;
+    case 21:
       return (reader.readBool(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1714,6 +1723,62 @@ extension UserProfileQueryFilter
   }
 
   QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      schemaVersionEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'schemaVersion',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      schemaVersionGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'schemaVersion',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      schemaVersionLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'schemaVersion',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      schemaVersionBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'schemaVersion',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
       streakDaysEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
@@ -2128,6 +2193,19 @@ extension UserProfileQuerySortBy
     });
   }
 
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy> sortBySchemaVersion() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'schemaVersion', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortBySchemaVersionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'schemaVersion', Sort.desc);
+    });
+  }
+
   QueryBuilder<UserProfile, UserProfile, QAfterSortBy> sortByStreakDays() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'streakDays', Sort.asc);
@@ -2424,6 +2502,19 @@ extension UserProfileQuerySortThenBy
     });
   }
 
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy> thenBySchemaVersion() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'schemaVersion', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenBySchemaVersionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'schemaVersion', Sort.desc);
+    });
+  }
+
   QueryBuilder<UserProfile, UserProfile, QAfterSortBy> thenByStreakDays() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'streakDays', Sort.asc);
@@ -2597,6 +2688,12 @@ extension UserProfileQueryWhereDistinct
     });
   }
 
+  QueryBuilder<UserProfile, UserProfile, QDistinct> distinctBySchemaVersion() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'schemaVersion');
+    });
+  }
+
   QueryBuilder<UserProfile, UserProfile, QDistinct> distinctByStreakDays() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'streakDays');
@@ -2743,6 +2840,12 @@ extension UserProfileQueryProperty
   QueryBuilder<UserProfile, String, QQueryOperations> routineNameProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'routineName');
+    });
+  }
+
+  QueryBuilder<UserProfile, int, QQueryOperations> schemaVersionProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'schemaVersion');
     });
   }
 

@@ -1,5 +1,6 @@
 import 'package:isar/isar.dart';
 import 'package:path_provider/path_provider.dart';
+import '../../shared/models/blue_habit.dart';
 import '../../shared/models/routine.dart';
 import '../../shared/models/routine_day.dart';
 import '../../shared/models/task.dart';
@@ -32,6 +33,7 @@ class IsarService {
 
     _isar = await Isar.open(
       [
+        BlueHabitSchema,
         RoutineSchema,
         RoutineDaySchema,
         TaskSchema,

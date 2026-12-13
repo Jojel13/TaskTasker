@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/core_providers.dart';
 import '../../../core/theme/theme_config.dart';
 import '../../../core/theme/app_text_styles.dart';
-import '../../../shared/models/task.dart';
+import '../../../shared/models/blue_habit.dart';
 import '../../../shared/models/enums.dart';
 import '../../../shared/widgets/blur_confirm_dialog.dart';
 import '../../routine/widgets/alarm_sheet.dart';
@@ -16,7 +16,7 @@ class BlueTasksManagerScreen extends ConsumerStatefulWidget {
 }
 
 class _BlueTasksManagerScreenState extends ConsumerState<BlueTasksManagerScreen> {
-  void _editHabit(BuildContext context, Task habit) {
+  void _editHabit(BuildContext context, BlueHabit habit) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -270,7 +270,7 @@ class _BlueTasksManagerScreenState extends ConsumerState<BlueTasksManagerScreen>
                                         padding: const EdgeInsets.all(4),
                                         constraints: const BoxConstraints(),
                                         onPressed: () async {
-                                          await AlarmSheet.show(context, habit);
+                                          await AlarmSheet.showForHabit(context, habit);
                                           ref.invalidate(blueHabitsProvider);
                                         },
                                         tooltip: habit.hasAlarm ? 'Editar alarme' : 'Adicionar alarme',
@@ -298,7 +298,7 @@ class _BlueTasksManagerScreenState extends ConsumerState<BlueTasksManagerScreen>
                                               message: 'Deseja encerrar "${habit.text}" a partir de hoje?\n\nO histórico dos dias anteriores continuará salvo com suas estatísticas e XP intactos.',
                                               confirmLabel: 'Encerrar de hoje em diante',
                                               onConfirm: () async {
-                                                await ref.read(routineServiceProvider).terminateBlueHabitFromToday(habit.id);
+                                                await ref.read(routineServiceProvider).terminateBlueHabitFromToday(habit.habitId);
                                                 ref.invalidate(blueHabitsProvider);
                                                 ref.invalidate(radarProvider);
                                                 if (context.mounted) {
@@ -381,7 +381,7 @@ class _BlueTasksManagerScreenState extends ConsumerState<BlueTasksManagerScreen>
 }
 
 class _EditHabitModal extends ConsumerStatefulWidget {
-  final Task habit;
+  final BlueHabit habit;
   const _EditHabitModal({required this.habit});
 
   @override
@@ -427,7 +427,7 @@ class _EditHabitModalState extends ConsumerState<_EditHabitModal> {
     setState(() => _isSaving = true);
     try {
       await ref.read(routineServiceProvider).updateBlueHabit(
-        sampleTaskId: widget.habit.id,
+        habitId: widget.habit.habitId,
         newText: text,
         newFrequency: _selectedFrequency,
         newDays: _selectedDays.toList(),

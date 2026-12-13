@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:isar/isar.dart';
+import '../../shared/models/blue_habit.dart';
 import '../../shared/models/routine.dart';
 import '../../shared/models/routine_day.dart';
 import '../../shared/models/task.dart';
@@ -130,10 +131,10 @@ class RoutineService {
             } else if (t.color == TaskColor.yellow) {
               if (t.completedOnDate == null) eligible.add(t);
             } else if (t.color == TaskColor.blue) {
-              if (BlueCadence.isEligibleOn(t, today)) {
-                eligible.add(t);
-                if (t.habitId != null) propagatedHabitIds.add(t.habitId!);
-              }
+              // Tarefas azuis não se propagam como clones de ontem.
+              // Elas são geradas diretamente do catálogo mestre BlueHabit.
+              if (t.habitId != null) propagatedHabitIds.add(t.habitId!);
+              continue;
             }
           }
           propagate[day.division] = eligible;
@@ -243,7 +244,12 @@ class RoutineService {
           await _isar.tasks.put(copy);
           day.tasks.add(copy);
           createdCopies.add(copy);
-          sourceIds.add(src.id);
+          if (src.id != Isar.autoIncrement && src.id > 0) {
+            sourceIds.add(src.id);
+          }
+          if (copy.color == TaskColor.blue && copy.status == TaskStatus.completed) {
+            await _xp.addXp(XpService.xpForAction(TaskColor.blue), 'Task concluída via alarme (blue)');
+          }
         }
         await day.tasks.save();
         r.days.add(day);
@@ -420,8 +426,9 @@ class RoutineService {
     final today = DateTime(now.year, now.month, now.day);
 
     if (task != null && task.color == TaskColor.blue) {
-      if (endHabit) {
-        await terminateBlueHabitFromToday(taskId);
+      if (endHabit && task.habitId != null) {
+        await terminateBlueHabitFromToday(task.habitId!);
+        return;
       } else if (task.habitId != null) {
         // Apagada apenas hoje: cancela o alarme de hoje deste hábito
         await AlarmService.cancelHabitAlarmForDay(task.habitId!, today);
@@ -458,10 +465,15 @@ class RoutineService {
       final task = await _isar.tasks.get(taskId);
       if (task == null) return;
 
-      // M6: Atualizar âncora de cadência sem alterar createdAt
-      if (task.color == TaskColor.blue) {
-        task.cadenceAnchor = DateTime.now();
-        await _isar.tasks.put(task);
+      // Atualizar divisão de preferência do hábito mestre se for tarefa azul
+      if (task.color == TaskColor.blue && task.habitId != null) {
+        final habit = await _isar.blueHabits.filter().habitIdEqualTo(task.habitId!).findFirst();
+        final newDay = await _isar.routineDays.get(newDayId);
+        if (habit != null && newDay != null && newDay.division != DivisionType.tomorrow) {
+          habit.targetDivision = newDay.division;
+          habit.updatedAt = DateTime.now();
+          await _isar.blueHabits.put(habit);
+        }
       }
 
       final oldDay = await _isar.routineDays.filter().tasks((q) => q.idEqualTo(taskId)).findFirst();
@@ -616,32 +628,69 @@ class RoutineService {
       TaskColor.red      => TaskColor.standard, // red → reset (nunca deve ocorrer via loop)
     };
 
-    // Ao virar azul: atribuir habitId se não tiver e definir âncora de cadência
+    // Ao virar azul: atribuir habitId se não tiver e criar/reativar no catálogo BlueHabit
     if (next == TaskColor.blue) {
       task.habitId ??= HabitIdGenerator.generate();
       task.cadenceAnchor ??= DateTime.now();
       task.isRecurrenceActive = true;
+
+      final existingHabit = await _isar.blueHabits
+          .filter()
+          .habitIdEqualTo(task.habitId!)
+          .findFirst();
+
+      DivisionType targetDivision = DivisionType.morning;
+      final parentDay = await _isar.routineDays
+          .filter()
+          .tasks((q) => q.idEqualTo(task.id))
+          .findFirst();
+      if (parentDay != null && parentDay.division != DivisionType.tomorrow) {
+        targetDivision = parentDay.division;
+      }
+
+      if (existingHabit == null) {
+        final newHabit = BlueHabit()
+          ..habitId = task.habitId!
+          ..text = task.text.trim()
+          ..frequency = task.frequency
+          ..frequencyDays = List<int>.from(task.frequencyDays)
+          ..targetDivision = targetDivision
+          ..alarmTime = task.alarmTime
+          ..alarmRepeat = task.alarmRepeat
+          ..alarmFullScreen = task.alarmFullScreen
+          ..isActive = true
+          ..cadenceAnchor = task.cadenceAnchor
+          ..createdAt = DateTime.now()
+          ..updatedAt = DateTime.now();
+        await _isar.writeTxn(() => _isar.blueHabits.put(newHabit));
+      } else {
+        existingHabit.isActive = true;
+        existingHabit.recurrenceEndDate = null;
+        existingHabit.text = task.text.trim();
+        existingHabit.targetDivision = targetDivision;
+        existingHabit.updatedAt = DateTime.now();
+        await _isar.writeTxn(() => _isar.blueHabits.put(existingHabit));
+      }
     }
 
-    // Ao sair do azul (para amarelo): encerrar recorrência das outras cópias
+    // Ao sair do azul: desativar no catálogo BlueHabit e limpar vínculo
     if (task.color == TaskColor.blue && next != TaskColor.blue) {
       final habitId = task.habitId;
       if (habitId != null) {
         await AlarmService.cancelHabitAlarms(habitId);
-        final siblings = await _isar.tasks
+        final habit = await _isar.blueHabits
             .filter()
             .habitIdEqualTo(habitId)
-            .findAll();
-        for (final s in siblings) {
-          if (s.id != task.id) {
-            s.isRecurrenceActive = false;
-            s.recurrenceEndDate = DateTime.now();
-          }
-        }
-        if (siblings.isNotEmpty) {
-          await _isar.writeTxn(() => _isar.tasks.putAll(siblings));
+            .findFirst();
+        if (habit != null) {
+          habit.isActive = false;
+          habit.recurrenceEndDate = DateTime.now();
+          habit.updatedAt = DateTime.now();
+          await _isar.writeTxn(() => _isar.blueHabits.put(habit));
         }
       }
+      task.habitId = null;
+      task.cadenceAnchor = null;
       task.frequency = FrequencyType.daily;
       task.frequencyDays = [];
       task.isRecurrenceActive = true;
@@ -726,28 +775,24 @@ class RoutineService {
       await AlarmService.scheduleRedTaskNotification(task, soundEnabled: soundEnabled);
     }
 
-    // Se for azul com hábito, sincronizar alarme com todas as cópias ativas e re-agendar janela
+    // Se for azul com hábito, sincronizar com BlueHabit mestre e re-agendar janela
     if (task.color == TaskColor.blue && task.habitId != null) {
-      final siblings = await _isar.tasks
+      final habit = await _isar.blueHabits
           .filter()
           .habitIdEqualTo(task.habitId!)
-          .isRecurrenceActiveEqualTo(true)
-          .findAll();
-      for (final s in siblings) {
-        if (s.id != task.id) {
-          s.alarmTime = time;
-          s.alarmRepeat = repeat;
-          s.alarmFullScreen = fullScreen;
-        }
+          .findFirst();
+      if (habit != null) {
+        habit.alarmTime = time;
+        habit.alarmRepeat = repeat;
+        habit.alarmFullScreen = fullScreen;
+        habit.updatedAt = DateTime.now();
+        await _isar.writeTxn(() => _isar.blueHabits.put(habit));
+        await AlarmService.refreshHabitAlarmsForHabit(
+          habit,
+          includeToday: false,
+          soundEnabled: soundEnabled,
+        );
       }
-      if (siblings.isNotEmpty) {
-        await _isar.writeTxn(() => _isar.tasks.putAll(siblings));
-      }
-      await AlarmService.refreshHabitAlarms(
-        task,
-        includeToday: false,
-        soundEnabled: soundEnabled,
-      );
     }
 
     await AlarmService.scheduleAlarm(task, soundEnabled: soundEnabled);
@@ -761,23 +806,19 @@ class RoutineService {
     task.alarmFullScreen = false;
     await _isar.writeTxn(() => _isar.tasks.put(task));
 
-    // Se for azul com hábito, cancelar alarmes futuros e limpar cópias ativas
+    // Se for azul com hábito, cancelar alarmes futuros e atualizar BlueHabit
     if (task.color == TaskColor.blue && task.habitId != null) {
       await AlarmService.cancelHabitAlarms(task.habitId!);
-      final siblings = await _isar.tasks
+      final habit = await _isar.blueHabits
           .filter()
           .habitIdEqualTo(task.habitId!)
-          .isRecurrenceActiveEqualTo(true)
-          .findAll();
-      for (final s in siblings) {
-        if (s.id != task.id) {
-          s.alarmTime = null;
-          s.alarmRepeat = false;
-          s.alarmFullScreen = false;
-        }
-      }
-      if (siblings.isNotEmpty) {
-        await _isar.writeTxn(() => _isar.tasks.putAll(siblings));
+          .findFirst();
+      if (habit != null) {
+        habit.alarmTime = null;
+        habit.alarmRepeat = false;
+        habit.alarmFullScreen = false;
+        habit.updatedAt = DateTime.now();
+        await _isar.writeTxn(() => _isar.blueHabits.put(habit));
       }
     }
 
@@ -913,53 +954,54 @@ class RoutineService {
     DateTime today,
     Set<String> alreadyPropagatedHabitIds,
   ) async {
-    final allBlueTasks = await _isar.tasks
-        .filter()
-        .colorEqualTo(TaskColor.blue)
-        .isRecurrenceActiveEqualTo(true)
-        .findAll();
-
     final Map<DivisionType, List<Task>> result = {
       DivisionType.morning: [],
       DivisionType.afternoon: [],
       DivisionType.night: [],
     };
 
-    if (allBlueTasks.isEmpty) return result;
+    final activeHabits = await _isar.blueHabits
+        .filter()
+        .isActiveEqualTo(true)
+        .findAll();
 
-    // Agrupar por habitId (ou texto se habitId for nulo)
-    final Map<String, Task> latestTaskMap = {};
-    for (final t in allBlueTasks) {
-      final key = t.habitId ?? t.text.trim().toLowerCase();
-      final existing = latestTaskMap[key];
-      if (existing == null || t.id > existing.id) {
-        latestTaskMap[key] = t;
-      }
-    }
+    if (activeHabits.isEmpty) return result;
 
-    for (final entry in latestTaskMap.entries) {
-      final key = entry.key;
-      final latestTask = entry.value;
-
-      // Evita duplicidade se já foi propagada na rotina
-      if (alreadyPropagatedHabitIds.contains(key) ||
-          (latestTask.habitId != null && alreadyPropagatedHabitIds.contains(latestTask.habitId!))) {
+    for (final habit in activeHabits) {
+      if (alreadyPropagatedHabitIds.contains(habit.habitId)) {
         continue;
       }
 
-      if (!BlueCadence.isEligibleOn(latestTask, today)) continue;
+      if (!BlueCadence.isHabitEligibleOn(habit, today)) continue;
 
-      // Encontrar a divisão mais recente onde este hábito esteve
-      DivisionType targetDivision = DivisionType.morning;
-      final parentDay = await _isar.routineDays
-          .filter()
-          .tasks((q) => q.idEqualTo(latestTask.id))
-          .findFirst();
-      if (parentDay != null && parentDay.division != DivisionType.tomorrow) {
-        targetDivision = parentDay.division;
-      }
+      // Se o hábito foi concluído antes da rotina ser criada (Decisão D3):
+      final wasCompletedToday = habit.lastCompletedDate != null &&
+          habit.lastCompletedDate!.year == today.year &&
+          habit.lastCompletedDate!.month == today.month &&
+          habit.lastCompletedDate!.day == today.day;
 
-      result[targetDivision]!.add(latestTask);
+      final task = Task()
+        ..text = habit.text
+        ..color = TaskColor.blue
+        ..habitId = habit.habitId
+        ..frequency = habit.frequency
+        ..frequencyDays = List<int>.from(habit.frequencyDays)
+        ..cadenceAnchor = habit.cadenceAnchor
+        ..isRecurrenceActive = true
+        ..alarmTime = habit.alarmTime != null
+            ? DateTime(today.year, today.month, today.day, habit.alarmTime!.hour, habit.alarmTime!.minute)
+            : null
+        ..alarmRepeat = habit.alarmRepeat
+        ..alarmFullScreen = habit.alarmFullScreen
+        ..status = wasCompletedToday ? TaskStatus.completed : TaskStatus.active
+        ..completedOnDate = wasCompletedToday ? today : null
+        ..createdAt = DateTime.now();
+
+      final targetDivision = (habit.targetDivision == DivisionType.tomorrow)
+          ? DivisionType.morning
+          : habit.targetDivision;
+
+      result[targetDivision]!.add(task);
     }
 
     return result;
@@ -971,7 +1013,7 @@ class RoutineService {
     final profile = await _isar.userProfiles.get(1);
     final soundEnabled = profile?.alarmSoundEnabled ?? true;
     for (final h in habits) {
-      await AlarmService.refreshHabitAlarms(
+      await AlarmService.refreshHabitAlarmsForHabit(
         h,
         includeToday: false, // rotina de hoje tem os alarmes das tasks de hoje
         soundEnabled: soundEnabled,
@@ -1020,8 +1062,10 @@ class RoutineService {
 
     final copiedSubtasks = _copySubtasks(src, color);
 
-    TaskStatus newStatus = TaskStatus.active;
-    DateTime? newCompletedOnDate;
+    TaskStatus newStatus = src.status == TaskStatus.completed
+        ? TaskStatus.completed
+        : TaskStatus.active;
+    DateTime? newCompletedOnDate = src.completedOnDate;
     if (color == TaskColor.yellow &&
         copiedSubtasks.isNotEmpty &&
         copiedSubtasks.every((s) => s.isCompleted)) {
@@ -1075,124 +1119,146 @@ class RoutineService {
     }).toList();
   }
 
-  // ── Gestão Semanal de Tasks Azuis (A partir do dia atual) ────
-  /// Retorna a lista de hábitos azuis ativos para exibição no gerenciador.
-  /// Deduplica por `habitId` (com fallback para texto normalizado).
-  Future<List<Task>> getAllActiveBlueHabits() async {
-    final allBlue = await _isar.tasks
+  // ── Gestão Semanal de Tasks Azuis (Catálogo BlueHabit) ──────
+  /// Retorna a lista de hábitos azuis ativos a partir do catálogo mestre.
+  Future<List<BlueHabit>> getAllActiveBlueHabits() async {
+    final list = await _isar.blueHabits
         .filter()
-        .colorEqualTo(TaskColor.blue)
-        .isRecurrenceActiveEqualTo(true)
+        .isActiveEqualTo(true)
         .findAll();
-
-    final Map<String, Task> result = {};
-    for (final t in allBlue) {
-      final key = t.habitId ?? t.text.trim().toLowerCase();
-      final existing = result[key];
-      if (existing == null || t.id > existing.id) {
-        result[key] = t;
-      }
-    }
-
-    final list = result.values.toList();
     list.sort((a, b) => a.text.toLowerCase().compareTo(b.text.toLowerCase()));
     return list;
   }
 
   Future<void> updateBlueHabit({
-    required int sampleTaskId,
+    String? habitId,
+    int? sampleTaskId,
     required String newText,
     required FrequencyType newFrequency,
     required List<int> newDays,
   }) async {
-    final sample = await _isar.tasks.get(sampleTaskId);
-    if (sample == null) return;
-    final habitId = sample.habitId;
-    final oldText = sample.text.trim().toLowerCase();
+    String? targetHabitId = habitId;
+    if (targetHabitId == null && sampleTaskId != null) {
+      final sample = await _isar.tasks.get(sampleTaskId);
+      targetHabitId = sample?.habitId;
+    }
+    if (targetHabitId == null) return;
 
-    final allBlue = await _isar.tasks
+    final habit = await _isar.blueHabits
         .filter()
-        .colorEqualTo(TaskColor.blue)
-        .findAll();
+        .habitIdEqualTo(targetHabitId)
+        .findFirst();
+    if (habit == null) return;
 
-    final toUpdate = allBlue.where((t) {
-      if (habitId != null && t.habitId == habitId) return true;
-      return t.text.trim().toLowerCase() == oldText;
-    }).toList();
+    habit.text = newText.trim();
+    habit.frequency = newFrequency;
+    habit.frequencyDays = List<int>.from(newDays);
+    habit.updatedAt = DateTime.now();
 
     await _isar.writeTxn(() async {
-      for (final t in toUpdate) {
-        t.text = newText.trim();
-        t.frequency = newFrequency;
-        t.frequencyDays = List<int>.from(newDays);
-        await _isar.tasks.put(t);
-      }
+      await _isar.blueHabits.put(habit);
     });
 
-    if (toUpdate.isNotEmpty) {
-      final profile = await _isar.userProfiles.get(1);
-      final soundEnabled = profile?.alarmSoundEnabled ?? true;
-      await AlarmService.refreshHabitAlarms(
-        toUpdate.last,
-        includeToday: false,
-        soundEnabled: soundEnabled,
-      );
+    // Atualiza a tarefa de HOJE se ela existir na rotina de hoje e ainda não estiver concluída
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final todayRoutine = await _isar.routines
+        .filter()
+        .dateBetween(today, today.add(const Duration(hours: 23, minutes: 59)))
+        .findFirst();
+
+    if (todayRoutine != null) {
+      await todayRoutine.days.load();
+      for (final day in todayRoutine.days) {
+        await day.tasks.load();
+        for (final t in day.tasks) {
+          if (t.habitId == targetHabitId && t.status != TaskStatus.completed) {
+            t.text = newText.trim();
+            t.frequency = newFrequency;
+            t.frequencyDays = List<int>.from(newDays);
+            await _isar.writeTxn(() => _isar.tasks.put(t));
+          }
+        }
+      }
     }
+
+    final profile = await _isar.userProfiles.get(1);
+    final soundEnabled = profile?.alarmSoundEnabled ?? true;
+    await AlarmService.refreshHabitAlarmsForHabit(
+      habit,
+      includeToday: false,
+      soundEnabled: soundEnabled,
+    );
   }
 
-  Future<void> terminateBlueHabitFromToday(int sampleTaskId) async {
-    final sample = await _isar.tasks.get(sampleTaskId);
-    if (sample == null) return;
-    final habitId = sample.habitId;
-    final textLower = sample.text.trim().toLowerCase();
+  Future<void> terminateBlueHabitFromToday(dynamic habitIdentifier) async {
+    String? targetHabitId;
+    if (habitIdentifier is String) {
+      targetHabitId = habitIdentifier;
+    } else if (habitIdentifier is int) {
+      final sample = await _isar.tasks.get(habitIdentifier);
+      targetHabitId = sample?.habitId;
+    }
+    if (targetHabitId == null) return;
 
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
-    if (habitId != null) {
-      await AlarmService.cancelHabitAlarms(habitId);
+    final habit = await _isar.blueHabits
+        .filter()
+        .habitIdEqualTo(targetHabitId)
+        .findFirst();
+    if (habit != null) {
+      habit.isActive = false;
+      habit.recurrenceEndDate = today;
+      habit.updatedAt = now;
+      await _isar.writeTxn(() => _isar.blueHabits.put(habit));
     }
 
-    final allBlue = await _isar.tasks
-        .filter()
-        .colorEqualTo(TaskColor.blue)
-        .findAll();
-
-    final toDeactivate = allBlue.where((t) {
-      if (habitId != null && t.habitId == habitId) return true;
-      return t.text.trim().toLowerCase() == textLower;
-    }).toList();
-
-    await _isar.writeTxn(() async {
-      for (final t in toDeactivate) {
-        t.isRecurrenceActive = false;
-        t.recurrenceEndDate = today;
-        await _isar.tasks.put(t);
-      }
-    });
+    await AlarmService.cancelHabitAlarms(targetHabitId);
 
     // Remover da rotina de hoje se não concluída
-    final todayRoutine = await _isar.routines.filter().dateEqualTo(today).findFirst();
+    final todayRoutine = await _isar.routines
+        .filter()
+        .dateBetween(today, today.add(const Duration(hours: 23, minutes: 59)))
+        .findFirst();
     if (todayRoutine != null) {
       await todayRoutine.days.load();
       for (final day in todayRoutine.days) {
         await day.tasks.load();
         final toRemove = day.tasks.where((t) {
-          final matches = (habitId != null && t.habitId == habitId) ||
-              t.text.trim().toLowerCase() == textLower;
-          return t.color == TaskColor.blue && matches && t.status != TaskStatus.completed;
+          return t.habitId == targetHabitId &&
+              t.color == TaskColor.blue &&
+              t.status != TaskStatus.completed;
         }).toList();
 
         for (final rem in toRemove) {
           day.tasks.remove(rem);
           await AlarmService.cancelAllForTask(rem.id);
-          await _isar.writeTxn(() async => await _isar.tasks.delete(rem.id));
+          await _isar.writeTxn(() => _isar.tasks.delete(rem.id));
         }
         if (toRemove.isNotEmpty) {
-          await _isar.writeTxn(() async => await day.tasks.save());
+          await _isar.writeTxn(() => day.tasks.save());
         }
       }
     }
+  }
+
+  /// Conclui o hábito azul antecipadamente (via alarme matinal) antes da rotina
+  /// do dia ter sido criada pelo usuário (Decisão D3).
+  Future<void> markHabitCompletedEarly(String habitId) async {
+    final habit = await _isar.blueHabits
+        .filter()
+        .habitIdEqualTo(habitId)
+        .findFirst();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    if (habit != null) {
+      habit.lastCompletedDate = today;
+      habit.updatedAt = now;
+      await _isar.writeTxn(() => _isar.blueHabits.put(habit));
+    }
+    await AlarmService.cancelHabitAlarmForDay(habitId, today);
   }
 
   // ── Backlog de Tasks de Fim de Semana (Aba Escondida) ───────

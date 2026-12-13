@@ -6,6 +6,7 @@ import '../database/isar_service.dart';
 import '../services/routine_service.dart';
 import '../services/xp_service.dart';
 import '../services/backup_service.dart';
+import '../../shared/models/blue_habit.dart';
 import '../../shared/models/routine.dart';
 import '../../shared/models/routine_day.dart';
 import '../../shared/models/user_profile.dart';
@@ -257,10 +258,10 @@ final weekendTasksProvider = StreamProvider<List<Task>>((ref) async* {
 });
 
 // ── Blue Habits Provider ──────────────────────────────────────────────────────
-final blueHabitsProvider = StreamProvider<List<Task>>((ref) async* {
+final blueHabitsProvider = StreamProvider<List<BlueHabit>>((ref) async* {
   final isar = ref.watch(isarProvider);
   final routineService = ref.watch(routineServiceProvider);
-  await for (final _ in isar.tasks.watchLazy(fireImmediately: true)) {
+  await for (final _ in isar.blueHabits.watchLazy(fireImmediately: true)) {
     yield await routineService.getAllActiveBlueHabits();
   }
 });

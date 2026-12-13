@@ -3,6 +3,8 @@ name: Gerar APK Android
 on:
   push:
     branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
@@ -24,6 +26,11 @@ jobs:
         with:
           channel: 'stable'
 
+      - name: Configurar Python para validacao de assets
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Blindagem de Memória (Evita Java Heap Space)
         run: |
           mkdir -p ~/.gradle
@@ -31,6 +38,17 @@ jobs:
 
       - name: Instalar dependencias
         run: flutter pub get
+
+      - name: Analise estatica (flutter analyze)
+        run: flutter analyze
+
+      - name: Validar assets de pixel art e spritesheets (sem exigir LibreSprite)
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 tools/pixel_art/validation/validate_assets.py
+
+      - name: Executar testes automatizados e regressao (flutter test)
+        run: flutter test
 
       - name: Corrigir SDK 36 e Namespace (Isar e App)
         run: |
@@ -46,9 +64,11 @@ jobs:
           sed -i 's/compileSdk flutter.compileSdkVersion/compileSdk 36/g' android/app/build.gradle || true
 
       - name: Compilar APK Release
+        if: github.event_name != 'pull_request'
         run: flutter build apk --release
 
       - name: Disponibilizar APK para download
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: TaskTasker-Release

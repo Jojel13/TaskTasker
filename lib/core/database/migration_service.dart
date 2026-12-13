@@ -44,8 +44,14 @@ class MigrationService {
         await _migrateToV4(isar);
       }
 
-      profile.schemaVersion = currentSchemaVersion;
-      await isar.writeTxn(() => isar.userProfiles.put(profile));
+      // R-07: reler profile dentro do writeTxn para não sobrescrever campos alterados durante a migração
+      await isar.writeTxn(() async {
+        final freshProfile = await isar.userProfiles.get(1);
+        if (freshProfile != null) {
+          freshProfile.schemaVersion = currentSchemaVersion;
+          await isar.userProfiles.put(freshProfile);
+        }
+      });
     } catch (e) {
       // Não bloqueia a abertura do app; tenta novamente no próximo boot.
       debugPrint('MigrationService error: $e');
@@ -305,8 +311,20 @@ class MigrationService {
         t.occurrenceDate = taskRoutineDate[t.id];
         changed = true;
       }
+      if (t.color == TaskColor.red && t.scheduledDate != null && t.dueDate == null) {
+        t.dueDate = t.scheduledDate;
+        changed = true;
+      }
       if (t.status == TaskStatus.completed && t.completedAt == null) {
         t.completedAt = t.completedOnDate ?? t.createdAt;
+        changed = true;
+      }
+      if (origin != null &&
+          origin.status == TaskStatus.completed &&
+          t.status != TaskStatus.completed) {
+        t.status = TaskStatus.completed;
+        t.completedAt = origin.completedAt ?? origin.completedOnDate ?? t.createdAt;
+        t.completedOnDate = t.completedAt;
         changed = true;
       }
       if (changed) tasksToUpdate.add(t);

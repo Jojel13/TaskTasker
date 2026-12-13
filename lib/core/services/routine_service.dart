@@ -11,6 +11,7 @@ import '../../shared/models/user_profile.dart';
 import '../../shared/models/enums.dart';
 import 'xp_service.dart';
 import 'image_service.dart';
+import 'alarm_reconciler.dart';
 import 'alarm_service.dart';
 import 'notification_service.dart';
 import '../utils/blue_cadence.dart';
@@ -116,6 +117,12 @@ class RoutineService {
         if (!autoPrepare && existing.lifecycleState == RoutineLifecycleState.prepared) {
           await setRoutineLifecycle(existing.id, RoutineLifecycleState.started);
           existing.lifecycleState = RoutineLifecycleState.started;
+          // R-03: ao promover prepared -> started, reconcilia imediatamente os alarmes da rotina
+          try {
+            await AlarmReconciler.reconcile(_isar);
+          } catch (e) {
+            debugPrint('createRoutine promote reconcile warning: $e');
+          }
         }
         return existing;
       }
@@ -177,7 +184,7 @@ class RoutineService {
               // Vermelha não concluída propaga até ser feita; se a data já passou,
               // segue como "atrasada" (badge na UI) em vez de sumir.
               if (t.status == TaskStatus.completed) continue;
-              if (t.scheduledDate == null) continue;
+              if (t.scheduledDate == null && t.dueDate == null && !t.hasAlarm) continue;
               eligible.add(t);
             } else if (t.color == TaskColor.yellow) {
               if (t.completedOnDate == null) eligible.add(t);
@@ -522,6 +529,25 @@ class RoutineService {
       if (receipt.totalXpDelta != 0) {
         await _xp.applyXpInTxn(-receipt.totalXpDelta, 'Conclusão desfeita (${task.color.name})');
       }
+
+      // R-04: se for hábito azul, limpar lastCompletedDate de hoje no catálogo BlueHabit
+      if (task.color == TaskColor.blue && task.habitId != null) {
+        final habit = await _isar.blueHabits
+            .filter()
+            .habitIdEqualTo(task.habitId!)
+            .findFirst();
+        if (habit != null && habit.lastCompletedDate != null) {
+          final now = _clock();
+          if (habit.lastCompletedDate!.year == now.year &&
+              habit.lastCompletedDate!.month == now.month &&
+              habit.lastCompletedDate!.day == now.day) {
+            habit.lastCompletedDate = null;
+            habit.updatedAt = now;
+            await _isar.blueHabits.put(habit);
+          }
+        }
+      }
+
       restoredTask = task;
     });
 
@@ -533,6 +559,19 @@ class RoutineService {
     }
     if (restoredTask!.color == TaskColor.red) {
       await AlarmService.scheduleRedTaskNotification(restoredTask!, soundEnabled: soundEnabled);
+    }
+    if (restoredTask!.color == TaskColor.blue && restoredTask!.habitId != null) {
+      final habit = await _isar.blueHabits
+          .filter()
+          .habitIdEqualTo(restoredTask!.habitId!)
+          .findFirst();
+      if (habit != null) {
+        await AlarmService.refreshHabitAlarmsForHabit(
+          habit,
+          includeToday: false,
+          soundEnabled: soundEnabled,
+        );
+      }
     }
     return true;
   }
@@ -842,10 +881,11 @@ class RoutineService {
       }
     }
 
-    // 3. Se for tarefa permanente (amarela/vermelha) com rootId, sincronizar cópias ativas
+    // 3. Se for tarefa não-azul com rootId, sincronizar todas as cópias da mesma obrigação lógica
+    // (hábitos azuis são ocorrências diárias independentes e preservam histórico próprio).
     if (primary.rootId != null &&
-        primary.color != TaskColor.blue &&
-        (primary.color == TaskColor.yellow || primary.color == TaskColor.red || primary.isWeekendTask)) {
+        primary.rootId!.isNotEmpty &&
+        primary.color != TaskColor.blue) {
       final sameRoot = await _isar.tasks
           .filter()
           .rootIdEqualTo(primary.rootId)
@@ -1731,19 +1771,22 @@ class RoutineService {
   }
 
   List<Subtask> _copySubtasks(Task src, TaskColor color) {
+    // R-01: apenas hábitos azuis resetam subtarefas em cada nova ocorrência;
+    // tarefas permanentes (amarelas, vermelhas, fim de semana, para amanhã) preservam progresso parcial.
+    final preserveProgress = color != TaskColor.blue;
     return src.subtasks.map((s) {
       final sub = Subtask()
         ..text = s.text
         ..createdAt = s.createdAt
         ..sortOrder = s.sortOrder
-        ..isCompleted = color == TaskColor.yellow ? s.isCompleted : false
-        ..completedAt = color == TaskColor.yellow ? s.completedAt : null
+        ..isCompleted = preserveProgress ? s.isCompleted : false
+        ..completedAt = preserveProgress ? s.completedAt : null
         ..miniTasks = s.miniTasks.map((m) {
           return MiniTask()
             ..text = m.text
             ..sortOrder = m.sortOrder
-            ..isCompleted = color == TaskColor.yellow ? m.isCompleted : false
-            ..completedAt = color == TaskColor.yellow ? m.completedAt : null;
+            ..isCompleted = preserveProgress ? m.isCompleted : false
+            ..completedAt = preserveProgress ? m.completedAt : null;
         }).toList();
       return sub;
     }).toList();
@@ -1980,6 +2023,7 @@ class RoutineService {
       }
 
       task.isWeekendTask = true;
+      task.isInboxTask = false;
       task.weekendOriginId = null;
       task.color = TaskColor.standard;
       task.status = TaskStatus.active;

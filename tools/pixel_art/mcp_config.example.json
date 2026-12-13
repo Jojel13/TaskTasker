@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "libresprite": {
+      "command": "<PATH_TO_LIBRESPRITE_MCP_VENV>/Scripts/libresprite-mcp.exe",
+      "args": [],
+      "env": {
+        "LIBRESPRITE_BIN": "<PATH_TO_LIBRESPRITE_V1_3>/libresprite.exe",
+        "APPDATA": "<PATH_TO_LIBRESPRITE_MCP_APPDATA>",
+        "LOCALAPPDATA": "<PATH_TO_LIBRESPRITE_MCP_APPDATA>"
+      }
+    }
+  }
+}

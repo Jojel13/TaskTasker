@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:isar/isar.dart';
 import '../../../core/providers/core_providers.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/theme_config.dart';
@@ -25,13 +24,10 @@ class DailyReviewSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = ref.watch(currentThemeProvider);
-    final isar = ref.watch(isarProvider);
+    final radarAsync = ref.watch(radarProvider);
     final inboxAsync = ref.watch(inboxTasksProvider);
     final habitsAsync = ref.watch(blueHabitsProvider);
     final todayRoutineAsync = ref.watch(todayRoutineProvider);
-
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
 
     return DraggableScrollableSheet(
       initialChildSize: 0.72,
@@ -79,25 +75,14 @@ class DailyReviewSheet extends ConsumerWidget {
               ),
               Divider(height: 1, color: theme.divider),
               Expanded(
-                child: FutureBuilder<List<Task>>(
-                  future: isar.tasks
-                      .filter()
-                      .statusEqualTo(TaskStatus.active)
-                      .archivedAtIsNull()
-                      .findAll(),
-                  builder: (context, snap) {
-                    final allActive = snap.data ?? const <Task>[];
-                    final overdue = <Task>[];
-                    final seenRoots = <String>{};
-                    for (final t in allActive) {
-                      final due = t.dueDate ?? t.scheduledDate;
-                      if (due == null) continue;
-                      final dueDay = DateTime(due.year, due.month, due.day);
-                      if (dueDay.isBefore(today)) {
-                        final key = t.rootId ?? 'id_${t.id}';
-                        if (seenRoots.add(key)) overdue.add(t);
-                      }
-                    }
+                child: Builder(
+                  builder: (context) {
+                    // Reativo via radarProvider: atualiza imediatamente ao concluir atrasadas
+                    final radarItems = radarAsync.valueOrNull ?? const <RadarTaskInfo>[];
+                    final overdue = radarItems
+                        .where((item) => item.category == RadarCategory.overdue)
+                        .map((item) => item.task)
+                        .toList();
 
                     final inbox = inboxAsync.valueOrNull ?? const <Task>[];
                     final habits = habitsAsync.valueOrNull ?? const [];

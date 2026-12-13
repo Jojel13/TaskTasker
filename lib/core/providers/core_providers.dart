@@ -186,6 +186,18 @@ final radarProvider = StreamProvider<List<RadarTaskInfo>>((ref) {
         }
       }
 
+      // R-11: excluir qualquer obrigação lógica (não-azul) que já possua cópia concluída
+      final completedTasks = await isar.tasks
+          .filter()
+          .statusEqualTo(TaskStatus.completed)
+          .findAll();
+      final completedRootIds = <String>{};
+      for (final ct in completedTasks) {
+        if (ct.color != TaskColor.blue && ct.rootId != null && ct.rootId!.isNotEmpty) {
+          completedRootIds.add(ct.rootId!);
+        }
+      }
+
       // Consulta TODAS as tasks ativas não arquivadas independentemente de rotina existir
       final allActive = await isar.tasks
           .filter()
@@ -198,6 +210,11 @@ final radarProvider = StreamProvider<List<RadarTaskInfo>>((ref) {
       // Deduplica por rootId (mantém a cópia mais recente para evitar duplicatas entre rotinas)
       final byIdentity = <String, Task>{};
       for (final t in allActive) {
+        if (t.color != TaskColor.blue &&
+            t.rootId != null &&
+            completedRootIds.contains(t.rootId!)) {
+          continue;
+        }
         final isRelevant = t.color == TaskColor.red ||
             t.color == TaskColor.yellow ||
             t.dueDate != null ||

@@ -196,6 +196,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ref.invalidate(userProfileProvider);
       ref.invalidate(allRoutinesProvider);
       ref.invalidate(todayRoutineProvider);
+      ref.invalidate(routineDaysProvider);
 
       if (mounted) {
         final theme = ref.read(currentThemeProvider);
@@ -654,11 +655,45 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text('Horário de Silêncio', style: theme.fontStyleBase(TextStyle(color: theme.textPrimary, fontSize: 14))),
-                      subtitle: Text('Silencia lembretes comuns entre ${_quietStartHour}h e ${_quietEndHour}h (alarmes críticos continuam)', style: theme.fontStyleBase(TextStyle(color: theme.textSecondary, fontSize: 11))),
+                      subtitle: Text('Silencia lembretes comuns entre ${_quietStartHour.toString().padLeft(2, '0')}h e ${_quietEndHour.toString().padLeft(2, '0')}h (alarmes críticos continuam)', style: theme.fontStyleBase(TextStyle(color: theme.textSecondary, fontSize: 11))),
                       value: _quietHoursEnabled,
                       activeThumbColor: theme.primary,
                       onChanged: (val) => setState(() => _quietHoursEnabled = val),
                     ),
+                    if (_quietHoursEnabled)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          TextButton.icon(
+                            icon: Icon(Icons.bedtime_rounded, size: 15, color: theme.secondary),
+                            label: Text(
+                              'Início: ${_quietStartHour.toString().padLeft(2, '0')}:00',
+                              style: theme.fontStyleMono(TextStyle(color: theme.secondary, fontSize: 12)),
+                            ),
+                            onPressed: () async {
+                              final picked = await showTimePicker(
+                                context: context,
+                                initialTime: TimeOfDay(hour: _quietStartHour, minute: 0),
+                              );
+                              if (picked != null) setState(() => _quietStartHour = picked.hour);
+                            },
+                          ),
+                          TextButton.icon(
+                            icon: Icon(Icons.wb_sunny_outlined, size: 15, color: theme.primary),
+                            label: Text(
+                              'Fim: ${_quietEndHour.toString().padLeft(2, '0')}:00',
+                              style: theme.fontStyleMono(TextStyle(color: theme.primary, fontSize: 12)),
+                            ),
+                            onPressed: () async {
+                              final picked = await showTimePicker(
+                                context: context,
+                                initialTime: TimeOfDay(hour: _quietEndHour, minute: 0),
+                              );
+                              if (picked != null) setState(() => _quietEndHour = picked.hour);
+                            },
+                          ),
+                        ],
+                      ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [

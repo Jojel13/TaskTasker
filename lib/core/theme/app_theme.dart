@@ -12,6 +12,9 @@ class AppTheme {
   static ThemeData createTheme(AppThemeData theme) {
     final isDark = theme.isDark;
     final brightness = isDark ? Brightness.dark : Brightness.light;
+    final onPrimary = theme.primary.computeLuminance() > 0.5 ? Colors.black : Colors.white;
+    final onSecondary = theme.secondary.computeLuminance() > 0.5 ? Colors.black : Colors.white;
+    final onError = theme.taskRed.computeLuminance() > 0.5 ? Colors.black : Colors.white;
 
     final colorScheme = isDark
         ? ColorScheme.dark(
@@ -20,10 +23,10 @@ class AppTheme {
             tertiary: theme.accent,
             surface: theme.surface,
             error: theme.taskRed,
-            onPrimary: Colors.white,
-            onSecondary: Colors.white,
+            onPrimary: onPrimary,
+            onSecondary: onSecondary,
             onSurface: theme.textPrimary,
-            onError: Colors.white,
+            onError: onError,
           )
         : ColorScheme.light(
             primary: theme.primary,
@@ -31,10 +34,10 @@ class AppTheme {
             tertiary: theme.accent,
             surface: theme.surface,
             error: theme.taskRed,
-            onPrimary: Colors.white,
-            onSecondary: Colors.white,
+            onPrimary: onPrimary,
+            onSecondary: onSecondary,
             onSurface: theme.textPrimary,
-            onError: Colors.white,
+            onError: onError,
           );
 
     final baseTextTheme = (isDark ? ThemeData.dark() : ThemeData.light()).textTheme;
@@ -115,7 +118,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: theme.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: onPrimary,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
       ),
@@ -125,7 +128,7 @@ class AppTheme {
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: theme.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: onPrimary,
         elevation: 6,
       ),
     );

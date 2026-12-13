@@ -309,7 +309,22 @@ class _RoutineScreenState extends ConsumerState<RoutineScreen> {
                         _taskKeys.removeWhere((id, _) => !currentTaskIds.contains(id));
   
                         // A17: scroll automático apenas na primeira carga
-                        if (widget.scrollToTaskId != null) {
+                        // Se a tarefa alvo estiver dentro de uma divisão recolhida (TT-14), expande-a primeiro
+                        if (widget.scrollToTaskId != null && !_hasScrolled) {
+                          for (final d in days) {
+                            if (d.tasks.any((t) => t.id == widget.scrollToTaskId)) {
+                              final collapsed = ref.read(collapsedDivisionsProvider);
+                              if (collapsed.contains(d.division)) {
+                                WidgetsBinding.instance.addPostFrameCallback((_) {
+                                  if (!mounted) return;
+                                  final next = Set<DivisionType>.from(ref.read(collapsedDivisionsProvider))
+                                    ..remove(d.division);
+                                  ref.read(collapsedDivisionsProvider.notifier).state = next;
+                                });
+                              }
+                              break;
+                            }
+                          }
                           _scrollToTask(widget.scrollToTaskId!);
                         }
                         final mq = MediaQuery.of(context);

@@ -165,13 +165,9 @@ class DivisionSection extends ConsumerWidget {
       ),
     );
 
-    if (isCollapsed) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: children,
-      );
-    }
-
+    // Se não estiver recolhida, monta os cards e o campo de adição;
+    // quando recolhida, ainda envolve o header no DragTarget abaixo para permitir soltar tarefas!
+    if (!isCollapsed) {
     // ── Task list ──────────────────────────────────────────────
     for (int i = 0; i < tasks.length; i++) {
       final task = tasks[i];
@@ -201,7 +197,7 @@ class DivisionSection extends ConsumerWidget {
                 SnackBar(
                   content: Text(
                     'Tarefa concluída (+${receipt.totalXpDelta} XP)',
-                    style: theme.fontStyleBase(const TextStyle(color: Colors.white)),
+                    style: theme.fontStyleBase(TextStyle(color: theme.textPrimary)),
                   ),
                   backgroundColor: theme.surfaceVariant,
                   duration: const Duration(seconds: 4),
@@ -332,6 +328,7 @@ class DivisionSection extends ConsumerWidget {
         ),
       );
     }
+    } // fim if (!isCollapsed)
 
     Widget content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,

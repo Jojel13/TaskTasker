@@ -130,12 +130,31 @@ final currentThemeProvider = Provider<AppThemeData>((ref) {
   return theme;
 });
 
-// ── Radar ────────────────────────────────────────────────────────────────────
+// ── Radar (TT-08: independente da última rotina, deduplicado por rootId) ─────
+enum RadarCategory {
+  overdue,
+  today,
+  upcoming,
+  importantNoDate,
+}
+
 class RadarTaskInfo {
   final Task task;
   final String divisionName;
+  final RadarCategory category;
+  final int daysOverdue;
+  final Id? routineId;
 
-  RadarTaskInfo({required this.task, required this.divisionName});
+  RadarTaskInfo({
+    required this.task,
+    required this.divisionName,
+    this.category = RadarCategory.importantNoDate,
+    this.daysOverdue = 0,
+    this.routineId,
+  });
+
+  bool get isOverdue => category == RadarCategory.overdue;
+  bool get isCriticalOverdue => isOverdue && task.color == TaskColor.red;
 }
 
 final radarProvider = StreamProvider<List<RadarTaskInfo>>((ref) {
@@ -148,28 +167,110 @@ final radarProvider = StreamProvider<List<RadarTaskInfo>>((ref) {
   Future<void> runQuery() async {
     final myVersion = ++queryVersion;
     try {
-      final routines = await ref.read(routineServiceProvider).allRoutines();
-      final latestRoutine = routines.isNotEmpty ? routines.first : null;
-      if (myVersion != queryVersion || controller.isClosed) return;
-      if (latestRoutine == null) {
-        if (!controller.isClosed) controller.add([]);
-        return;
-      }
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
 
-      await latestRoutine.days.load();
-      final tasksList = <RadarTaskInfo>[];
-      for (final day in latestRoutine.days) {
-        await day.tasks.load();
-        final taskIds = day.tasks.map((t) => t.id).toList();
-        final dbTasks = await isar.tasks.getAll(taskIds);
-        for (final t in dbTasks) {
-          if (t != null &&
-              t.status == TaskStatus.active &&
-              (t.color == TaskColor.yellow || t.color == TaskColor.red)) {
-            tasksList.add(RadarTaskInfo(task: t, divisionName: day.customName));
+      // Mapeia taskId -> (divisionName, routineId) para dar contexto sem depender da última rotina
+      final taskContext = <Id, ({String label, Id routineId, DateTime routineDate})>{};
+      final routines = await isar.routines.where().sortByDateDesc().findAll();
+      for (final r in routines) {
+        await r.days.load();
+        for (final day in r.days) {
+          await day.tasks.load();
+          for (final t in day.tasks) {
+            taskContext.putIfAbsent(
+              t.id,
+              () => (label: day.customName, routineId: r.id, routineDate: r.date),
+            );
           }
         }
       }
+
+      // Consulta TODAS as tasks ativas não arquivadas independentemente de rotina existir
+      final allActive = await isar.tasks
+          .filter()
+          .statusEqualTo(TaskStatus.active)
+          .and()
+          .archivedAtIsNull()
+          .findAll();
+      if (myVersion != queryVersion || controller.isClosed) return;
+
+      // Deduplica por rootId (mantém a cópia mais recente para evitar duplicatas entre rotinas)
+      final byIdentity = <String, Task>{};
+      for (final t in allActive) {
+        final isRelevant = t.color == TaskColor.red ||
+            t.color == TaskColor.yellow ||
+            t.dueDate != null ||
+            t.scheduledDate != null;
+        if (!isRelevant) continue;
+
+        final key = (t.rootId != null && t.rootId!.isNotEmpty)
+            ? t.rootId!
+            : 'task_${t.id}';
+        final existing = byIdentity[key];
+        if (existing == null ||
+            t.createdAt.isAfter(existing.createdAt) ||
+            (t.createdAt.isAtSameMomentAs(existing.createdAt) && t.id > existing.id)) {
+          byIdentity[key] = t;
+        }
+      }
+
+      final tasksList = <RadarTaskInfo>[];
+      for (final t in byIdentity.values) {
+        final ctx = taskContext[t.id];
+        final String label;
+        if (t.isWeekendTask) {
+          label = 'Fim de Semana';
+        } else if (t.isInboxTask) {
+          label = 'Caixa de Entrada';
+        } else if (ctx != null) {
+          label = ctx.label;
+        } else {
+          label = 'Independente';
+        }
+
+        final rawDate = t.dueDate ?? t.scheduledDate;
+        RadarCategory category;
+        int daysOverdue = 0;
+
+        if (rawDate != null) {
+          final targetDay = DateTime(rawDate.year, rawDate.month, rawDate.day);
+          if (targetDay.isBefore(today)) {
+            category = RadarCategory.overdue;
+            daysOverdue = today.difference(targetDay).inDays;
+          } else if (targetDay.isAtSameMomentAs(today)) {
+            category = RadarCategory.today;
+          } else {
+            category = RadarCategory.upcoming;
+          }
+        } else {
+          category = RadarCategory.importantNoDate;
+        }
+
+        tasksList.add(RadarTaskInfo(
+          task: t,
+          divisionName: label,
+          category: category,
+          daysOverdue: daysOverdue,
+          routineId: ctx?.routineId,
+        ));
+      }
+
+      // Ordenação determinística: Atrasadas (vermelhas primeiro, maior atraso) -> Hoje -> Próximas -> Sem data
+      tasksList.sort((a, b) {
+        final catCmp = a.category.index.compareTo(b.category.index);
+        if (catCmp != 0) return catCmp;
+        final aRed = a.task.color == TaskColor.red ? 0 : 1;
+        final bRed = b.task.color == TaskColor.red ? 0 : 1;
+        if (aRed != bRed) return aRed.compareTo(bRed);
+        if (a.category == RadarCategory.overdue) {
+          return b.daysOverdue.compareTo(a.daysOverdue);
+        }
+        final aDate = a.task.dueDate ?? a.task.scheduledDate ?? a.task.createdAt;
+        final bDate = b.task.dueDate ?? b.task.scheduledDate ?? b.task.createdAt;
+        return aDate.compareTo(bDate);
+      });
+
       if (myVersion == queryVersion && !controller.isClosed) {
         controller.add(tasksList);
       }

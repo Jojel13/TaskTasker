@@ -17,6 +17,7 @@ import '../../shared/widgets/xp_bar.dart';
 import 'widgets/division_section.dart';
 import 'widgets/routine_export_widget.dart';
 import 'widgets/weekend_drawer_sheet.dart';
+import '../../shared/widgets/share_export_sheet.dart';
 
 class RoutineScreen extends ConsumerStatefulWidget {
   final Routine routine;
@@ -229,7 +230,12 @@ class _RoutineScreenState extends ConsumerState<RoutineScreen> {
                 onPressed: () async {
                   final daysState = ref.read(routineDaysProvider(widget.routine.id));
                   if (daysState.hasValue) {
-                    await _exportAsImage(theme, daysState.value!);
+                    await ShareExportSheet.showForRoutine(
+                      context,
+                      routine: widget.routine,
+                      days: daysState.value!,
+                      onExportPng: () => _exportAsImage(theme, daysState.value!),
+                    );
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(

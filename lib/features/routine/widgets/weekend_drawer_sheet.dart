@@ -9,6 +9,7 @@ import '../../../shared/models/enums.dart';
 import '../../../shared/widgets/blur_confirm_dialog.dart';
 import '../task_tree_screen.dart';
 import 'alarm_sheet.dart';
+import '../../../shared/widgets/share_export_sheet.dart';
 
 /// Gatilho reativo com DragTarget para a aba de Fim de Semana
 class WeekendTabTrigger extends ConsumerStatefulWidget {
@@ -459,6 +460,19 @@ class _WeekendDrawerSheetState extends ConsumerState<WeekendDrawerSheet> {
                       ),
                     ],
                   ),
+                ),
+                IconButton(
+                  tooltip: 'Compartilhar tarefas de FDS',
+                  icon: Icon(Icons.share_rounded, size: 18, color: theme.secondary),
+                  onPressed: () {
+                    final list = ref.read(weekendTasksProvider).valueOrNull ?? [];
+                    ShareExportSheet.showForTaskList(
+                      context,
+                      title: 'Tarefas do Fim de Semana',
+                      tasks: list,
+                      scope: 'weekend',
+                    );
+                  },
                 ),
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
@@ -972,6 +986,11 @@ class _WeekendEditSheetState extends ConsumerState<_WeekendEditSheet> {
                   'Editar Task de Fim de Semana',
                   style: theme.fontStyleBase(const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))
                       .copyWith(color: theme.textPrimary),
+                ),
+                IconButton(
+                  tooltip: 'Compartilhar tarefa',
+                  icon: Icon(Icons.share_rounded, size: 18, color: theme.secondary),
+                  onPressed: () => ShareExportSheet.showForTask(context, widget.task),
                 ),
                 GestureDetector(
                   onTap: () => Navigator.pop(context),

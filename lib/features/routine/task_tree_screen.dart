@@ -12,6 +12,7 @@ import '../../shared/models/enums.dart';
 import '../../shared/models/routine_day.dart';
 import '../../shared/models/routine.dart';
 import 'widgets/task_input_field.dart';
+import '../../shared/widgets/share_export_sheet.dart';
 
 class TaskTreeScreen extends ConsumerStatefulWidget {
   final Task task;
@@ -298,6 +299,13 @@ class _TaskTreeScreenState extends ConsumerState<TaskTreeScreen> {
               color: theme.primary, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Compartilhar / Exportar Árvore',
+            icon: Icon(Icons.share_rounded, color: theme.secondary, size: 20),
+            onPressed: () => ShareExportSheet.showForTask(context, widget.task),
+          ),
+        ],
       ),
       body: SafeArea(
         child: Column(

@@ -79,11 +79,17 @@ final analyticsProvider = FutureProvider.autoDispose<AnalyticsData>((ref) async 
   List<DailyStats> dailyStats = [];
 
   for (final routine in recentRoutines) {
+    // Fase 5: não penalizar como fracasso dias preparados automaticamente e não iniciados
+    if (routine.autoPrepared && routine.lifecycleState == RoutineLifecycleState.prepared) {
+      continue;
+    }
     await routine.days.load();
     int dayCompleted = 0;
     int dayFailed = 0;
 
     for (final day in routine.days) {
+      // N-06: divisão "Para Amanhã" é planejamento futuro, não entra no cálculo do dia atual
+      if (day.division == DivisionType.tomorrow) continue;
       await day.tasks.load();
       for (final t in day.tasks) {
         divTotal[day.division] = (divTotal[day.division] ?? 0) + 1;

@@ -5,6 +5,7 @@ import '../../core/services/alarm_reconciler.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/alarm_service.dart';
 import 'home_screen.dart';
+import 'widgets/daily_review_sheet.dart';
 import '../radar/radar_screen.dart';
 import 'widgets/floating_bottom_bar.dart';
 import '../routine/routine_screen.dart';
@@ -38,10 +39,19 @@ class _MainWrapperState extends ConsumerState<MainWrapper> with WidgetsBindingOb
 
     // P3: Verificar cold-start via tap em notificação (app estava fechado)
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _prepareTodayRoutineAndReconcile();
       _checkColdStartNotification();
       _checkActiveAlarm();
-      AlarmReconciler.reconcile(ref.read(isarProvider));
     });
+  }
+
+  Future<void> _prepareTodayRoutineAndReconcile() async {
+    try {
+      await ref.read(routineServiceProvider).ensureTodayRoutinePrepared();
+      await AlarmReconciler.reconcile(ref.read(isarProvider));
+    } catch (e) {
+      debugPrint('Auto-prepare routine warning: $e');
+    }
   }
 
   @override
@@ -61,8 +71,8 @@ class _MainWrapperState extends ConsumerState<MainWrapper> with WidgetsBindingOb
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      _prepareTodayRoutineAndReconcile();
       _checkActiveAlarm();
-      AlarmReconciler.reconcile(ref.read(isarProvider));
     }
   }
 
@@ -112,8 +122,15 @@ class _MainWrapperState extends ConsumerState<MainWrapper> with WidgetsBindingOb
     final isar = ref.read(isarProvider);
 
     // TT-02 / Revisão diária: abrir diretamente a visão do dia sem empilhar rotas (N-14)
-    if (payload == 'open_today_routine' || payload == 'open_daily_review') {
+    if (payload == 'open_daily_review') {
+      if (!mounted) return;
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      await DailyReviewSheet.show(context);
+      return;
+    }
+    if (payload == 'open_today_routine') {
       final routine = await svc.createRoutine();
+      await AlarmReconciler.reconcile(isar);
       if (!mounted) return;
       Navigator.of(context).popUntil((route) => route.isFirst);
       Navigator.push(

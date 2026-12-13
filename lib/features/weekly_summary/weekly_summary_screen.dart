@@ -106,9 +106,14 @@ class _WeeklySummaryScreenState extends ConsumerState<WeeklySummaryScreen> {
     }
 
     for (final r in routines) {
+      if (r.autoPrepared && r.lifecycleState == RoutineLifecycleState.prepared) {
+        continue;
+      }
       final rDate = DateTime(r.date.year, r.date.month, r.date.day);
       await r.days.load();
       for (final day in r.days) {
+        // N-06: excluir divisão "Para Amanhã" das métricas do dia
+        if (day.division == DivisionType.tomorrow) continue;
         await day.tasks.load();
         for (final t in day.tasks) {
           totalTasks++;

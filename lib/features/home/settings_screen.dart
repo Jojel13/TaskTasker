@@ -5,10 +5,11 @@ import '../../core/providers/core_providers.dart';
 import '../../core/theme/theme_config.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../shared/models/user_profile.dart';
+import '../../shared/models/routine.dart';
 import '../../shared/models/routine_day.dart';
 import '../../shared/models/enums.dart';
 import '../../core/services/notification_service.dart';
-import '../../core/services/alarm_service.dart';
+import '../../core/services/alarm_reconciler.dart';
 import '../../core/services/permission_service.dart';
 import '../analytics/analytics_provider.dart';
 
@@ -35,6 +36,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _alarmSoundEnabled = true;
   bool _useBrightnessOverride = false;
   bool _brightnessOverride = false;
+  bool _planningReminderEnabled = true;
+  TimeOfDay _planningReminderTime = const TimeOfDay(hour: 8, minute: 0);
+  List<int> _planningReminderDays = [1, 2, 3, 4, 5, 6, 7];
+  bool _planningReminderSound = true;
+  bool _eveningReviewEnabled = false;
+  TimeOfDay _eveningReviewTime = const TimeOfDay(hour: 21, minute: 0);
+  bool _quietHoursEnabled = false;
+  int _quietStartHour = 22;
+  int _quietEndHour = 7;
+  int _defaultSnoozeMinutes = 15;
   PermissionStatusReport? _permissionReport;
 
   @override
@@ -78,6 +89,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _alarmSoundEnabled = profile.alarmSoundEnabled;
       _useBrightnessOverride = profile.useBrightnessOverride;
       _brightnessOverride = profile.brightnessOverride;
+      _planningReminderEnabled = profile.planningReminderEnabled;
+      _planningReminderTime = TimeOfDay(
+        hour: profile.planningReminderHour,
+        minute: profile.planningReminderMinute,
+      );
+      _planningReminderDays = List<int>.from(profile.planningReminderDays);
+      _planningReminderSound = profile.planningReminderSound;
+      _eveningReviewEnabled = profile.eveningReviewEnabled;
+      _eveningReviewTime = TimeOfDay(
+        hour: profile.eveningReviewHour,
+        minute: profile.eveningReviewMinute,
+      );
+      _quietHoursEnabled = profile.quietHoursEnabled;
+      _quietStartHour = profile.quietHoursStartHour;
+      _quietEndHour = profile.quietHoursEndHour;
+      _defaultSnoozeMinutes = profile.defaultSnoozeMinutes;
+      if (mounted) setState(() {});
     }
   }
 
@@ -108,9 +136,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         }
         return;
       }
-      final oldAlarmSound = profile.alarmSoundEnabled;
-      final alarmSoundChanged = oldAlarmSound != _alarmSoundEnabled;
-
       profile.routineName = _routineNameCtrl.text;
       profile.divisionMorningName = _morningCtrl.text;
       profile.divisionAfternoonName = _afternoonCtrl.text;
@@ -122,12 +147,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       profile.alarmSoundEnabled = _alarmSoundEnabled;
       profile.useBrightnessOverride = _useBrightnessOverride;
       profile.brightnessOverride = _brightnessOverride;
+      profile.planningReminderEnabled = _planningReminderEnabled;
+      profile.planningReminderHour = _planningReminderTime.hour;
+      profile.planningReminderMinute = _planningReminderTime.minute;
+      profile.planningReminderDays = List<int>.from(_planningReminderDays);
+      profile.planningReminderSound = _planningReminderSound;
+      profile.eveningReviewEnabled = _eveningReviewEnabled;
+      profile.eveningReviewHour = _eveningReviewTime.hour;
+      profile.eveningReviewMinute = _eveningReviewTime.minute;
+      profile.quietHoursEnabled = _quietHoursEnabled;
+      profile.quietHoursStartHour = _quietStartHour;
+      profile.quietHoursEndHour = _quietEndHour;
+      profile.defaultSnoozeMinutes = _defaultSnoozeMinutes;
       await isar.writeTxn(() async {
         await isar.userProfiles.put(profile);
 
-        // Sincronizar os nomes customizados com a rotina de hoje (se existir)
+        // Sincronizar nome da rotina (N-17) e nomes customizados das divisões na rotina de hoje
         final todayRoutine = await ref.read(routineServiceProvider).findTodayRoutine();
         if (todayRoutine != null) {
+          todayRoutine.name = profile.routineName;
+          await isar.routines.put(todayRoutine);
           await todayRoutine.days.load();
           for (final day in todayRoutine.days) {
             switch (day.division) {
@@ -149,24 +188,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         }
       });
 
-      if (alarmSoundChanged) {
-        final todayRoutine = await ref.read(routineServiceProvider).findTodayRoutine();
-        if (todayRoutine != null) {
-          await todayRoutine.days.load();
-          for (final day in todayRoutine.days) {
-            await day.tasks.load();
-            for (final t in day.tasks) {
-              if (t.hasAlarm) {
-                await AlarmService.scheduleAlarm(t, soundEnabled: _alarmSoundEnabled);
-              }
-              if (t.color == TaskColor.red) {
-                await AlarmService.scheduleRedTaskNotification(t, soundEnabled: _alarmSoundEnabled);
-              }
-            }
-          }
-        }
-        await ref.read(routineServiceProvider).refreshAllHabitAlarms();
-      }
+      // Reconciliar todos os alarmes e lembretes (TT-02, revisão noturna, silêncio, hábitos)
+      await AlarmReconciler.reconcile(isar);
 
       NotificationService.instance.updatePeriodicChecks(_notificationFrequency.toInt());
 
@@ -551,6 +574,106 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       onChanged: (val) {
                         setState(() => _alarmSoundEnabled = val);
                       },
+                    ),
+                    const Divider(height: 16),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('Lembrete de Planejamento (TT-02)', style: theme.fontStyleBase(TextStyle(color: theme.textPrimary, fontSize: 14))),
+                      subtitle: Text('Avisa para abrir ou iniciar sua rotina mesmo sem rotina criada', style: theme.fontStyleBase(TextStyle(color: theme.textSecondary, fontSize: 11))),
+                      value: _planningReminderEnabled,
+                      activeThumbColor: theme.primary,
+                      onChanged: (val) => setState(() => _planningReminderEnabled = val),
+                    ),
+                    if (_planningReminderEnabled) ...[
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Horário do lembrete', style: theme.fontStyleBase(TextStyle(color: theme.textSecondary, fontSize: 12))),
+                          TextButton.icon(
+                            icon: Icon(Icons.access_time_rounded, size: 16, color: theme.primary),
+                            label: Text(
+                              '${_planningReminderTime.hour.toString().padLeft(2, '0')}:${_planningReminderTime.minute.toString().padLeft(2, '0')}',
+                              style: theme.fontStyleMono(TextStyle(color: theme.primary, fontWeight: FontWeight.bold)),
+                            ),
+                            onPressed: () async {
+                              final picked = await showTimePicker(context: context, initialTime: _planningReminderTime);
+                              if (picked != null) setState(() => _planningReminderTime = picked);
+                            },
+                          ),
+                        ],
+                      ),
+                      Wrap(
+                        spacing: 6,
+                        children: [
+                          for (final entry in const [(1, 'S'), (2, 'T'), (3, 'Q'), (4, 'Q'), (5, 'S'), (6, 'S'), (7, 'D')])
+                            FilterChip(
+                              label: Text(entry.$2, style: const TextStyle(fontSize: 11)),
+                              selected: _planningReminderDays.contains(entry.$1),
+                              selectedColor: theme.primary.withValues(alpha: 0.25),
+                              onSelected: (sel) {
+                                setState(() {
+                                  if (sel && !_planningReminderDays.contains(entry.$1)) {
+                                    _planningReminderDays.add(entry.$1);
+                                  } else if (!sel && _planningReminderDays.length > 1) {
+                                    _planningReminderDays.remove(entry.$1);
+                                  }
+                                });
+                              },
+                            ),
+                        ],
+                      ),
+                    ],
+                    const Divider(height: 16),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('Revisão Noturna Opcional', style: theme.fontStyleBase(TextStyle(color: theme.textPrimary, fontSize: 14))),
+                      subtitle: Text('Resumo leve das pendências no fim do dia', style: theme.fontStyleBase(TextStyle(color: theme.textSecondary, fontSize: 11))),
+                      value: _eveningReviewEnabled,
+                      activeThumbColor: theme.primary,
+                      onChanged: (val) => setState(() => _eveningReviewEnabled = val),
+                    ),
+                    if (_eveningReviewEnabled)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Horário da revisão', style: theme.fontStyleBase(TextStyle(color: theme.textSecondary, fontSize: 12))),
+                          TextButton.icon(
+                            icon: Icon(Icons.nightlight_round, size: 16, color: theme.accent),
+                            label: Text(
+                              '${_eveningReviewTime.hour.toString().padLeft(2, '0')}:${_eveningReviewTime.minute.toString().padLeft(2, '0')}',
+                              style: theme.fontStyleMono(TextStyle(color: theme.accent, fontWeight: FontWeight.bold)),
+                            ),
+                            onPressed: () async {
+                              final picked = await showTimePicker(context: context, initialTime: _eveningReviewTime);
+                              if (picked != null) setState(() => _eveningReviewTime = picked);
+                            },
+                          ),
+                        ],
+                      ),
+                    const Divider(height: 16),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('Horário de Silêncio', style: theme.fontStyleBase(TextStyle(color: theme.textPrimary, fontSize: 14))),
+                      subtitle: Text('Silencia lembretes comuns entre ${_quietStartHour}h e ${_quietEndHour}h (alarmes críticos continuam)', style: theme.fontStyleBase(TextStyle(color: theme.textSecondary, fontSize: 11))),
+                      value: _quietHoursEnabled,
+                      activeThumbColor: theme.primary,
+                      onChanged: (val) => setState(() => _quietHoursEnabled = val),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Soneca padrão (Adiar)', style: theme.fontStyleBase(TextStyle(color: theme.textSecondary, fontSize: 12))),
+                        DropdownButton<int>(
+                          value: [5, 10, 15, 30].contains(_defaultSnoozeMinutes) ? _defaultSnoozeMinutes : 15,
+                          dropdownColor: theme.surfaceVariant,
+                          items: const [5, 10, 15, 30]
+                              .map((m) => DropdownMenuItem(value: m, child: Text('$m min')))
+                              .toList(),
+                          onChanged: (val) {
+                            if (val != null) setState(() => _defaultSnoozeMinutes = val);
+                          },
+                        ),
+                      ],
                     ),
                     const Divider(height: 24),
                     Container(

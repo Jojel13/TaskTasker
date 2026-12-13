@@ -211,6 +211,9 @@ final heatmapProvider = FutureProvider<Map<DateTime, int>>((ref) async {
     int completed = 0;
     int total = 0;
     for (final day in r.days) {
+      // N-06: tarefas da divisão "Para Amanhã" pertencem ao planejamento de amanhã,
+      // não devem inflar o denominador de produtividade do dia atual.
+      if (day.division == DivisionType.tomorrow) continue;
       await day.tasks.load();
       for (final t in day.tasks) {
         total++;
@@ -258,6 +261,24 @@ final weekendTasksProvider = StreamProvider<List<Task>>((ref) async* {
   }
 });
 
+// ── Completed Weekend Tasks Provider (TT-05 / TT-11 histórico) ───────────────
+final completedWeekendTasksProvider = StreamProvider<List<Task>>((ref) async* {
+  final isar = ref.watch(isarProvider);
+  final routineService = ref.watch(routineServiceProvider);
+  await for (final _ in isar.tasks.watchLazy(fireImmediately: true)) {
+    yield await routineService.getCompletedWeekendTasks();
+  }
+});
+
+// ── Permanent Inbox Tasks Provider (Fase 5 — Seção 17) ───────────────────────
+final inboxTasksProvider = StreamProvider<List<Task>>((ref) async* {
+  final isar = ref.watch(isarProvider);
+  final routineService = ref.watch(routineServiceProvider);
+  await for (final _ in isar.tasks.watchLazy(fireImmediately: true)) {
+    yield await routineService.getInboxTasks();
+  }
+});
+
 // ── Blue Habits Provider ──────────────────────────────────────────────────────
 final blueHabitsProvider = StreamProvider<List<BlueHabit>>((ref) async* {
   final isar = ref.watch(isarProvider);
@@ -277,6 +298,8 @@ void invalidateAllCoreDataProviders(void Function(ProviderOrFamily) invalidate) 
   invalidate(radarProvider);
   invalidate(blueHabitsProvider);
   invalidate(weekendTasksProvider);
+  invalidate(completedWeekendTasksProvider);
+  invalidate(inboxTasksProvider);
   invalidate(heatmapProvider);
   invalidate(recentXpEventsProvider);
   invalidate(levelUpCelebrationGuardProvider);

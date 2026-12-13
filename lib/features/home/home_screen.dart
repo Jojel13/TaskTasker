@@ -7,6 +7,7 @@ import '../../shared/models/routine.dart';
 import '../../shared/models/routine_day.dart';
 import '../../shared/models/enums.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'widgets/daily_review_sheet.dart';
 import 'widgets/routine_card.dart';
 import '../routine/routine_screen.dart';
 import 'settings_screen.dart';
@@ -88,6 +89,14 @@ class HomeScreen extends ConsumerWidget {
             ),
             const SizedBox(width: 4),
 
+            // Revisão rápida do dia (Fase 5 — Seção 18)
+            _HeaderIconButton(
+              icon: Icons.fact_check_rounded,
+              color: theme.primary,
+              tooltip: 'Revisão do Dia',
+              onTap: () => DailyReviewSheet.show(context),
+            ),
+
             // XP Dashboard
             _HeaderIconButton(
               icon: Icons.star_rounded,
@@ -167,6 +176,9 @@ class HomeScreen extends ConsumerWidget {
           padding: EdgeInsets.symmetric(horizontal: 4.0),
           child: XpBar(),
         ),
+
+        // ── Captura Rápida — Inbox Permanente (Fase 5 — Seção 17) ──
+        const _QuickCaptureInboxBar(),
 
         // ── Lista de rotinas ─────────────────────────────────────
         Expanded(
@@ -462,6 +474,174 @@ class _TodayProgressBanner extends ConsumerWidget {
       },
       loading: () => const SizedBox.shrink(),
       error: (e, stack) => const SizedBox.shrink(),
+    );
+  }
+}
+
+// ── Captura Rápida — Inbox Permanente (Fase 5 — Seção 17) ────────────────────
+class _QuickCaptureInboxBar extends ConsumerStatefulWidget {
+  const _QuickCaptureInboxBar();
+
+  @override
+  ConsumerState<_QuickCaptureInboxBar> createState() => _QuickCaptureInboxBarState();
+}
+
+class _QuickCaptureInboxBarState extends ConsumerState<_QuickCaptureInboxBar> {
+  final TextEditingController _ctrl = TextEditingController();
+  bool _expanded = false;
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final text = _ctrl.text.trim();
+    if (text.isEmpty) return;
+    _ctrl.clear();
+    await ref.read(routineServiceProvider).addInboxTask(text);
+    ref.invalidate(inboxTasksProvider);
+    if (mounted && !_expanded) {
+      setState(() => _expanded = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ref.watch(currentThemeProvider);
+    final inbox = ref.watch(inboxTasksProvider).valueOrNull ?? const [];
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: theme.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.border),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.inbox_rounded, color: theme.secondary, size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextField(
+                  controller: _ctrl,
+                  style: theme.fontStyleBase(TextStyle(color: theme.textPrimary, fontSize: 13)),
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _submit(),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    border: InputBorder.none,
+                    hintText: 'Captura rápida (Inbox sem precisar de rotina)...',
+                    hintStyle: theme.fontStyleBase(TextStyle(color: theme.textMuted, fontSize: 12)),
+                  ),
+                ),
+              ),
+              IconButton(
+                icon: Icon(Icons.add_circle_rounded, color: theme.secondary, size: 22),
+                tooltip: 'Capturar na Inbox',
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                onPressed: _submit,
+              ),
+              if (inbox.isNotEmpty)
+                InkWell(
+                  onTap: () => setState(() => _expanded = !_expanded),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: theme.secondary.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${inbox.length}',
+                          style: theme.fontStyleMono(TextStyle(
+                            color: theme.secondary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          )),
+                        ),
+                        Icon(
+                          _expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                          size: 16,
+                          color: theme.secondary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          if (_expanded && inbox.isNotEmpty) ...[
+            Divider(height: 12, color: theme.divider),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 160),
+              child: ListView.separated(
+                shrinkWrap: true,
+                itemCount: inbox.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 4),
+                itemBuilder: (context, idx) {
+                  final item = inbox[idx];
+                  return Row(
+                    children: [
+                      InkWell(
+                        onTap: () async {
+                          await ref.read(routineServiceProvider).completeTask(item.id);
+                          invalidateAllCoreDataProviders(ref.invalidate);
+                        },
+                        child: Icon(Icons.radio_button_unchecked_rounded, size: 18, color: theme.textSecondary),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          item.text,
+                          style: theme.fontStyleBase(TextStyle(color: theme.textPrimary, fontSize: 12)),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          minimumSize: const Size(0, 26),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        onPressed: () async {
+                          await ref
+                              .read(routineServiceProvider)
+                              .moveInboxTaskToToday(item.id, DivisionType.morning);
+                          invalidateAllCoreDataProviders(ref.invalidate);
+                        },
+                        child: Text('Hoje', style: TextStyle(color: theme.primary, fontSize: 11)),
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          minimumSize: const Size(0, 26),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        onPressed: () async {
+                          await ref.read(routineServiceProvider).moveToWeekendBacklog(item.id);
+                          invalidateAllCoreDataProviders(ref.invalidate);
+                        },
+                        child: Text('FDS', style: TextStyle(color: theme.secondary, fontSize: 11)),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

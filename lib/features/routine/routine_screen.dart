@@ -7,8 +7,10 @@ import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/providers/core_providers.dart';
+import '../../core/services/alarm_reconciler.dart';
 import '../../core/theme/theme_config.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../shared/models/enums.dart';
 import '../../shared/models/routine.dart';
 import '../../shared/models/routine_day.dart';
 import '../../shared/widgets/xp_bar.dart';
@@ -32,6 +34,23 @@ class _RoutineScreenState extends ConsumerState<RoutineScreen> {
   final Map<int, GlobalKey> _taskKeys = {};
   bool _hasScrolled = false; // A17: flag para scroll único
   final GlobalKey _exportBoundaryKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    // Fase 5 / TT-06: abrir a rotina de hoje promove `prepared` -> `started`
+    // e reconcilia alarmes (cancelando o lembrete TT-02 de hoje e ativando alarmes da rotina).
+    if (_isToday && widget.routine.lifecycleState == RoutineLifecycleState.prepared) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        await ref
+            .read(routineServiceProvider)
+            .setRoutineLifecycle(widget.routine.id, RoutineLifecycleState.started);
+        widget.routine.lifecycleState = RoutineLifecycleState.started;
+        await AlarmReconciler.reconcile(ref.read(isarProvider));
+      });
+    }
+  }
 
   Future<void> _exportAsImage(AppThemeData theme, List<RoutineDay> days) async {
     // BUG-04: capturar theme localmente no início para evitar uso stale no catch

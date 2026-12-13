@@ -82,15 +82,43 @@ class RoutineService {
 
   static bool _isCreating = false;
 
-  // ── Criar rotina ─────────────────────────────────────────────
-  Future<Routine> createRoutine() async {
+  // ── Criar / Preparar rotina ──────────────────────────────────
+  /// Garante que a rotina de hoje exista de forma idempotente ao abrir/retomar o app
+  /// sem criar registros fictícios para dias passados não abertos (Fase 5 — Seção 14).
+  /// Quando criada automaticamente, inicia em [RoutineLifecycleState.prepared]
+  /// (`autoPrepared = true`), de modo que alarmes exclusivos de rotina NÃO tocam
+  /// até o usuário revisar/iniciar o dia (TT-06).
+  Future<Routine> ensureTodayRoutinePrepared() {
+    return createRoutine(autoPrepare: true);
+  }
+
+  /// Atualiza o estado do ciclo de vida da rotina (`prepared` -> `reviewed` -> `started` -> `closed`).
+  Future<void> setRoutineLifecycle(Id routineId, RoutineLifecycleState nextState) async {
+    await _isar.writeTxn(() async {
+      final r = await _isar.routines.get(routineId);
+      if (r == null) return;
+      if (r.lifecycleState == nextState) return;
+      r.lifecycleState = nextState;
+      await _isar.routines.put(r);
+    });
+  }
+
+  /// Cria a rotina de hoje (ou promove uma rotina `prepared` existente para `started`
+  /// quando chamada explicitamente pelo usuário).
+  Future<Routine> createRoutine({bool autoPrepare = false}) async {
     while (_isCreating) {
       await Future.delayed(const Duration(milliseconds: 50));
     }
     _isCreating = true;
     try {
       final existing = await findTodayRoutine();
-      if (existing != null) return existing;
+      if (existing != null) {
+        if (!autoPrepare && existing.lifecycleState == RoutineLifecycleState.prepared) {
+          await setRoutineLifecycle(existing.id, RoutineLifecycleState.started);
+          existing.lifecycleState = RoutineLifecycleState.started;
+        }
+        return existing;
+      }
 
     // ── Ler profile ANTES da transação (nunca criar vazio) ──────
     final profile = await _isar.userProfiles.get(1);
@@ -234,8 +262,10 @@ class RoutineService {
         ..name = profile.routineName
         ..date = today
         ..createdAt = _clock()
-        ..lifecycleState = RoutineLifecycleState.started
-        ..autoPrepared = false;
+        ..lifecycleState = autoPrepare
+            ? RoutineLifecycleState.prepared
+            : RoutineLifecycleState.started
+        ..autoPrepared = autoPrepare;
       await _isar.routines.put(r);
 
       for (final division in DivisionType.values) {
@@ -287,26 +317,26 @@ class RoutineService {
       return r;
     });
 
-    // Alarmes migram da task de origem (rotina anterior) para a cópia de hoje:
-    // sem isso o "✓ Concluir" da notificação marcaria a task de ontem.
+    // Alarmes migram da task de origem (rotina anterior) para a cópia de hoje.
+    // TT-06: em rotina apenas preparada (autoPrepare), só agenda alarmes independentes/vermelhas!
     final soundEnabled = profile.alarmSoundEnabled;
     for (final id in sourceIds) {
       await AlarmService.cancelAllForTask(id);
     }
     for (final copy in createdCopies) {
-      if (copy.hasAlarm) {
+      final allowRoutineAlarm = !autoPrepare || copy.alarmIndependent || copy.color == TaskColor.red;
+      if (copy.hasAlarm && allowRoutineAlarm) {
         await AlarmService.scheduleAlarm(copy, soundEnabled: soundEnabled);
       }
       if (copy.color == TaskColor.red) {
         await AlarmService.scheduleRedTaskNotification(copy, soundEnabled: soundEnabled);
       }
     }
-    // A rotina de hoje passa a ser a fonte dos alarmes azuis de hoje;
-    // os pré-agendamentos de hábito seguem cobrindo os próximos dias.
     await refreshAllHabitAlarms();
 
-    // P5: Notificar tasks amarelas propagadas do dia anterior
-    await _notifyPendingYellowTasks(routine, notifEnabled: profile.notifEnabled);
+    if (!autoPrepare) {
+      await _notifyPendingYellowTasks(routine, notifEnabled: profile.notifEnabled);
+    }
 
     // ── Streak: verificar se o dia anterior teve tasks concluídas ─
     await _checkAndFinalizeStreak(profile, today);
@@ -1982,6 +2012,131 @@ class RoutineService {
         }
         await _isar.tasks.delete(taskId);
       }
+    });
+  }
+
+  // ── Caixa de Entrada Permanente — Inbox (Fase 5 — Seção 17) ───────────────
+  Future<List<Task>> getInboxTasks({bool includeCompleted = false}) async {
+    final query = _isar.tasks.filter().isInboxTaskEqualTo(true);
+    final list = includeCompleted
+        ? await query.findAll()
+        : await query.statusEqualTo(TaskStatus.active).archivedAtIsNull().findAll();
+    list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return list;
+  }
+
+  Future<Task> addInboxTask(
+    String text, {
+    TaskColor color = TaskColor.standard,
+    DateTime? dueDate,
+  }) async {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError('Texto da tarefa não pode ser vazio');
+    }
+    final now = _clock();
+    final task = Task()
+      ..rootId = _uuid.v4()
+      ..text = trimmed
+      ..createdAt = now
+      ..color = color
+      ..status = TaskStatus.active
+      ..isInboxTask = true
+      ..scheduledDate = dueDate
+      ..dueDate = dueDate;
+    await _isar.writeTxn(() => _isar.tasks.put(task));
+    return task;
+  }
+
+  /// Move uma tarefa da Inbox para uma divisão da rotina de hoje sem criar duplicata.
+  Future<void> moveInboxTaskToToday(int taskId, DivisionType division) async {
+    final routine = await ensureTodayRoutinePrepared();
+    final days = await loadDays(routine);
+    final targetDay = days.firstWhere((d) => d.division == division);
+    final today = _today();
+
+    await _isar.writeTxn(() async {
+      final task = await _isar.tasks.get(taskId);
+      if (task == null) return;
+      await targetDay.tasks.load();
+      int maxSort = -1;
+      for (final t in targetDay.tasks) {
+        if (t.sortOrder > maxSort) maxSort = t.sortOrder;
+      }
+      task.isInboxTask = false;
+      task.isWeekendTask = false;
+      task.weekendOriginId = null;
+      task.occurrenceDate = today;
+      task.plannedDate = today;
+      task.sortOrder = maxSort + 1;
+      task.version++;
+      await _isar.tasks.put(task);
+      targetDay.tasks.add(task);
+      await targetDay.tasks.save();
+    });
+  }
+
+  /// Move uma tarefa da aba de Fim de Semana para uma divisão da rotina de hoje
+  /// ou para a Caixa de Entrada (TT-04 — preservando identidade, subtarefas e anexos!).
+  Future<void> moveWeekendTaskOut(
+    int taskId, {
+    DivisionType? targetDivision,
+    bool toInbox = false,
+  }) async {
+    if (toInbox) {
+      await _isar.writeTxn(() async {
+        final task = await _isar.tasks.get(taskId);
+        if (task == null) return;
+        task.isWeekendTask = false;
+        task.weekendOriginId = null;
+        task.isInboxTask = true;
+        task.archivedAt = null;
+        task.status = TaskStatus.active;
+        task.version++;
+        await _isar.tasks.put(task);
+      });
+      return;
+    }
+
+    final division = targetDivision ?? DivisionType.morning;
+    final routine = await ensureTodayRoutinePrepared();
+    final days = await loadDays(routine);
+    final targetDay = days.firstWhere((d) => d.division == division);
+    final today = _today();
+
+    await _isar.writeTxn(() async {
+      final task = await _isar.tasks.get(taskId);
+      if (task == null) return;
+
+      // Remove cópia duplicada na rotina de hoje caso já tenha sido injetada no sábado/domingo
+      for (final d in days) {
+        await d.tasks.load();
+        final dupes = d.tasks.where((t) => t.weekendOriginId == task.id).toList();
+        for (final dupe in dupes) {
+          d.tasks.remove(dupe);
+          await _isar.tasks.delete(dupe.id);
+        }
+        if (dupes.isNotEmpty) {
+          await d.tasks.save();
+        }
+      }
+
+      await targetDay.tasks.load();
+      int maxSort = -1;
+      for (final t in targetDay.tasks) {
+        if (t.sortOrder > maxSort) maxSort = t.sortOrder;
+      }
+
+      task.isWeekendTask = false;
+      task.weekendOriginId = null;
+      task.isInboxTask = false;
+      task.occurrenceDate = today;
+      task.plannedDate = today;
+      task.sortOrder = maxSort + 1;
+      task.version++;
+      await _isar.tasks.put(task);
+      targetDay.tasks.add(task);
+      await targetDay.tasks.save();
     });
   }
 }

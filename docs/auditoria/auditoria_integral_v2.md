@@ -319,18 +319,73 @@ Manter: Isar local, Riverpod, `BlueHabit`, `MigrationService`, canais, temas, ga
 | P3 | Higiene | N-18..22, fontes/INTERNET | — | S | B | build release com fontes |
 | Futuro | Sync/MCP | Seção I | UUIDs, reconciliador | L | M | idempotência |
 
-## L. Roadmap (ordem ajustada: elevei ao primeiro lugar os testes de caracterização)
-0. **Rede de segurança:** testes de unidade com Isar em memória/`Isar.initializeIsarCore(download)` para `createRoutine`, XP, backup (hoje inexistentes) + CI com analyze/test.
-1. Proteção de dados (N-03, N-04, N-02, commit do working tree).
-2. Hábitos e alarmes coerentes (N-01, TT-01) + `AlarmReconciler`.
-3. Conclusão única/idempotente/XP 1× (TT-03).
-4. Rotina automática idempotente + lembrete diário (TT-02, TT-06).
-5. FDS (TT-04/05/11/07/10).
-6. TaskTree/edição/seções (TT-13/14/12).
-7. Radar e demais UX (TT-08, N-*).
-8. Exportação (TT-09) → estágio 1 ChatGPT.
-9. Sync + MCP (se ainda desejado).
-10. Validação final em Samsung físico.
+## L. Roadmap (Fases 0 a 9 — revisado em 13/12/2026)
+
+- **Fase 0 — Preservação do estado atual e documentação:** snapshot externo + branch `checkpoint/wip-bluehabit-2026-12-13`, separação entre WIP e relatórios em `docs/auditoria/`.
+- **Fase 1 — Testes de caracterização e regressão + estabilização inicial:** infraestrutura Isar isolada + fakes de notificação + correções isoladas **N-04**, **N-03** e **N-01** + proposta de CI (`flutter analyze` e `flutter test` antes do APK).
+- **Fase 2 — Integridade dos dados:** correção de N-02 (`AlarmSheet.showForHabit`), N-08 (deleção prematura de imagem), N-13 (troca de cor/destino de hábito azul) e invalidação completa de providers.
+- **Fase 3 — Identidade e ciclo de vida das tarefas:** evolução incremental do modelo (diferenciando Tarefa Permanente, Rotina e Ocorrência Recorrente com `rootId`/UUID, `plannedDate`, `dueDate`, `completedAt`, `archivedAt`) com migração reversível (`schemaVersion 3 → 4`).
+- **Fase 4 — Alarmes e notificações:** `AlarmReconciler` centralizado, preservação do alarme da tarefa vermelha (TT-01), correção/validação em dispositivo físico da ação "Concluir" em background (TT-03), alinhamento de TT-06.
+- **Fase 5 — Planejamento diário automático e captura rápida:** lembrete diário independente de rotina (TT-02), materialização automática idempotente da visão do dia (**sem gerar retrospectivamente rotinas fictícias nem penalizar dias em que o usuário não abriu o app**) e Inbox de captura rápida.
+- **Fase 6 — Fim de semana, TaskTree e edição:** unificação origem/cópia e arquivamento de concluídas (TT-05, TT-11), movimentação de saída do backlog (TT-04), edição completa no FDS (TT-07), reuso da TaskTree no FDS (TT-10), botões explícitos de edição na TaskTree (TT-13) e reversão de auto-conclusão (N-12).
+- **Fase 7 — Radar, interface e carga cognitiva:** separação funcional de tarefas críticas atrasadas (TT-08a) e ajuste visual (TT-08b), botão "Tasks Azuis" sempre acessível (N-09), recolhimento de divisões (TT-14), ajuste de rolagem após validação em Samsung (TT-12), correção de `DivisionType.tomorrow` nas métricas (N-06), `XpBar` único (N-11) e contraste Monochrome (N-18).
+- **Fase 8 — Mascote, pixel art e animações (trilha paralela independente):** evolução artística do mascote e micro-interações sem acoplar às regras de negócio.
+- **Fase 9 — Exportação, importação e integração com ChatGPT:** `ExportService` (Markdown/JSON/PDF — TT-09), sincronização local-first opcional e integração MCP / ChatGPT Sites conforme validação de conta.
+
+---
+
+## O. Adendo de Revisão (13/12/2026)
+
+### O.1 Classificações revisadas
+- **N-04 → P0 (Crítico):** confirmado em teste de round-trip que `BlueHabit` era totalmente perdido e hábitos antigos do banco destino permaneciam misturados.
+- **N-08 → P1 (Alto):** cancelar seleção de câmera/galeria destrói irreversivelmente o anexo existente em disco (`task_card.dart:249-251`).
+- **TT-08 dividido em dois escopos:**
+  - **TT-08a (Funcional — P1/P2):** invisibilidade relativa de tarefas vermelhas atrasadas (sem seção própria/ícone/ação direta) e navegação para rotina antiga em modo somente leitura quando não há rotina hoje.
+  - **TT-08b (Estético — P3):** refinamento da transição de cores/degradê do fundo do Radar.
+- **TT-06 — Status explícito:** **Problema confirmado (parcialmente mitigado para tarefas comuns, quebrado para hábitos azuis)**.
+- **TT-12 — Status mantido:** **Inconclusivo** até validação visual e de teclado em dispositivo físico Samsung.
+
+### O.2 Outras causas possíveis para alarmes indevidos de hábitos azuis (além de N-01)
+1. **Divergência `propagatedHabitIds` × `isHabitEligibleOn` (N-01):** causa confirmada por teste; o alarme tocava nos dias ímpares em que a tarefa diária deixava de ser gerada.
+2. **Falha silenciosa/crash ao editar ou remover alarme pelo gerenciador azul (N-02):** `AlarmSheet.showForHabit` cria `Task` transitória sem `createdAt` e com `id = Isar.autoIncrement`, deixando alarmes antigos ativos ou sem sincronizar com a tarefa de hoje.
+3. **Troca de cor ou envio ao fim de semana sem encerrar o hábito (N-13):** `setTaskRed` e `moveToWeekendBacklog` em task azul não chamam `AlarmService.cancelHabitAlarms(habitId)` nem desativam `BlueHabit`, mantendo alarmes futuros do hábito.
+4. **Ausência de `AlarmReconciler`:** sem reconciliação contra `pendingNotificationRequests()`, qualquer exceção intermediária deixa agendamentos órfãos no `AlarmManager`.
+5. **Janela fixa de 8 dias sem renovação no boot/resume + `FLAG_INSISTENT`:** alarmes param após 8 dias sem abrir o app, e quando disparam insistem continuamente até remoção manual.
+
+### O.3 Revisão do Modelo de Tarefas e Plano de Migração Incremental (sem execução nesta etapa)
+Diferenciação conceitual alvo:
+- **Tarefa Permanente:** obrigação única com identidade estável (`rootId`/UUID), independente da existência de rotina, contendo `plannedDate`, `dueDate`, `completedAt`, `archivedAt`. Não é clonada diariamente.
+- **Rotina:** agrupamento/planejamento temporal de um dia (`date`), referenciando tarefas planejadas e ocorrências daquele dia (sem ser pré-requisito para a tarefa existir ou disparar alarme).
+- **Ocorrência Recorrente:** instância diária vinculada a um `BlueHabit` (`habitId` + `occurrenceDate`), preservando histórico próprio de conclusão, subtarefas do dia e XP sem sobrescrever dias passados.
+
+**Plano de migração compatível (`schemaVersion 3 → 4`) com rollback:**
+1. Antes da migração, gerar snapshot JSON v3 automático em `appSupportDir/migrations/pre_v4_backup.json`.
+2. Adicionar campos **aditivos e nullable** em `Task` (`rootId`, `plannedDate`, `dueDate`, `archivedAt`, `occurrenceDate`) mantendo `scheduledDate`, `completedOnDate`, `isWeekendTask` e `weekendOriginId` intactos durante a transição.
+3. Backfill idempotente em `MigrationService._migrateToV4`: atribuir `rootId` compartilhado a cadeias existentes (mesmo `weekendOriginId` ou mesma vermelha/amarela propagada) e preencher `occurrenceDate` a partir da `Routine.date` pai.
+4. **Rollback:** se falhar no meio, a transação Isar desfaz atomicamente; se precisar reverter após concluir, restaurar `pre_v4_backup.json` e manter compatibilidade de leitura nos campos v3.
+
+### O.4 Atualização da Seção I — ChatGPT Sites e Plugins Pessoais
+> **Limitação explícita:** As 4 URLs oficiais indicadas (`help.openai.com/en/articles/20001547`, `20001256`, `12584461` e `developers.openai.com/plugins/deploy/connect-chatgpt`) foram consultadas via resumos de busca (`search_web`); **não foi possível ler o HTML integral autenticado das páginas nem validar a conta/plano do usuário no Brasil**. Os pontos abaixo devem ser conferidos diretamente no painel do ChatGPT.
+
+| Modalidade | Como funciona | Disponibilidade relatada | Leitura/Escrita & Privacidade | Adequação ao TaskTasker |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Plugin com MCP local** | Servidor MCP rodando na máquina local + túnel HTTPS (ngrok/Cloudflare Tunnel) | Developer Mode (web) | Leitura/escrita com confirmação; depende do PC ligado | **Baixa** para uso diário no Android |
+| **2. Plugin hospedado em ChatGPT Sites** (`20001547`) | Um ChatGPT Site hospeda ferramentas MCP; o dono precisa **publicar o Site** para habilitar o plugin | ChatGPT Plus, Pro, Business e Enterprise (segundo resumo do artigo `20001547`) | Escopo configurável (leitura/escrita); ainda requer API/banco remoto externo (ex.: Supabase/Worker) para ler/gravar dados do TaskTasker; confirmar visibilidade/privacidade do Site publicado e funcionamento no app Android | **Promissora como camada de hospedagem MCP sem servidor próprio**, mas **não elimina** o banco remoto sincronizado com o app |
+| **3. Servidor MCP externo direto** (`12584461`) | Endpoint HTTPS público próprio (Cloudflare Worker/Supabase Edge Function) conectado diretamente nas configurações do ChatGPT | Artigo `12584461` cita suporte oficial em Business/Enterprise/Edu na web (com limitações no mobile); uso em Plus depende de Developer Mode | Leitura/escrita com OAuth e confirmação de ações destrutivas; controle total de privacidade | **Mais robusta tecnicamente**, mas exige validar se Developer Mode/mobile está liberado na sua conta Plus |
+
+**Conclusão prática (sem API paga de IA):** Nenhuma das 3 modalidades acessa o banco Isar local do celular diretamente. Todas usam sua assinatura ChatGPT (zero custo de tokens de API), mas exigem **ou** (a) sincronização local-first com banco remoto gratuito (Supabase/D1) + MCP (via ChatGPT Sites ou Worker), **ou** (b) contingência zero-infraestrutura via exportação/importação JSON/Markdown (TT-09).
+
+### O.5 Proposta de CI (`.github/workflows/build_apk.yml`)
+Antes da etapa `Compilar APK Release`, incluir:
+```yaml
+      - name: Analise estatica (Flutter Analyze)
+        run: flutter analyze --no-fatal-infos
+
+      - name: Executar testes automatizados e regressao
+        run: flutter test --reporter expanded
+```
+Como `TestEnv` resolve `libisar.so` diretamente de `isar_flutter_libs` via `.dart_tool/package_config.json`, os testes de Isar isolados rodam nativamente no runner `ubuntu-latest` sem precisar baixar binários externos nem alterar assinaturas/certificados de release.
+
 
 ## M. Plano de testes
 Antes/depois de cada etapa: `flutter analyze`, `flutter test`. Obrigatórios novos: (1) createRoutine 3 dias com hábito diário/alterno/custom; (2) vermelha com alarme futuro × N rotinas; (3) conclusão duas vezes/concorrente → XP 1×; (4) backup round-trip em DB limpo; (5) FDS sáb/dom/seg; (6) reconciliador vs. fake de plugin; (7) widget: rolagem com 50 itens + teclado; (8) seções recolhidas com vermelha. **Device (manual, não substituível):** swipe-away, force stop, reboot, Doze/bateria Samsung, ação “Concluir” em background, canal/som, fontes em release. “Concluído” = todos os critérios de aceite do item + testes verdes + sem regressão nos 8 existentes.

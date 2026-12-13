@@ -144,6 +144,35 @@ class AlarmService {
     );
   }
 
+  /// Soneca dedicada para hábito azul (faixa 400M+): evita colisão com Task.id (R-10).
+  static int habitSnoozeId(String habitId) =>
+      400000000 + (_habitHash(habitId) % 1000000);
+
+  static Future<void> scheduleHabitSnooze({
+    required String habitId,
+    required String text,
+    required int minutes,
+    bool soundEnabled = true,
+    bool fullScreen = true,
+  }) async {
+    final snoozeTime = clock().add(Duration(minutes: minutes));
+    final tzAlarm = tz.TZDateTime.from(snoozeTime, tz.local);
+    final temp = Task()
+      ..text = text
+      ..color = TaskColor.blue
+      ..alarmFullScreen = fullScreen;
+
+    await _plugin.zonedSchedule(
+      id: habitSnoozeId(habitId),
+      title: '⏰ Soneca: $text',
+      body: 'Toque para abrir o TaskTasker',
+      scheduledDate: tzAlarm,
+      notificationDetails: _details(temp, 1, soundEnabled: soundEnabled),
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      payload: habitPayload(habitId),
+    );
+  }
+
   // ─── Cancelar alarme ──────────────────────────────────────────────
 
   /// Cancela os slots 0-2 (alarme + repetições) e 3 (soneca) de uma task.
@@ -185,10 +214,10 @@ class AlarmService {
   static int redNoticeIdForTask(int taskId) => _notifId(taskId, 9);
 
   /// Indica se [id] pertence às faixas gerenciadas pelo [AlarmReconciler]
-  /// (preservando sonecas ativas e notificações manuais fora de reconciliação).
+  /// (preservando sonecas ativas de tasks e hábitos fora da reconciliação).
   static bool isManagedScheduleId(int id) {
     if (id >= 20001 && id <= 20017) return true; // planejamento + revisão noturna
-    if (id >= 300000000) return true; // hábitos azuis
+    if (id >= 300000000 && id < 400000000) return true; // hábitos azuis (preserva 400M+ sonecas)
     if (id >= 100000 && id < 300000000) {
       final slot = (id - 100000) % 10;
       return slot != 3; // preserva slot 3 (soneca ativa do usuário)

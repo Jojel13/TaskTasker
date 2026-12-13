@@ -81,7 +81,19 @@ class AlarmReconciler {
 
     // ── 2. Tarefas Vermelhas e Alarmes Independentes (TT-01 / TT-06) ───────
     // Sempre ativos independentemente de existir rotina iniciada hoje.
-    // Deduplicados por rootId (mantendo a cópia mais recente) para zero duplicatas.
+    // Deduplicados por rootId (mantendo a cópia mais recente) e excluindo
+    // qualquer obrigação lógica que já possua cópia concluída (R-11).
+    final completedNonBlue = await isar.tasks
+        .filter()
+        .statusEqualTo(TaskStatus.completed)
+        .findAll();
+    final completedRootIds = <String>{};
+    for (final t in completedNonBlue) {
+      if (t.color != TaskColor.blue && t.rootId != null && t.rootId!.isNotEmpty) {
+        completedRootIds.add(t.rootId!);
+      }
+    }
+
     final allActiveTasks = await isar.tasks
         .filter()
         .statusEqualTo(TaskStatus.active)
@@ -95,6 +107,7 @@ class AlarmReconciler {
       if (!isRedOrIndep) continue;
       if (t.color == TaskColor.blue) continue;
       if (t.rootId != null && t.rootId!.isNotEmpty) {
+        if (completedRootIds.contains(t.rootId!)) continue;
         final existing = latestByRoot[t.rootId!];
         if (existing == null || t.id > existing.id) {
           latestByRoot[t.rootId!] = t;
@@ -107,7 +120,13 @@ class AlarmReconciler {
 
     for (final t in independentTasks) {
       if (t.hasAlarm && t.alarmTime!.isAfter(now)) {
-        await AlarmService.scheduleAlarm(t, soundEnabled: soundEnabled);
+        // R-12: alarmes críticos (vermelhas ou tela cheia) sempre preservam o som
+        // configurado pelo usuário mesmo em horário de silêncio; independentes não-críticos
+        // respeitam o horário de silêncio.
+        final isCritical = t.color == TaskColor.red || t.alarmFullScreen;
+        final effectiveSound = soundEnabled &&
+            (isCritical || profile == null || !_isInQuietHours(profile, t.alarmTime!.hour));
+        await AlarmService.scheduleAlarm(t, soundEnabled: effectiveSound);
         desiredIds.addAll(AlarmService.alarmSlotIdsForTask(t));
         countIndependentOrRed++;
       }
@@ -134,7 +153,10 @@ class AlarmReconciler {
         if (t.color == TaskColor.red || t.alarmIndependent) continue; // já tratados acima
         if (!t.hasAlarm || !t.alarmTime!.isAfter(now)) continue;
 
-        await AlarmService.scheduleAlarm(t, soundEnabled: soundEnabled);
+        final isCritical = t.alarmFullScreen;
+        final effectiveSound = soundEnabled &&
+            (isCritical || profile == null || !_isInQuietHours(profile, t.alarmTime!.hour));
+        await AlarmService.scheduleAlarm(t, soundEnabled: effectiveSound);
         desiredIds.addAll(AlarmService.alarmSlotIdsForTask(t));
         countRoutineTasks++;
       }

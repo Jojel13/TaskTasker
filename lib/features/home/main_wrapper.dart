@@ -34,8 +34,10 @@ class _MainWrapperState extends ConsumerState<MainWrapper> with WidgetsBindingOb
     WidgetsBinding.instance.addObserver(this);
 
     // P3: Escutar o notifier de navegação via tap na notificação (foreground)
+    // e registrar ReceivePort cross-isolate (Seção 5) para receber conclusões em background.
     pendingPayloadNotifier.addListener(_onPendingPayloadChanged);
     notificationDataRefreshNotifier.addListener(_onNotificationDataChanged);
+    registerNotificationRefreshPort(_onNotificationDataChanged);
 
     // P3: Verificar cold-start via tap em notificação (app estava fechado)
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -60,6 +62,7 @@ class _MainWrapperState extends ConsumerState<MainWrapper> with WidgetsBindingOb
     WidgetsBinding.instance.removeObserver(this);
     pendingPayloadNotifier.removeListener(_onPendingPayloadChanged);
     notificationDataRefreshNotifier.removeListener(_onNotificationDataChanged);
+    unregisterNotificationRefreshPort();
     super.dispose();
   }
 
@@ -71,6 +74,11 @@ class _MainWrapperState extends ConsumerState<MainWrapper> with WidgetsBindingOb
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      // Seção 5: invalida providers ao retornar ao foreground para refletir
+      // qualquer conclusão feita em isolate de background enquanto o app esteve suspenso.
+      if (mounted) {
+        invalidateAllCoreDataProviders(ref.invalidate);
+      }
       _prepareTodayRoutineAndReconcile();
       _checkActiveAlarm();
     }

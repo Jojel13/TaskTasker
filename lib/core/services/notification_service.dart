@@ -1,5 +1,6 @@
 import 'dart:io';
-import 'dart:ui' show DartPluginRegistrant;
+import 'dart:isolate';
+import 'dart:ui' show DartPluginRegistrant, IsolateNameServer;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show Color, ValueNotifier;
 import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
@@ -23,6 +24,42 @@ import 'alarm_service.dart';
 /// Valores: `complete_task_<taskId>`, `habit_alarm_<habitId>`,
 /// `open_today_routine` ou `open_daily_review`.
 final ValueNotifier<String?> pendingPayloadNotifier = ValueNotifier<String?>(null);
+
+/// Nome registrado no [IsolateNameServer] para comunicação real entre o
+/// isolate de background (`notificationTapBackground`) e o isolate principal da UI (Seção 5).
+const String kNotificationRefreshPortName = 'tasktasker_notif_refresh_port';
+
+ReceivePort? _mainRefreshPort;
+
+/// Registra o canal de comunicação cross-isolate no isolate principal da UI.
+void registerNotificationRefreshPort(void Function() onDataChanged) {
+  unregisterNotificationRefreshPort();
+  final port = ReceivePort();
+  IsolateNameServer.registerPortWithName(port.sendPort, kNotificationRefreshPortName);
+  port.listen((_) {
+    notificationDataRefreshNotifier.value++;
+    onDataChanged();
+  });
+  _mainRefreshPort = port;
+}
+
+/// Remove o registro do canal cross-isolate no dispose do app.
+void unregisterNotificationRefreshPort() {
+  IsolateNameServer.removePortNameMapping(kNotificationRefreshPortName);
+  _mainRefreshPort?.close();
+  _mainRefreshPort = null;
+}
+
+/// Notifica o isolate principal (se ativo na memória) que o banco foi alterado
+/// por uma ação inline na notificação. Funciona tanto em foreground quanto cross-isolate.
+void notifyMainIsolateDataChanged() {
+  final sendPort = IsolateNameServer.lookupPortByName(kNotificationRefreshPortName);
+  if (sendPort != null) {
+    sendPort.send(DateTime.now().millisecondsSinceEpoch);
+  } else {
+    notificationDataRefreshNotifier.value++;
+  }
+}
 
 /// Notifier reativo incrementado quando uma ação inline na notificação altera
 /// o banco (ex.: Concluir / Adiar), forçando invalidação imediata dos providers na UI.
@@ -113,22 +150,19 @@ Future<bool> handleNotificationAction({
         task = await routineService.resolveHabitTaskForToday(habitId, createIfMissing: false);
         if (task == null) {
           await routineService.markHabitCompletedEarly(habitId);
-          notificationDataRefreshNotifier.value++;
+          notifyMainIsolateDataChanged();
           return true;
         }
       } else if (actionId == 'action_snooze_task') {
         final habit = await isar.blueHabits.filter().habitIdEqualTo(habitId).findFirst();
         if (habit != null) {
-          final temp = Task()
-            ..id = habit.id
-            ..text = habit.text
-            ..color = TaskColor.blue
-            ..alarmFullScreen = habit.alarmFullScreen;
-          await AlarmService.scheduleSnooze(
-            temp,
-            snoozeMinutes,
+          // R-10: usa faixa dedicada 400M+ para nunca colidir com Task.id
+          await AlarmService.scheduleHabitSnooze(
+            habitId: habitId,
+            text: habit.text,
+            minutes: snoozeMinutes,
             soundEnabled: soundEnabled,
-            payload: payload,
+            fullScreen: habit.alarmFullScreen,
           );
           return true;
         }
@@ -139,7 +173,7 @@ Future<bool> handleNotificationAction({
 
     if (actionId == 'action_complete_task') {
       await routineService.completeTask(task.id);
-      notificationDataRefreshNotifier.value++;
+      notifyMainIsolateDataChanged();
       return true;
     } else if (actionId == 'action_snooze_task') {
       await AlarmService.cancelAlarm(task.id);
@@ -166,6 +200,11 @@ Future<bool> handleNotificationAction({
 void callbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
     try {
+      try {
+        WidgetsFlutterBinding.ensureInitialized();
+        DartPluginRegistrant.ensureInitialized();
+      } catch (_) {}
+
       final notifService = NotificationService.instance;
       await notifService.initializeForBackground();
       
@@ -178,6 +217,17 @@ void callbackDispatcher() {
       );
       
       final profile = await isar.userProfiles.get(1);
+
+      // R-09: reconciliar alarmes/hábitos/vermelhas ANTES do early-return de notifEnabled,
+      // para manter a janela rolante de 14 dias dos hábitos azuis ativa mesmo com
+      // lembretes periódicos desativados.
+      try {
+        await AlarmService.initialize();
+        await AlarmReconciler.reconcile(isar);
+      } catch (e) {
+        debugPrint('Background AlarmReconciler warning: $e');
+      }
+
       if (profile != null && !profile.notifEnabled) {
         await isar.close();
         return true;
@@ -201,14 +251,6 @@ void callbackDispatcher() {
       
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
-
-      // Reconciliar alarmes/hábitos/lembretes no background para manter janela de 14 dias ativa
-      try {
-        await AlarmService.initialize();
-        await AlarmReconciler.reconcile(isar);
-      } catch (e) {
-        debugPrint('Background AlarmReconciler warning: $e');
-      }
 
       // Respeitar horário de silêncio nos lembretes periódicos
       if (profile != null && profile.quietHoursEnabled) {

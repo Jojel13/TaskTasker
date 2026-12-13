@@ -116,7 +116,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
     // 3. Feedback e Notificação
     HapticFeedback.vibrate();
     await NotificationService.instance.showTestNotification(
-      id: widget.task.id,
+      id: 5500 + (widget.task.id.abs() % 500),
       title: '🎯 Foco Concluído!',
       body: 'Sessão de foco completada para: ${widget.task.text}. +8 XP!',
     );

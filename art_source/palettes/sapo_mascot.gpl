@@ -1,0 +1,31 @@
+GIMP Palette
+Name: TaskTasker Sapo Mascot
+Columns: 8
+# Curated pixel-art palette for TaskTasker Sapo Mascot
+ 18  36  26	outline_deep
+ 27  54  38	outline_mid
+ 44  84  58	outline_internal
+188 245 160	skin_highlight
+150 220 122	skin_light
+116 185  94	skin_base
+ 82 146  75	skin_shade
+ 58 110  62	skin_deep
+224 255 204	belly_highlight
+196 246 172	belly_base
+156 216 136	belly_shade
+247 255 245	eye_white
+207 230 208	eye_shade
+255 255 255	pure_shine
+118  28  42	mouth_dark
+217  65  82	mouth_red
+255 138 154	tongue_pink
+255 148 161	cheek_blush
+130 214 255	focus_blue_hi
+ 38 148 246	focus_blue_main
+ 18  72 138	focus_blue_dark
+255 245 170	gold_hi
+255 212  59	gold_main
+164 102  16	gold_dark
+255  77 109	heart_coral
+255 136  36	flame_orange
+ 14  24  20	shadow_contact

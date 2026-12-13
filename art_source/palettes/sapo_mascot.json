@@ -1,0 +1,371 @@
+{
+  "name": "TaskTasker Sapo Mascot",
+  "colorCount": 28,
+  "esp32Rgb565Compatible": true,
+  "colors": [
+    {
+      "index": 0,
+      "name": "transparent",
+      "role": "background",
+      "rgba": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hex": "#00000000",
+      "rgb565": "0x0000"
+    },
+    {
+      "index": 1,
+      "name": "outline_deep",
+      "role": "outline",
+      "rgba": [
+        18,
+        36,
+        26,
+        255
+      ],
+      "hex": "#12241A",
+      "rgb565": "0x1123"
+    },
+    {
+      "index": 2,
+      "name": "outline_mid",
+      "role": "outline",
+      "rgba": [
+        27,
+        54,
+        38,
+        255
+      ],
+      "hex": "#1B3626",
+      "rgb565": "0x19A4"
+    },
+    {
+      "index": 3,
+      "name": "outline_internal",
+      "role": "outline",
+      "rgba": [
+        44,
+        84,
+        58,
+        255
+      ],
+      "hex": "#2C543A",
+      "rgb565": "0x2AA7"
+    },
+    {
+      "index": 4,
+      "name": "skin_highlight",
+      "role": "skin",
+      "rgba": [
+        188,
+        245,
+        160,
+        255
+      ],
+      "hex": "#BCF5A0",
+      "rgb565": "0xBFB4"
+    },
+    {
+      "index": 5,
+      "name": "skin_light",
+      "role": "skin",
+      "rgba": [
+        150,
+        220,
+        122,
+        255
+      ],
+      "hex": "#96DC7A",
+      "rgb565": "0x96EF"
+    },
+    {
+      "index": 6,
+      "name": "skin_base",
+      "role": "skin",
+      "rgba": [
+        116,
+        185,
+        94,
+        255
+      ],
+      "hex": "#74B95E",
+      "rgb565": "0x75CB"
+    },
+    {
+      "index": 7,
+      "name": "skin_shade",
+      "role": "skin",
+      "rgba": [
+        82,
+        146,
+        75,
+        255
+      ],
+      "hex": "#52924B",
+      "rgb565": "0x5489"
+    },
+    {
+      "index": 8,
+      "name": "skin_deep",
+      "role": "skin",
+      "rgba": [
+        58,
+        110,
+        62,
+        255
+      ],
+      "hex": "#3A6E3E",
+      "rgb565": "0x3B67"
+    },
+    {
+      "index": 9,
+      "name": "belly_highlight",
+      "role": "belly",
+      "rgba": [
+        224,
+        255,
+        204,
+        255
+      ],
+      "hex": "#E0FFCC",
+      "rgb565": "0xE7F9"
+    },
+    {
+      "index": 10,
+      "name": "belly_base",
+      "role": "belly",
+      "rgba": [
+        196,
+        246,
+        172,
+        255
+      ],
+      "hex": "#C4F6AC",
+      "rgb565": "0xC7B5"
+    },
+    {
+      "index": 11,
+      "name": "belly_shade",
+      "role": "belly",
+      "rgba": [
+        156,
+        216,
+        136,
+        255
+      ],
+      "hex": "#9CD888",
+      "rgb565": "0x9ED1"
+    },
+    {
+      "index": 12,
+      "name": "eye_white",
+      "role": "face",
+      "rgba": [
+        247,
+        255,
+        245,
+        255
+      ],
+      "hex": "#F7FFF5",
+      "rgb565": "0xF7FE"
+    },
+    {
+      "index": 13,
+      "name": "eye_shade",
+      "role": "face",
+      "rgba": [
+        207,
+        230,
+        208,
+        255
+      ],
+      "hex": "#CFE6D0",
+      "rgb565": "0xCF3A"
+    },
+    {
+      "index": 14,
+      "name": "pure_shine",
+      "role": "highlight",
+      "rgba": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "hex": "#FFFFFF",
+      "rgb565": "0xFFFF"
+    },
+    {
+      "index": 15,
+      "name": "mouth_dark",
+      "role": "face",
+      "rgba": [
+        118,
+        28,
+        42,
+        255
+      ],
+      "hex": "#761C2A",
+      "rgb565": "0x70E5"
+    },
+    {
+      "index": 16,
+      "name": "mouth_red",
+      "role": "face",
+      "rgba": [
+        217,
+        65,
+        82,
+        255
+      ],
+      "hex": "#D94152",
+      "rgb565": "0xDA0A"
+    },
+    {
+      "index": 17,
+      "name": "tongue_pink",
+      "role": "face",
+      "rgba": [
+        255,
+        138,
+        154,
+        255
+      ],
+      "hex": "#FF8A9A",
+      "rgb565": "0xFC53"
+    },
+    {
+      "index": 18,
+      "name": "cheek_blush",
+      "role": "face",
+      "rgba": [
+        255,
+        148,
+        161,
+        255
+      ],
+      "hex": "#FF94A1",
+      "rgb565": "0xFCB4"
+    },
+    {
+      "index": 19,
+      "name": "focus_blue_hi",
+      "role": "accessory",
+      "rgba": [
+        130,
+        214,
+        255,
+        255
+      ],
+      "hex": "#82D6FF",
+      "rgb565": "0x86BF"
+    },
+    {
+      "index": 20,
+      "name": "focus_blue_main",
+      "role": "accessory",
+      "rgba": [
+        38,
+        148,
+        246,
+        255
+      ],
+      "hex": "#2694F6",
+      "rgb565": "0x24BE"
+    },
+    {
+      "index": 21,
+      "name": "focus_blue_dark",
+      "role": "accessory",
+      "rgba": [
+        18,
+        72,
+        138,
+        255
+      ],
+      "hex": "#12488A",
+      "rgb565": "0x1251"
+    },
+    {
+      "index": 22,
+      "name": "gold_hi",
+      "role": "effect",
+      "rgba": [
+        255,
+        245,
+        170,
+        255
+      ],
+      "hex": "#FFF5AA",
+      "rgb565": "0xFFB5"
+    },
+    {
+      "index": 23,
+      "name": "gold_main",
+      "role": "effect",
+      "rgba": [
+        255,
+        212,
+        59,
+        255
+      ],
+      "hex": "#FFD43B",
+      "rgb565": "0xFEA7"
+    },
+    {
+      "index": 24,
+      "name": "gold_dark",
+      "role": "effect",
+      "rgba": [
+        164,
+        102,
+        16,
+        255
+      ],
+      "hex": "#A46610",
+      "rgb565": "0xA322"
+    },
+    {
+      "index": 25,
+      "name": "heart_coral",
+      "role": "effect",
+      "rgba": [
+        255,
+        77,
+        109,
+        255
+      ],
+      "hex": "#FF4D6D",
+      "rgb565": "0xFA6D"
+    },
+    {
+      "index": 26,
+      "name": "flame_orange",
+      "role": "effect",
+      "rgba": [
+        255,
+        136,
+        36,
+        255
+      ],
+      "hex": "#FF8824",
+      "rgb565": "0xFC44"
+    },
+    {
+      "index": 27,
+      "name": "shadow_contact",
+      "role": "shadow",
+      "rgba": [
+        14,
+        24,
+        20,
+        78
+      ],
+      "hex": "#0E18144E",
+      "rgb565": "0x08C2"
+    }
+  ]
+}

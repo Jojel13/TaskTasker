@@ -6,6 +6,9 @@ import '../../core/services/xp_service.dart';
 import '../../core/theme/theme_config.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../features/dashboard/xp_dashboard_screen.dart';
+import '../mascot/mascot_state_controller.dart';
+import 'pixel_effect_sprite.dart';
+import 'sapo_mascot_widget.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'dart:ui' as ui;
 
@@ -26,6 +29,13 @@ class _XpBarState extends ConsumerState<XpBar> {
       final nextLevel = next.value!.currentLevel;
       if (nextLevel > prevLevel) {
         if (!context.mounted) return;
+        // N-11: apenas a rota ativa reivindica a celebração, garantindo 1 único diálogo por nível
+        final isCurrentRoute = ModalRoute.of(context)?.isCurrent ?? true;
+        if (!isCurrentRoute) return;
+        final claimed = ref
+            .read(levelUpCelebrationGuardProvider.notifier)
+            .tryClaimLevelUp(previousLevel: prevLevel, newLevel: nextLevel);
+        if (!claimed) return;
         _showLevelUpOverlay(context, nextLevel, theme);
       }
     });
@@ -109,27 +119,24 @@ class _XpBarState extends ConsumerState<XpBar> {
                 alignment: Alignment.center,
                 clipBehavior: Clip.none,
                 children: [
-                  Icon(Icons.star_rounded, color: theme.taskYellow, size: 80)
-                      .animate(onPlay: (controller) => controller.repeat(reverse: true))
-                      .scaleXY(begin: 1.0, end: 1.2, duration: 600.ms)
-                      .tint(color: Colors.white, duration: 600.ms),
-                  ...List.generate(12, (index) {
-                    final angle = index * (2 * pi / 12);
-                    final distance = 60.0;
+                  const SapoMascotWidget(
+                    size: 112,
+                    forcedState: 'celebrate',
+                    interactive: false,
+                  ),
+                  ...List.generate(8, (index) {
+                    final angle = index * (2 * pi / 8);
+                    final distance = 74.0;
                     final targetX = cos(angle) * distance;
                     final targetY = sin(angle) * distance;
-                    
+
                     return Positioned(
-                      child: Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: index % 2 == 0 ? theme.primary : theme.accent,
-                        ),
+                      child: const PixelEffectSprite(
+                        effectName: 'pixel_star',
+                        size: 20,
                       )
                           .animate(onPlay: (controller) => controller.repeat())
-                          .scale(begin: Offset.zero, end: const Offset(1.5, 1.5), duration: 1000.ms)
+                          .scale(begin: Offset.zero, end: const Offset(1.2, 1.2), duration: 1000.ms)
                           .move(
                             begin: Offset.zero,
                             end: Offset(targetX, targetY),

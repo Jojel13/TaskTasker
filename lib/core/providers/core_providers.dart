@@ -13,6 +13,7 @@ import '../../shared/models/user_profile.dart';
 import '../../shared/models/task.dart';
 import '../../shared/models/enums.dart';
 import '../../shared/models/xp_event.dart';
+import '../../shared/mascot/mascot_state_controller.dart';
 import '../theme/theme_config.dart';
 
 // ── Core ─────────────────────────────────────────────────────────────────────
@@ -278,6 +279,7 @@ void invalidateAllCoreDataProviders(void Function(ProviderOrFamily) invalidate) 
   invalidate(weekendTasksProvider);
   invalidate(heatmapProvider);
   invalidate(recentXpEventsProvider);
+  invalidate(levelUpCelebrationGuardProvider);
 }
 
 

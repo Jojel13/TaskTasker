@@ -11,6 +11,7 @@ import 'alarm_service.dart';
 import 'notification_service.dart';
 import 'routine_service.dart';
 
+import '../../shared/models/blue_habit.dart';
 import '../../shared/models/routine.dart';
 import '../../shared/models/routine_day.dart';
 import '../../shared/models/task.dart';
@@ -132,6 +133,26 @@ class BackupService {
     };
   }
 
+  Map<String, dynamic> _blueHabitToJson(BlueHabit h) {
+    return {
+      'id': h.id,
+      'habitId': h.habitId,
+      'text': h.text,
+      'frequency': h.frequency.name,
+      'frequencyDays': h.frequencyDays,
+      'targetDivision': h.targetDivision.name,
+      'alarmTime': h.alarmTime?.toIso8601String(),
+      'alarmRepeat': h.alarmRepeat,
+      'alarmFullScreen': h.alarmFullScreen,
+      'isActive': h.isActive,
+      'recurrenceEndDate': h.recurrenceEndDate?.toIso8601String(),
+      'cadenceAnchor': h.cadenceAnchor?.toIso8601String(),
+      'lastCompletedDate': h.lastCompletedDate?.toIso8601String(),
+      'createdAt': h.createdAt.toIso8601String(),
+      'updatedAt': h.updatedAt.toIso8601String(),
+    };
+  }
+
   // ── Deserialization ────────────────────────────────────────────────────────
 
   Task _taskFromJson(Map<String, dynamic> json) {
@@ -243,6 +264,25 @@ class BackupService {
       ..description = json['description'] as String;
   }
 
+  BlueHabit _blueHabitFromJson(Map<String, dynamic> json) {
+    return BlueHabit()
+      ..id = json['id'] as int? ?? Isar.autoIncrement
+      ..habitId = json['habitId'] as String
+      ..text = json['text'] as String
+      ..frequency = FrequencyType.values.byName(json['frequency'] as String? ?? 'daily')
+      ..frequencyDays = (json['frequencyDays'] as List? ?? const []).cast<int>()
+      ..targetDivision = DivisionType.values.byName(json['targetDivision'] as String? ?? 'morning')
+      ..alarmTime = json['alarmTime'] != null ? DateTime.parse(json['alarmTime'] as String) : null
+      ..alarmRepeat = json['alarmRepeat'] as bool? ?? false
+      ..alarmFullScreen = json['alarmFullScreen'] as bool? ?? true
+      ..isActive = json['isActive'] as bool? ?? true
+      ..recurrenceEndDate = json['recurrenceEndDate'] != null ? DateTime.parse(json['recurrenceEndDate'] as String) : null
+      ..cadenceAnchor = json['cadenceAnchor'] != null ? DateTime.parse(json['cadenceAnchor'] as String) : null
+      ..lastCompletedDate = json['lastCompletedDate'] != null ? DateTime.parse(json['lastCompletedDate'] as String) : null
+      ..createdAt = json['createdAt'] != null ? DateTime.parse(json['createdAt'] as String) : DateTime.now()
+      ..updatedAt = json['updatedAt'] != null ? DateTime.parse(json['updatedAt'] as String) : DateTime.now();
+  }
+
   // ── Operations ─────────────────────────────────────────────────────────────
 
   /// Exporta o banco de dados inteiro em formato JSON em string
@@ -258,14 +298,16 @@ class BackupService {
       await d.tasks.load();
     }
     
-    // Para as tasks e xpevents, precisamos carregar e serializar
+    // Para as tasks, blueHabits e xpevents, precisamos carregar e serializar
     final tasks = await isar.tasks.where().findAll();
+    final blueHabits = await isar.blueHabits.where().findAll();
     final xpEvents = await isar.xPEvents.where().findAll();
 
     final backup = {
-      'version': 2,
+      'version': 3,
       'exportedAt': DateTime.now().toIso8601String(),
       'userProfile': profile != null ? _userProfileToJson(profile) : null,
+      'blueHabits': blueHabits.map((h) => _blueHabitToJson(h)).toList(),
       'routines': routines.map((r) => _routineToJson(r)).toList(),
       'routineDays': routineDays.map((d) => _routineDayToJson(d)).toList(),
       'tasks': tasks.map((t) => _taskToJson(t)).toList(),
@@ -308,22 +350,50 @@ class BackupService {
       debugPrint('Aviso: Importando backup de versão antiga ($version). Alguns campos podem usar valores padrão.');
     }
 
-    final Map<String, dynamic>? profileJson = data['userProfile'];
-    final List<dynamic>? routinesJson = data['routines'];
-    final List<dynamic>? routineDaysJson = data['routineDays'];
-    final List<dynamic>? tasksJson = data['tasks'];
-    final List<dynamic>? xpEventsJson = data['xpEvents'];
+    final Map<String, dynamic>? profileJson = data['userProfile'] as Map<String, dynamic>?;
+    final bool hasBlueHabitsField = data.containsKey('blueHabits') && data['blueHabits'] != null;
+    final List<dynamic>? blueHabitsJson = data['blueHabits'] as List<dynamic>?;
+    final List<dynamic>? routinesJson = data['routines'] as List<dynamic>?;
+    final List<dynamic>? routineDaysJson = data['routineDays'] as List<dynamic>?;
+    final List<dynamic>? tasksJson = data['tasks'] as List<dynamic>?;
+    final List<dynamic>? xpEventsJson = data['xpEvents'] as List<dynamic>?;
 
-    // Instancia os modelos
+    // Instancia e valida todos os modelos ANTES de alterar o banco (evita restauração parcial)
     final userProfile = profileJson != null ? _userProfileFromJson(profileJson) : null;
+    final blueHabitsList = blueHabitsJson != null
+        ? blueHabitsJson.map((h) => _blueHabitFromJson(h as Map<String, dynamic>)).toList()
+        : <BlueHabit>[];
     final tasksList = tasksJson != null ? tasksJson.map((t) => _taskFromJson(t as Map<String, dynamic>)).toList() : <Task>[];
     final daysList = routineDaysJson != null ? routineDaysJson.map((d) => _routineDayFromJson(d as Map<String, dynamic>)).toList() : <RoutineDay>[];
     final routinesList = routinesJson != null ? routinesJson.map((r) => _routineFromJson(r as Map<String, dynamic>)).toList() : <Routine>[];
     final xpEventsList = xpEventsJson != null ? xpEventsJson.map((e) => _xpEventFromJson(e as Map<String, dynamic>)).toList() : <XPEvent>[];
 
+    // Pré-valida os IDs de relacionamentos antes de abrir a transação
+    final dayTaskLinks = <int, List<int>>{};
+    if (routineDaysJson != null) {
+      for (final dayJson in routineDaysJson) {
+        final map = dayJson as Map<String, dynamic>;
+        dayTaskLinks[map['id'] as int] = (map['taskIds'] as List).cast<int>();
+      }
+    }
+    final routineDayLinks = <int, List<int>>{};
+    if (routinesJson != null) {
+      for (final routineJson in routinesJson) {
+        final map = routineJson as Map<String, dynamic>;
+        routineDayLinks[map['id'] as int] = (map['dayIds'] as List).cast<int>();
+      }
+    }
+
+    // Backups legados sem o campo 'blueHabits' precisam rodar _migrateToV3 mesmo se schemaVersion >= 3
+    if (!hasBlueHabitsField && userProfile != null && userProfile.schemaVersion >= 3) {
+      userProfile.schemaVersion = 2;
+    }
+
+    // Transação única e atômica: limpa, restaura entidades e reconstrói relacionamentos
     await isar.writeTxn(() async {
-      // 1. Limpar todas as tabelas
+      // 1. Limpar todas as tabelas (incluindo blueHabits)
       await isar.userProfiles.clear();
+      await isar.blueHabits.clear();
       await isar.routines.clear();
       await isar.routineDays.clear();
       await isar.tasks.clear();
@@ -332,6 +402,9 @@ class BackupService {
       // 2. Inserir os registros com os IDs originais
       if (userProfile != null) {
         await isar.userProfiles.put(userProfile);
+      }
+      if (blueHabitsList.isNotEmpty) {
+        await isar.blueHabits.putAll(blueHabitsList);
       }
       if (tasksList.isNotEmpty) {
         await isar.tasks.putAll(tasksList);
@@ -345,37 +418,23 @@ class BackupService {
       if (xpEventsList.isNotEmpty) {
         await isar.xPEvents.putAll(xpEventsList);
       }
-    });
 
-    // 3. Reconstruir os relacionamentos (IsarLinks)
-    await isar.writeTxn(() async {
-      // RoutineDay -> Task
-      if (routineDaysJson != null) {
-        for (final dayJson in routineDaysJson) {
-          final map = dayJson as Map<String, dynamic>;
-          final dayId = map['id'] as int;
-          final taskIds = (map['taskIds'] as List).cast<int>();
-          final dayObj = await isar.routineDays.get(dayId);
-          if (dayObj != null) {
-            final tasks = await isar.tasks.getAll(taskIds);
-            dayObj.tasks.addAll(tasks.whereType<Task>());
-            await dayObj.tasks.save();
-          }
+      // 3. Reconstruir os relacionamentos (IsarLinks) na mesma transação
+      for (final entry in dayTaskLinks.entries) {
+        final dayObj = await isar.routineDays.get(entry.key);
+        if (dayObj != null) {
+          final tasks = await isar.tasks.getAll(entry.value);
+          dayObj.tasks.addAll(tasks.whereType<Task>());
+          await dayObj.tasks.save();
         }
       }
 
-      // Routine -> RoutineDay
-      if (routinesJson != null) {
-        for (final routineJson in routinesJson) {
-          final map = routineJson as Map<String, dynamic>;
-          final routineId = map['id'] as int;
-          final dayIds = (map['dayIds'] as List).cast<int>();
-          final routineObj = await isar.routines.get(routineId);
-          if (routineObj != null) {
-            final days = await isar.routineDays.getAll(dayIds);
-            routineObj.days.addAll(days.whereType<RoutineDay>());
-            await routineObj.days.save();
-          }
+      for (final entry in routineDayLinks.entries) {
+        final routineObj = await isar.routines.get(entry.key);
+        if (routineObj != null) {
+          final days = await isar.routineDays.getAll(entry.value);
+          routineObj.days.addAll(days.whereType<RoutineDay>());
+          await routineObj.days.save();
         }
       }
     });

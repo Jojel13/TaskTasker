@@ -266,4 +266,19 @@ final blueHabitsProvider = StreamProvider<List<BlueHabit>>((ref) async* {
   }
 });
 
+/// Invalida todos os providers de dados persistidos após operações globais como
+/// restauração de backup, garantindo sincronização imediata de toda a interface.
+void invalidateAllCoreDataProviders(void Function(ProviderOrFamily) invalidate) {
+  invalidate(userProfileProvider);
+  invalidate(allRoutinesProvider);
+  invalidate(todayRoutineProvider);
+  invalidate(routineDaysProvider);
+  invalidate(radarProvider);
+  invalidate(blueHabitsProvider);
+  invalidate(weekendTasksProvider);
+  invalidate(heatmapProvider);
+  invalidate(recentXpEventsProvider);
+}
+
+
 

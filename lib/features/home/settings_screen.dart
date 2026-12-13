@@ -10,6 +10,7 @@ import '../../shared/models/enums.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/alarm_service.dart';
 import '../../core/services/permission_service.dart';
+import '../analytics/analytics_provider.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -257,11 +258,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     if (mounted) {
       if (success) {
-        ref.invalidate(userProfileProvider);
-        ref.invalidate(allRoutinesProvider);
-        ref.invalidate(todayRoutineProvider);
-        ref.invalidate(heatmapProvider);
-        ref.invalidate(recentXpEventsProvider);
+        invalidateAllCoreDataProviders(ref.invalidate);
+        ref.invalidate(analyticsProvider);
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -319,11 +317,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     setState(() => _isBackupLoading = true);
     try {
       await ref.read(backupServiceProvider).importBackupData(jsonText);
-      ref.invalidate(userProfileProvider);
-      ref.invalidate(allRoutinesProvider);
-      ref.invalidate(todayRoutineProvider);
-      ref.invalidate(heatmapProvider);
-      ref.invalidate(recentXpEventsProvider);
+      invalidateAllCoreDataProviders(ref.invalidate);
+      ref.invalidate(analyticsProvider);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

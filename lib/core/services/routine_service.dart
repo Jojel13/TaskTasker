@@ -858,6 +858,94 @@ class RoutineService {
     }
   }
 
+  /// Configura ou atualiza o alarme diretamente no catálogo mestre [BlueHabit],
+  /// sincronizando a ocorrência de hoje (se existir) sem criar [Task] transitória órfã.
+  Future<void> setHabitAlarm(
+    String habitId,
+    DateTime time, {
+    bool repeat = false,
+    bool fullScreen = false,
+  }) async {
+    final habit = await _isar.blueHabits.filter().habitIdEqualTo(habitId).findFirst();
+    if (habit == null) return;
+
+    final now = _clock();
+    final today = DateTime(now.year, now.month, now.day);
+    final normalizedTodayAlarm = DateTime(
+      today.year,
+      today.month,
+      today.day,
+      time.hour,
+      time.minute,
+    );
+
+    habit.alarmTime = normalizedTodayAlarm;
+    habit.alarmRepeat = repeat;
+    habit.alarmFullScreen = fullScreen;
+    habit.updatedAt = now;
+
+    final todayTask = await resolveHabitTaskForToday(habitId, createIfMissing: false);
+
+    await _isar.writeTxn(() async {
+      await _isar.blueHabits.put(habit);
+      if (todayTask != null) {
+        todayTask.alarmTime = normalizedTodayAlarm;
+        todayTask.alarmRepeat = repeat;
+        todayTask.alarmFullScreen = fullScreen;
+        await _isar.tasks.put(todayTask);
+      }
+    });
+
+    final profile = await _isar.userProfiles.get(1);
+    final soundEnabled = profile?.alarmSoundEnabled ?? true;
+
+    if (todayTask != null) {
+      if (todayTask.status != TaskStatus.completed) {
+        await AlarmService.scheduleAlarm(todayTask, soundEnabled: soundEnabled);
+      } else {
+        await AlarmService.cancelAlarm(todayTask.id);
+      }
+      await AlarmService.refreshHabitAlarmsForHabit(
+        habit,
+        includeToday: false,
+        soundEnabled: soundEnabled,
+      );
+    } else {
+      await AlarmService.refreshHabitAlarmsForHabit(
+        habit,
+        includeToday: true,
+        soundEnabled: soundEnabled,
+      );
+    }
+  }
+
+  /// Remove o alarme diretamente de um [BlueHabit] e da ocorrência de hoje (se existir).
+  Future<void> clearHabitAlarm(String habitId) async {
+    final habit = await _isar.blueHabits.filter().habitIdEqualTo(habitId).findFirst();
+    final todayTask = await resolveHabitTaskForToday(habitId, createIfMissing: false);
+
+    if (todayTask != null) {
+      await AlarmService.cancelAlarm(todayTask.id);
+    }
+    await AlarmService.cancelHabitAlarms(habitId);
+
+    await _isar.writeTxn(() async {
+      if (habit != null) {
+        habit.alarmTime = null;
+        habit.alarmRepeat = false;
+        habit.alarmFullScreen = false;
+        habit.updatedAt = _clock();
+        await _isar.blueHabits.put(habit);
+      }
+      if (todayTask != null) {
+        todayTask.alarmTime = null;
+        todayTask.alarmRepeat = false;
+        todayTask.alarmFullScreen = false;
+        await _isar.tasks.put(todayTask);
+      }
+    });
+  }
+
   /// Renomeia a tarefa. Se for azul com hábito, propaga o novo nome para todas as cópias
   /// ativas sem mexer no createdAt histórico.
   Future<void> renameTask(int taskId, String newText) async {

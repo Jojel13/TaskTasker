@@ -9,9 +9,11 @@ import '../../../shared/models/task.dart';
 import '../../../shared/models/enums.dart';
 
 class AlarmSheet extends ConsumerStatefulWidget {
-  final Task task;
+  final Task? task;
+  final BlueHabit? habit;
 
-  const AlarmSheet({super.key, required this.task});
+  const AlarmSheet({super.key, this.task, this.habit})
+      : assert((task != null) ^ (habit != null), 'Informe exatamente um entre task ou habit.');
 
   /// Abre o bottom sheet de alarme para uma tarefa de rotina.
   static Future<void> show(BuildContext context, Task task) {
@@ -27,17 +29,19 @@ class AlarmSheet extends ConsumerStatefulWidget {
     );
   }
 
-  /// Abre o bottom sheet de alarme para um hábito mestre (BlueHabit).
+  /// Abre o bottom sheet de alarme diretamente para um hábito mestre (BlueHabit),
+  /// sem criar Task transitória incompleta.
   static Future<void> showForHabit(BuildContext context, BlueHabit habit) {
-    final transientTask = Task()
-      ..text = habit.text
-      ..color = TaskColor.blue
-      ..habitId = habit.habitId
-      ..alarmTime = habit.alarmTime
-      ..alarmRepeat = habit.alarmRepeat
-      ..alarmFullScreen = habit.alarmFullScreen;
-
-    return show(context, transientTask);
+    return showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      barrierColor: Colors.black.withValues(alpha: 0.65),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+        child: AlarmSheet(habit: habit),
+      ),
+    );
   }
 
   @override
@@ -50,20 +54,27 @@ class _AlarmSheetState extends ConsumerState<AlarmSheet> {
   late bool _fullScreen;
   bool _saving = false;
 
+  DateTime? get _currentAlarmTime => widget.task?.alarmTime ?? widget.habit!.alarmTime;
+  bool get _hasAlarm => _currentAlarmTime != null;
+  String get _targetTitle => widget.task?.text ?? widget.habit!.text;
+  TaskColor get _targetColor => widget.task?.color ?? TaskColor.blue;
+  DateTime? get _targetScheduledDate => widget.task?.scheduledDate;
+  bool get _isWeekendTask => widget.task?.isWeekendTask ?? false;
+
   @override
   void initState() {
     super.initState();
-    if (widget.task.alarmTime != null) {
-      final t = widget.task.alarmTime!;
-      _selectedTime = TimeOfDay(hour: t.hour, minute: t.minute);
+    final initialAlarm = _currentAlarmTime;
+    if (initialAlarm != null) {
+      _selectedTime = TimeOfDay(hour: initialAlarm.hour, minute: initialAlarm.minute);
     } else {
       final now = DateTime.now();
       final nextMin = now.minute < 30 ? 30 : 0;
       final nextHour = now.minute < 30 ? now.hour : (now.hour + 1) % 24;
       _selectedTime = TimeOfDay(hour: nextHour, minute: nextMin);
     }
-    _repeat = widget.task.alarmRepeat;
-    _fullScreen = widget.task.alarmFullScreen;
+    _repeat = widget.task?.alarmRepeat ?? widget.habit!.alarmRepeat;
+    _fullScreen = widget.task?.alarmFullScreen ?? widget.habit!.alarmFullScreen;
   }
 
   Future<void> _pickTime(AppThemeData theme) async {
@@ -128,8 +139,8 @@ class _AlarmSheetState extends ConsumerState<AlarmSheet> {
       }
 
       final now = DateTime.now();
-      final baseDate = (widget.task.color == TaskColor.red && widget.task.scheduledDate != null)
-          ? widget.task.scheduledDate!
+      final baseDate = (_targetColor == TaskColor.red && _targetScheduledDate != null)
+          ? _targetScheduledDate!
           : now;
 
       var alarmDateTime = DateTime(
@@ -139,19 +150,31 @@ class _AlarmSheetState extends ConsumerState<AlarmSheet> {
       
       bool activeTomorrow = false;
       if (alarmDateTime.isBefore(now)) {
-        if (widget.task.color == TaskColor.standard || widget.task.isWeekendTask) {
+        if (_targetColor == TaskColor.standard || _isWeekendTask) {
           alarmDateTime = alarmDateTime.add(const Duration(days: 1));
-        } else if (widget.task.color != TaskColor.red) {
+        } else if (_targetColor != TaskColor.red) {
           activeTomorrow = true;
         }
       }
 
-      await ref.read(routineServiceProvider).setAlarm(
-        widget.task,
-        alarmDateTime,
-        repeat: _repeat,
-        fullScreen: _fullScreen,
-      );
+      if (widget.habit != null) {
+        await ref.read(routineServiceProvider).setHabitAlarm(
+          widget.habit!.habitId,
+          alarmDateTime,
+          repeat: _repeat,
+          fullScreen: _fullScreen,
+        );
+        ref.invalidate(blueHabitsProvider);
+        ref.invalidate(todayRoutineProvider);
+        ref.invalidate(routineDaysProvider);
+      } else {
+        await ref.read(routineServiceProvider).setAlarm(
+          widget.task!,
+          alarmDateTime,
+          repeat: _repeat,
+          fullScreen: _fullScreen,
+        );
+      }
 
       if (mounted) {
         final messenger = ScaffoldMessenger.of(context);
@@ -184,18 +207,25 @@ class _AlarmSheetState extends ConsumerState<AlarmSheet> {
 
   Future<void> _clearAlarm() async {
     HapticFeedback.selectionClick();
-    await ref.read(routineServiceProvider).clearAlarm(widget.task);
+    if (widget.habit != null) {
+      await ref.read(routineServiceProvider).clearHabitAlarm(widget.habit!.habitId);
+      ref.invalidate(blueHabitsProvider);
+      ref.invalidate(todayRoutineProvider);
+      ref.invalidate(routineDaysProvider);
+    } else {
+      await ref.read(routineServiceProvider).clearAlarm(widget.task!);
+    }
     if (mounted) Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = ref.watch(currentThemeProvider);
-    final hasAlarm = widget.task.hasAlarm;
+    final hasAlarm = _hasAlarm;
 
     final now = DateTime.now();
-    final isRedScheduled = widget.task.color == TaskColor.red && widget.task.scheduledDate != null;
-    final baseDate = isRedScheduled ? widget.task.scheduledDate! : now;
+    final isRedScheduled = _targetColor == TaskColor.red && _targetScheduledDate != null;
+    final baseDate = isRedScheduled ? _targetScheduledDate! : now;
     final alarmDateTime = DateTime(
       baseDate.year,
       baseDate.month,
@@ -256,7 +286,7 @@ class _AlarmSheetState extends ConsumerState<AlarmSheet> {
                       )).copyWith(color: theme.textPrimary)
                     ),
                     Text(
-                      widget.task.text,
+                      _targetTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.fontStyleBase(const TextStyle(fontSize: 12)).copyWith(color: theme.textSecondary),

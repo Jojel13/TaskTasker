@@ -246,15 +246,11 @@ class _TaskCardState extends ConsumerState<TaskCard> {
                 );
 
                 if (source != null) {
-                  if (widget.task.imageFileName != null) {
-                    await ImageService.deleteImage(widget.task.imageFileName!);
-                  }
-                  final fileName = await ImageService.pickAndSaveImage(
-                    widget.task.id.toString(),
+                  final fileName = await ref.read(routineServiceProvider).replaceTaskImage(
+                    widget.task.id,
                     fromCamera: source == ImageSource.camera,
                   );
                   if (fileName != null && context.mounted) {
-                    await ref.read(routineServiceProvider).attachTaskImage(widget.task.id, fileName);
                     widget.task.imageFileName = fileName;
                     widget.task.hasImage = true;
                     if (mounted) setState(() {});

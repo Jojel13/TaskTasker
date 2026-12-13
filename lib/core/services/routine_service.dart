@@ -973,18 +973,56 @@ class RoutineService {
     });
   }
 
-  /// Vincula imagem à tarefa e apaga arquivo anterior se existir
+  /// Vincula imagem validada à tarefa e exclui o arquivo anterior SOMENTE após
+  /// a persistência no banco ser concluída com sucesso (N-08).
   Future<void> attachTaskImage(int taskId, String fileName) async {
+    final isValid = await ImageService.isValidStoredImage(fileName);
+    if (!isValid) {
+      throw StateError('Arquivo de imagem inválido ou ausente: $fileName');
+    }
+
+    String? oldFileNameToDelete;
+    bool updated = false;
+
     await _isar.writeTxn(() async {
       final task = await _isar.tasks.get(taskId);
       if (task == null) return;
       if (task.imageFileName != null && task.imageFileName != fileName) {
-        await ImageService.deleteImage(task.imageFileName!);
+        oldFileNameToDelete = task.imageFileName;
       }
       task.imageFileName = fileName;
       task.hasImage = true;
       await _isar.tasks.put(task);
+      updated = true;
     });
+
+    if (!updated) {
+      // A tarefa não existia: remove o novo arquivo órfão
+      await ImageService.deleteImage(fileName);
+      return;
+    }
+
+    if (oldFileNameToDelete != null) {
+      await ImageService.deleteImage(oldFileNameToDelete!);
+    }
+  }
+
+  /// Seleciona, valida e substitui o anexo de imagem de forma segura (N-08).
+  /// Se o usuário cancelar ou ocorrer falha, a imagem anterior permanece intacta.
+  Future<String?> replaceTaskImage(int taskId, {bool fromCamera = false}) async {
+    final newFileName = await ImageService.pickAndSaveImage(
+      taskId.toString(),
+      fromCamera: fromCamera,
+    );
+    if (newFileName == null) return null;
+
+    try {
+      await attachTaskImage(taskId, newFileName);
+      return newFileName;
+    } catch (_) {
+      await ImageService.deleteImage(newFileName);
+      rethrow;
+    }
   }
 
   /// Registra conclusão de foco Pomodoro com incremento seguro e XP

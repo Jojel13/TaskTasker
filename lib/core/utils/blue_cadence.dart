@@ -7,7 +7,7 @@ import '../../shared/models/enums.dart';
 class BlueCadence {
   BlueCadence._();
 
-  static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+  static DateTime _day(DateTime d) => DateTime.utc(d.year, d.month, d.day);
 
   /// Âncora usada para a cadência "dia sim, dia não" (instância Task).
   static DateTime anchorOf(Task t) => _day(t.cadenceAnchor ?? t.createdAt);

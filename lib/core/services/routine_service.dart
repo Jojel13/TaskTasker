@@ -134,9 +134,9 @@ class RoutineService {
             } else if (t.color == TaskColor.yellow) {
               if (t.completedOnDate == null) eligible.add(t);
             } else if (t.color == TaskColor.blue) {
-              // Tarefas azuis não se propagam como clones de ontem.
-              // Elas são geradas diretamente do catálogo mestre BlueHabit.
-              if (t.habitId != null) propagatedHabitIds.add(t.habitId!);
+              // Tarefas azuis não se propagam como clones de ontem;
+              // elas são geradas diretamente do catálogo mestre BlueHabit
+              // usando BlueCadence.isHabitEligibleOn (mesma regra dos alarmes).
               continue;
             }
           }

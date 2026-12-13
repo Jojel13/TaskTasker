@@ -8,6 +8,7 @@ import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'core/theme/app_theme.dart';
 import 'core/database/isar_service.dart';
 import 'core/services/notification_service.dart';
+import 'core/services/alarm_reconciler.dart';
 import 'core/services/alarm_service.dart';
 import 'core/providers/core_providers.dart';
 import 'features/splash/splash_screen.dart';
@@ -23,6 +24,7 @@ void main() async {
   await IsarService.initialize();
   await NotificationService.instance.initialize();
   await AlarmService.initialize();
+  await AlarmReconciler.reconcile(IsarService.instance);
 
   // Força orientação portrait
   await SystemChrome.setPreferredOrientations([

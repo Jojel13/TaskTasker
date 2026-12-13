@@ -54,11 +54,11 @@ void main() {
       expect(updated.alarmRepeat, isTrue);
       expect(updated.alarmFullScreen, isTrue);
 
-      // Hoje (10:15 > 08:00) + próximos 7 dias = 8 agendamentos de hábito
+      // Hoje (10:15 > 08:00) + próximos habitWindowDays (14) dias = 15 agendamentos de hábito
       final habitNotifs = env.fakeNotifs.activeScheduled.values
           .where((c) => c.payload == AlarmService.habitPayload('h-alarm-1'))
           .toList();
-      expect(habitNotifs.length, 8);
+      expect(habitNotifs.length, AlarmService.habitWindowDays + 1);
     });
 
     test('setHabitAlarm com rotina de hoje aberta sincroniza ocorrência ativa sem duplicar alarme de hoje', () async {
@@ -99,11 +99,11 @@ void main() {
       expect(todayScheduled.length, 1);
       expect(todayScheduled.first.payload, 'complete_task_${todayTask.id}');
 
-      // E para os dias futuros (+1..+7), existem os 7 pré-agendamentos do hábito
+      // E para os dias futuros (+1..+habitWindowDays), existem os 14 pré-agendamentos do hábito
       final futureHabitScheduled = env.fakeNotifs.activeScheduled.values
           .where((c) => c.payload == AlarmService.habitPayload('h-alarm-2'))
           .toList();
-      expect(futureHabitScheduled.length, 7);
+      expect(futureHabitScheduled.length, AlarmService.habitWindowDays);
     });
 
     test('edição e clearHabitAlarm reagendam e cancelam tanto o BlueHabit quanto a ocorrência de hoje', () async {

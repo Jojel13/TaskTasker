@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers/core_providers.dart';
+import '../../core/services/alarm_reconciler.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/alarm_service.dart';
 import 'home_screen.dart';
@@ -33,11 +34,13 @@ class _MainWrapperState extends ConsumerState<MainWrapper> with WidgetsBindingOb
 
     // P3: Escutar o notifier de navegação via tap na notificação (foreground)
     pendingPayloadNotifier.addListener(_onPendingPayloadChanged);
+    notificationDataRefreshNotifier.addListener(_onNotificationDataChanged);
 
     // P3: Verificar cold-start via tap em notificação (app estava fechado)
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkColdStartNotification();
       _checkActiveAlarm();
+      AlarmReconciler.reconcile(ref.read(isarProvider));
     });
   }
 
@@ -46,13 +49,20 @@ class _MainWrapperState extends ConsumerState<MainWrapper> with WidgetsBindingOb
     _pageController.dispose();
     WidgetsBinding.instance.removeObserver(this);
     pendingPayloadNotifier.removeListener(_onPendingPayloadChanged);
+    notificationDataRefreshNotifier.removeListener(_onNotificationDataChanged);
     super.dispose();
+  }
+
+  void _onNotificationDataChanged() {
+    if (!mounted) return;
+    invalidateAllCoreDataProviders(ref.invalidate);
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _checkActiveAlarm();
+      AlarmReconciler.reconcile(ref.read(isarProvider));
     }
   }
 
@@ -101,6 +111,22 @@ class _MainWrapperState extends ConsumerState<MainWrapper> with WidgetsBindingOb
     final svc = ref.read(routineServiceProvider);
     final isar = ref.read(isarProvider);
 
+    // TT-02 / Revisão diária: abrir diretamente a visão do dia sem empilhar rotas (N-14)
+    if (payload == 'open_today_routine' || payload == 'open_daily_review') {
+      final routine = await svc.createRoutine();
+      if (!mounted) return;
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      Navigator.push(
+        context,
+        PageRouteBuilder(
+          pageBuilder: (c, a1, a2) => RoutineScreen(routine: routine),
+          transitionsBuilder: (c, anim, a2, child) => FadeTransition(opacity: anim, child: child),
+          transitionDuration: const Duration(milliseconds: 250),
+        ),
+      );
+      return;
+    }
+
     Task? task;
     if (payload.startsWith('complete_task_')) {
       final taskId = int.tryParse(payload.replaceFirst('complete_task_', ''));
@@ -130,10 +156,11 @@ class _MainWrapperState extends ConsumerState<MainWrapper> with WidgetsBindingOb
       return;
     }
 
-    // Caso contrário, abre a rotina de hoje dando scroll até a task
+    // Caso contrário, abre a rotina de hoje dando scroll até a task sem empilhar telas (N-14)
     final routine = await svc.findTodayRoutine();
     if (routine == null || !mounted) return;
 
+    Navigator.of(context).popUntil((route) => route.isFirst);
     Navigator.push(
       context,
       PageRouteBuilder(

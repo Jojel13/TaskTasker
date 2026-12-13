@@ -7,9 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:file_picker/file_picker.dart';
 
 import '../database/migration_service.dart';
-import 'alarm_service.dart';
-import 'notification_service.dart';
-import 'routine_service.dart';
+import 'alarm_reconciler.dart';
 
 import '../../shared/models/blue_habit.dart';
 import '../../shared/models/routine.dart';
@@ -495,32 +493,11 @@ class BackupService {
     // 4. Executar migrações caso o backup seja de versão anterior
     await MigrationService.run(isar);
 
-    // 5. Re-agendar alarmes da rotina de hoje e hábitos
+    // 5. Reconciliar alarmes de forma segura e idempotente (sem cancelAll indiscriminado)
     try {
-      await NotificationService.instance.plugin.cancelAll();
-      final routineService = RoutineService(isar);
-      final todayRoutine = await routineService.findTodayRoutine();
-      final profile = await isar.userProfiles.get(1);
-      final soundEnabled = profile?.alarmSoundEnabled ?? true;
-      if (todayRoutine != null) {
-        await todayRoutine.days.load();
-        for (final day in todayRoutine.days) {
-          await day.tasks.load();
-          for (final t in day.tasks) {
-            if (t.status != TaskStatus.completed) {
-              if (t.hasAlarm) {
-                await AlarmService.scheduleAlarm(t, soundEnabled: soundEnabled);
-              }
-              if (t.color == TaskColor.red) {
-                await AlarmService.scheduleRedTaskNotification(t, soundEnabled: soundEnabled);
-              }
-            }
-          }
-        }
-      }
-      await routineService.refreshAllHabitAlarms();
+      await AlarmReconciler.reconcile(isar);
     } catch (e) {
-      debugPrint('Erro ao reagendar alarmes após importar backup: $e');
+      debugPrint('Erro ao reconciliar alarmes após importar backup: $e');
     }
   }
 

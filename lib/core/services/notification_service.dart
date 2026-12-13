@@ -1,6 +1,8 @@
 import 'dart:io';
+import 'dart:ui' show DartPluginRegistrant;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show Color, ValueNotifier;
+import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:workmanager/workmanager.dart' hide TaskStatus;
 import 'package:path_provider/path_provider.dart';
@@ -14,25 +16,68 @@ import '../../shared/models/enums.dart';
 import '../../shared/models/user_profile.dart';
 import '../../shared/models/xp_event.dart';
 import '../services/routine_service.dart';
+import 'alarm_reconciler.dart';
 import 'alarm_service.dart';
 
 /// P3: Notifier global que comunica ao UI qual payload de notificação foi tocado.
-/// Valores: `complete_task_<taskId>` ou `habit_alarm_<habitId>`.
-/// O [MainWrapper] escuta e navega (tela de alarme ou rotina).
-/// O valor é null quando não há navegação pendente.
+/// Valores: `complete_task_<taskId>`, `habit_alarm_<habitId>`,
+/// `open_today_routine` ou `open_daily_review`.
 final ValueNotifier<String?> pendingPayloadNotifier = ValueNotifier<String?>(null);
 
-@pragma('vm:entry-point')
-void notificationTapBackground(NotificationResponse response) async {
-  if (response.actionId != 'action_complete_task' || response.payload == null) return;
-  final payload = response.payload!;
+/// Notifier reativo incrementado quando uma ação inline na notificação altera
+/// o banco (ex.: Concluir / Adiar), forçando invalidação imediata dos providers na UI.
+final ValueNotifier<int> notificationDataRefreshNotifier = ValueNotifier<int>(0);
 
-  Isar? isar = Isar.getInstance('tasktasker_db');
+@pragma('vm:entry-point')
+Future<void> notificationTapBackground(NotificationResponse response) async {
+  try {
+    WidgetsFlutterBinding.ensureInitialized();
+    DartPluginRegistrant.ensureInitialized();
+  } catch (_) {}
+
+  final actionId = response.actionId;
+  final payload = response.payload;
+
+  // Cancela imediatamente a notificação ativa para silenciar som insistente
+  try {
+    await NotificationService.instance.initializeForBackground();
+    if (response.id != null) {
+      await NotificationService.instance.plugin.cancel(id: response.id!);
+    }
+  } catch (e) {
+    debugPrint('Background cancel notification warning: $e');
+  }
+
+  // Silenciar/Dispensar: interrompe o alarme sem concluir a tarefa (Seção 9)
+  if (actionId == 'action_dismiss_alarm') {
+    return;
+  }
+
+  if (payload == null) return;
+  if (actionId != 'action_complete_task' && actionId != 'action_snooze_task') {
+    return;
+  }
+
+  await handleNotificationAction(
+    actionId: actionId!,
+    payload: payload,
+    notificationId: response.id,
+  );
+}
+
+/// Processa ações inline (`action_complete_task` e `action_snooze_task`) tanto em
+/// foreground quanto em isolate background, com suporte a [isarOverride] em testes.
+Future<bool> handleNotificationAction({
+  required String actionId,
+  required String payload,
+  int? notificationId,
+  Isar? isarOverride,
+  DateTime Function()? clock,
+}) async {
+  Isar? isar = isarOverride ?? Isar.getInstance('tasktasker_db');
   bool openedHere = false;
   try {
     if (isar == null) {
-      // Isolate de background: abrir o banco e inicializar timezone/plugin,
-      // pois a conclusão pode re-agendar alarmes (hábitos).
       final dir = await getApplicationDocumentsDirectory();
       isar = await Isar.open(
         [BlueHabitSchema, RoutineSchema, RoutineDaySchema, TaskSchema, UserProfileSchema, XPEventSchema],
@@ -41,29 +86,75 @@ void notificationTapBackground(NotificationResponse response) async {
       );
       openedHere = true;
       try {
-        await AlarmService.initialize(); // timezone local (agendamentos)
+        await AlarmService.initialize();
       } catch (e) {
         debugPrint('Background AlarmService init failed: $e');
       }
     }
 
-    final routineService = RoutineService(isar);
+    if (notificationId != null) {
+      try {
+        await NotificationService.instance.plugin.cancel(id: notificationId);
+      } catch (_) {}
+    }
+
+    final routineService = RoutineService(isar, clock: clock);
+    final profile = await isar.userProfiles.get(1);
+    final soundEnabled = profile?.alarmSoundEnabled ?? true;
+    final snoozeMinutes = profile?.defaultSnoozeMinutes ?? 15;
+
     Task? task;
     if (payload.startsWith('complete_task_')) {
       final taskId = int.tryParse(payload.replaceFirst('complete_task_', ''));
       if (taskId != null) task = await isar.tasks.get(taskId);
     } else if (payload.startsWith('habit_alarm_')) {
-      // Alarme de hábito disparado sem rotina do dia: o toque explícito em
-      // "Concluir" cria a rotina de hoje para registrar a conclusão.
       final habitId = payload.replaceFirst('habit_alarm_', '');
-      task = await routineService.resolveHabitTaskForToday(habitId, createIfMissing: true);
+      if (actionId == 'action_complete_task') {
+        task = await routineService.resolveHabitTaskForToday(habitId, createIfMissing: false);
+        if (task == null) {
+          await routineService.markHabitCompletedEarly(habitId);
+          notificationDataRefreshNotifier.value++;
+          return true;
+        }
+      } else if (actionId == 'action_snooze_task') {
+        final habit = await isar.blueHabits.filter().habitIdEqualTo(habitId).findFirst();
+        if (habit != null) {
+          final temp = Task()
+            ..id = habit.id
+            ..text = habit.text
+            ..color = TaskColor.blue
+            ..alarmFullScreen = habit.alarmFullScreen;
+          await AlarmService.scheduleSnooze(
+            temp,
+            snoozeMinutes,
+            soundEnabled: soundEnabled,
+            payload: payload,
+          );
+          return true;
+        }
+      }
     }
 
-    if (task != null) {
+    if (task == null) return false;
+
+    if (actionId == 'action_complete_task') {
       await routineService.completeTask(task.id);
+      notificationDataRefreshNotifier.value++;
+      return true;
+    } else if (actionId == 'action_snooze_task') {
+      await AlarmService.cancelAlarm(task.id);
+      await AlarmService.scheduleSnooze(
+        task,
+        snoozeMinutes,
+        soundEnabled: soundEnabled,
+        payload: payload,
+      );
+      return true;
     }
+    return false;
   } catch (e) {
-    debugPrint('Error in notificationTapBackground: $e');
+    debugPrint('Error in handleNotificationAction: $e');
+    return false;
   } finally {
     if (openedHere) {
       await isar?.close();
@@ -110,6 +201,25 @@ void callbackDispatcher() {
       
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
+
+      // Reconciliar alarmes/hábitos/lembretes no background para manter janela de 14 dias ativa
+      try {
+        await AlarmService.initialize();
+        await AlarmReconciler.reconcile(isar);
+      } catch (e) {
+        debugPrint('Background AlarmReconciler warning: $e');
+      }
+
+      // Respeitar horário de silêncio nos lembretes periódicos
+      if (profile != null && profile.quietHoursEnabled) {
+        final s = profile.quietHoursStartHour;
+        final e = profile.quietHoursEndHour;
+        final inQuiet = s < e ? (now.hour >= s && now.hour < e) : (now.hour >= s || now.hour < e);
+        if (inQuiet) {
+          await isar.close();
+          return true;
+        }
+      }
       
       // Find today's routine
       final routine = await isar.routines.filter().dateEqualTo(today).findFirst();
@@ -290,14 +400,19 @@ class NotificationService {
   ///   (que reutiliza a instância Isar já aberta no isolate principal)
   /// - Toque genérico (sem actionId) → sinaliza [pendingPayloadNotifier] para navegação
   void _handleForegroundNotificationResponse(NotificationResponse response) {
-    if (response.actionId == 'action_complete_task') {
+    if (response.actionId == 'action_complete_task' ||
+        response.actionId == 'action_snooze_task' ||
+        response.actionId == 'action_dismiss_alarm') {
       notificationTapBackground(response);
       return;
     }
 
     final payload = response.payload;
     if (payload != null &&
-        (payload.startsWith('complete_task_') || payload.startsWith('habit_alarm_'))) {
+        (payload.startsWith('complete_task_') ||
+            payload.startsWith('habit_alarm_') ||
+            payload == 'open_today_routine' ||
+            payload == 'open_daily_review')) {
       pendingPayloadNotifier.value = payload;
     }
   }
@@ -308,7 +423,10 @@ class NotificationService {
     final details = await _flutterLocalNotificationsPlugin.getNotificationAppLaunchDetails();
     if (details?.didNotificationLaunchApp == true && details?.notificationResponse?.payload != null) {
       final payload = details!.notificationResponse!.payload!;
-      if (payload.startsWith('complete_task_') || payload.startsWith('habit_alarm_')) {
+      if (payload.startsWith('complete_task_') ||
+          payload.startsWith('habit_alarm_') ||
+          payload == 'open_today_routine' ||
+          payload == 'open_daily_review') {
         return payload;
       }
     }
@@ -351,11 +469,12 @@ class NotificationService {
   void _scheduleWeeklySummaryTask() {
     final now = DateTime.now();
     final delay = calculateDelayUntilNextMonday9AM(now);
+    // N-15: ExistingWorkPolicy.replace garante agenda sempre alinhada à próxima segunda 9h
     Workmanager().registerOneOffTask(
       "tasktasker_weekly_summary_task",
       "weekly_summary_task",
       initialDelay: delay,
-      existingWorkPolicy: ExistingWorkPolicy.keep,
+      existingWorkPolicy: ExistingWorkPolicy.replace,
     );
   }
 

@@ -166,7 +166,35 @@ class AlarmService {
   // vinculados ao habitId. Quando a rotina do dia é criada, o slot do dia é
   // cancelado e substituído pelo alarme da cópia (com id de task real).
 
-  static const int habitWindowDays = 7;
+  static const int habitWindowDays = 14;
+
+  static const int planningReminderBaseId = 20000;
+  static const int eveningReviewBaseId = 20010;
+
+  /// Retorna os IDs de slots de alarme que [scheduleAlarm] usa para [task].
+  static List<int> alarmSlotIdsForTask(Task task) {
+    final ids = <int>[_notifId(task.id, 0)];
+    if (task.alarmRepeat) {
+      ids.add(_notifId(task.id, 1));
+      ids.add(_notifId(task.id, 2));
+    }
+    return ids;
+  }
+
+  /// Retorna o ID do aviso das 8h (slot 9) de uma tarefa vermelha.
+  static int redNoticeIdForTask(int taskId) => _notifId(taskId, 9);
+
+  /// Indica se [id] pertence às faixas gerenciadas pelo [AlarmReconciler]
+  /// (preservando sonecas ativas e notificações manuais fora de reconciliação).
+  static bool isManagedScheduleId(int id) {
+    if (id >= 20001 && id <= 20017) return true; // planejamento + revisão noturna
+    if (id >= 300000000) return true; // hábitos azuis
+    if (id >= 100000 && id < 300000000) {
+      final slot = (id - 100000) % 10;
+      return slot != 3; // preserva slot 3 (soneca ativa do usuário)
+    }
+    return false;
+  }
 
   static int _habitHash(String habitId) {
     // FNV-1a 32 bits: estável entre execuções (String.hashCode não é garantido)
@@ -182,7 +210,7 @@ class AlarmService {
     final dayIndex = DateTime.utc(day.year, day.month, day.day)
             .millisecondsSinceEpoch ~/
         Duration.millisecondsPerDay;
-    return 300000000 + (_habitHash(habitId) % 1000000) * 10 + (dayIndex % 8);
+    return 300000000 + (_habitHash(habitId) % 1000000) * 16 + (dayIndex % 16);
   }
 
   static String habitPayload(String habitId) => 'habit_alarm_$habitId';
@@ -225,8 +253,9 @@ class AlarmService {
     }
   }
 
-  /// Re-agenda a janela de [habitWindowDays] dias do hábito mestre [habit].
-  static Future<void> refreshHabitAlarmsForHabit(
+  /// Re-agenda a janela de [habitWindowDays] dias (14 dias) do hábito mestre [habit]
+  /// e retorna os IDs efetivamente agendados para o [AlarmReconciler].
+  static Future<List<int>> refreshHabitAlarmsForHabit(
     BlueHabit habit, {
     required bool includeToday,
     bool soundEnabled = true,
@@ -234,6 +263,7 @@ class AlarmService {
     final habitId = habit.habitId;
     final now = clock();
     final today = DateTime(now.year, now.month, now.day);
+    final scheduledIds = <int>[];
 
     for (int d = 0; d <= habitWindowDays; d++) {
       final day = today.add(Duration(days: d));
@@ -244,7 +274,6 @@ class AlarmService {
       if (habit.alarmTime == null || !habit.isActive) continue;
       if (!BlueCadence.isHabitEligibleOn(habit, day)) continue;
 
-      // Se o hábito já foi concluído neste dia, não agenda
       if (habit.lastCompletedDate != null &&
           habit.lastCompletedDate!.year == day.year &&
           habit.lastCompletedDate!.month == day.month &&
@@ -270,7 +299,105 @@ class AlarmService {
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         payload: habitPayload(habitId),
       );
+      scheduledIds.add(id);
     }
+    return scheduledIds;
+  }
+
+  /// Agenda lembretes diários de planejamento (TT-02) independentes da existência de rotina.
+  /// Usa IDs 20001..20007 (1 por dia da semana) e payload `open_today_routine`.
+  static Future<List<int>> schedulePlanningReminders({
+    required int hour,
+    required int minute,
+    required List<int> weekdays,
+    required bool soundEnabled,
+    required bool skipToday,
+  }) async {
+    final now = clock();
+    final today = DateTime(now.year, now.month, now.day);
+    final scheduledIds = <int>[];
+
+    for (int d = 0; d < 7; d++) {
+      final day = today.add(Duration(days: d));
+      final id = planningReminderBaseId + day.weekday;
+      await _plugin.cancel(id: id);
+
+      if (d == 0 && skipToday) continue;
+      if (!weekdays.contains(day.weekday)) continue;
+
+      final at = DateTime(day.year, day.month, day.day, hour, minute);
+      if (!at.isAfter(now)) continue;
+
+      final details = NotificationDetails(
+        android: AndroidNotificationDetails(
+          'tasktasker_routine',
+          'Lembretes de Rotina',
+          channelDescription: 'Notificações diárias sobre sua rotina',
+          importance: Importance.high,
+          priority: Priority.high,
+          icon: '@mipmap/ic_launcher',
+          playSound: soundEnabled,
+          category: AndroidNotificationCategory.reminder,
+        ),
+      );
+
+      await _plugin.zonedSchedule(
+        id: id,
+        title: '🐸 Hora de revisar seu dia no TaskTasker',
+        body: 'Sua visão diária está pronta — toque para iniciar ou revisar sua rotina.',
+        scheduledDate: tz.TZDateTime.from(at, tz.local),
+        notificationDetails: details,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        payload: 'open_today_routine',
+      );
+      scheduledIds.add(id);
+    }
+    return scheduledIds;
+  }
+
+  /// Agenda revisão noturna opcional (IDs 20011..20017, payload `open_daily_review`).
+  static Future<List<int>> scheduleEveningReviewReminders({
+    required int hour,
+    required int minute,
+    required bool soundEnabled,
+  }) async {
+    final now = clock();
+    final today = DateTime(now.year, now.month, now.day);
+    final scheduledIds = <int>[];
+
+    for (int d = 0; d < 7; d++) {
+      final day = today.add(Duration(days: d));
+      final id = eveningReviewBaseId + day.weekday;
+      await _plugin.cancel(id: id);
+
+      final at = DateTime(day.year, day.month, day.day, hour, minute);
+      if (!at.isAfter(now)) continue;
+
+      final details = NotificationDetails(
+        android: AndroidNotificationDetails(
+          'tasktasker_routine',
+          'Lembretes de Rotina',
+          channelDescription: 'Notificações diárias sobre sua rotina',
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+          icon: '@mipmap/ic_launcher',
+          playSound: soundEnabled,
+          category: AndroidNotificationCategory.reminder,
+        ),
+      );
+
+      await _plugin.zonedSchedule(
+        id: id,
+        title: '🌙 Revisão rápida do dia',
+        body: 'Veja o que você concluiu hoje e o que precisa de atenção amanhã.',
+        scheduledDate: tz.TZDateTime.from(at, tz.local),
+        notificationDetails: details,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        payload: 'open_daily_review',
+      );
+      scheduledIds.add(id);
+    }
+    return scheduledIds;
   }
 
   /// Cancela o pré-agendamento de um dia específico (ex.: hábito concluído hoje).
@@ -405,12 +532,26 @@ class AlarmService {
       fullScreenIntent: task.alarmFullScreen,
       category: AndroidNotificationCategory.alarm,
       audioAttributesUsage: AudioAttributesUsage.alarm,
-      // FLAG_INSISTENT=4
-      additionalFlags: Int32List.fromList(<int>[4]),
+      // FLAG_INSISTENT=4 reservado apenas a alarmes críticos em tela cheia com som (Seção 13)
+      additionalFlags: (task.alarmFullScreen && soundEnabled)
+          ? Int32List.fromList(<int>[4])
+          : null,
       actions: <AndroidNotificationAction>[
         const AndroidNotificationAction(
           'action_complete_task',
           '✓ Concluir',
+          showsUserInterface: false,
+          cancelNotification: true,
+        ),
+        const AndroidNotificationAction(
+          'action_snooze_task',
+          'Adiar',
+          showsUserInterface: false,
+          cancelNotification: true,
+        ),
+        const AndroidNotificationAction(
+          'action_dismiss_alarm',
+          'Silenciar',
           showsUserInterface: false,
           cancelNotification: true,
         ),
@@ -471,6 +612,12 @@ class AlarmService {
         const AndroidNotificationAction(
           'action_complete_task',
           '✓ Concluir',
+          showsUserInterface: false,
+          cancelNotification: true,
+        ),
+        const AndroidNotificationAction(
+          'action_snooze_task',
+          'Adiar',
           showsUserInterface: false,
           cancelNotification: true,
         ),

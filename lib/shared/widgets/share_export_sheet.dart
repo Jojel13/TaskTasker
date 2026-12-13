@@ -172,6 +172,22 @@ class _ShareExportSheetState extends ConsumerState<ShareExportSheet> {
             await widget.onExportPng!();
             return;
           }
+          final theme = ref.read(currentThemeProvider);
+          final pngBytes = await _service.renderTextCardToPngBytes(
+            title: widget.title,
+            plainTextContent: _buildPlainText(),
+            backgroundColor: theme.background,
+            cardColor: theme.surface,
+            accentColor: theme.primary,
+            textColor: theme.textPrimary,
+            mutedColor: theme.textSecondary,
+          );
+          await _service.shareFileBytes(
+            filename: '$baseName.png',
+            bytes: pngBytes,
+            mimeType: 'image/png',
+            subject: '${widget.title}.png',
+          );
           break;
       }
       if (mounted) Navigator.pop(context);
@@ -288,13 +304,12 @@ class _ShareExportSheetState extends ConsumerState<ShareExportSheet> {
                   color: theme.secondary,
                   onTap: () => _execute(ShareExportFormat.json),
                 ),
-                if (widget.onExportPng != null)
-                  _FormatChip(
-                    icon: Icons.image_rounded,
-                    label: 'Imagem PNG',
-                    color: theme.taskYellow,
-                    onTap: () => _execute(ShareExportFormat.png),
-                  ),
+                _FormatChip(
+                  icon: Icons.image_rounded,
+                  label: 'Imagem PNG',
+                  color: theme.taskYellow,
+                  onTap: () => _execute(ShareExportFormat.png),
+                ),
               ],
             ),
         ],

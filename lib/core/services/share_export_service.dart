@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
+import 'package:flutter/material.dart' show Color, FontWeight, Offset, Paint, PaintingStyle, RRect, Radius, Rect, TextAlign, TextPainter, TextSpan, TextStyle;
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -280,7 +282,28 @@ class ShareExportService {
     return const JsonEncoder.withIndent('  ').convert(payload);
   }
 
-  // ── Gerador PDF 1.4 offline (sem dependências externas pagas/pesadas) ───
+  // ── Gerador PDF 1.4 offline (WinAnsi completo, word-wrap e paginação) ──
+
+  List<String> _wrapLine(String line, int maxChars) {
+    if (line.length <= maxChars) return [line];
+    final leadingSpaces = line.length - line.trimLeft().length;
+    final indent = ' ' * (leadingSpaces > 8 ? 8 : leadingSpaces);
+    final result = <String>[];
+    var remaining = line;
+
+    while (remaining.length > maxChars) {
+      var splitAt = remaining.lastIndexOf(' ', maxChars);
+      if (splitAt <= leadingSpaces) {
+        splitAt = maxChars;
+      }
+      result.add(remaining.substring(0, splitAt).trimRight());
+      remaining = '$indent${remaining.substring(splitAt).trimLeft()}';
+    }
+    if (remaining.trim().isNotEmpty) {
+      result.add(remaining);
+    }
+    return result;
+  }
 
   Uint8List buildPdfBytes({
     required String title,
@@ -288,21 +311,12 @@ class ShareExportService {
   }) {
     final rawLines = plainTextContent.split('\n');
     final wrappedLines = <String>[];
-    const maxCharsPerLine = 82;
+    const maxCharsPerLine = 80;
     for (final line in rawLines) {
-      if (line.length <= maxCharsPerLine) {
-        wrappedLines.add(line);
-      } else {
-        var remaining = line;
-        while (remaining.length > maxCharsPerLine) {
-          wrappedLines.add(remaining.substring(0, maxCharsPerLine));
-          remaining = remaining.substring(maxCharsPerLine);
-        }
-        if (remaining.isNotEmpty) wrappedLines.add(remaining);
-      }
+      wrappedLines.addAll(_wrapLine(line, maxCharsPerLine));
     }
 
-    const linesPerPage = 44;
+    const linesPerPage = 43;
     final pages = <List<String>>[];
     for (int i = 0; i < wrappedLines.length; i += linesPerPage) {
       final end = (i + linesPerPage < wrappedLines.length)
@@ -327,15 +341,22 @@ class ShareExportService {
 
       final stream = StringBuffer();
       stream.writeln('BT');
-      stream.writeln('/F2 15 Tf');
+      stream.writeln('/F2 14 Tf');
       stream.writeln('48 790 Td');
-      stream.writeln('(${_escapePdfText(p == 0 ? title : '$title (p. ${p + 1})')}) Tj');
+      final headerTitle = p == 0 ? title : '$title (cont.)';
+      stream.writeln('(${_escapePdfText(headerTitle)}) Tj');
       stream.writeln('/F1 10 Tf');
       stream.writeln('0 -24 Td');
       stream.writeln('15 TL');
       for (final line in pages[p]) {
         stream.writeln('(${_escapePdfText(line)}) Tj T*');
       }
+      stream.writeln('ET');
+      // Rodapé de paginação
+      stream.writeln('BT');
+      stream.writeln('/F1 8 Tf');
+      stream.writeln('48 36 Td');
+      stream.writeln('(${_escapePdfText('TaskTasker · Página ${p + 1} de ${pages.length}')}) Tj');
       stream.writeln('ET');
 
       final contentBytes = latin1.encode(stream.toString());
@@ -373,12 +394,35 @@ class ShareExportService {
     return out.toBytes();
   }
 
+  /// Mapeia Unicode para WinAnsiEncoding (CP1252) preservando acentos PT-BR e
+  /// pontuação tipográfica (`—`, `–`, `•`, `…`, aspas curvas) sem corromper com `?`.
+  static const Map<int, int> _winAnsiSpecials = {
+    0x2014: 0x97, // — em dash
+    0x2013: 0x96, // – en dash
+    0x2022: 0x95, // • bullet
+    0x2026: 0x85, // … ellipsis
+    0x2018: 0x91, // ‘ left single quote
+    0x2019: 0x92, // ’ right single quote
+    0x201C: 0x93, // “ left double quote
+    0x201D: 0x94, // ” right double quote
+    0x20AC: 0x80, // € euro
+  };
+
   String _escapePdfText(String input) {
     final buf = StringBuffer();
     for (final rune in input.runes) {
-      // Substitui caracteres fora do Latin-1 (ex: emojis) por ASCII seguro
-      final code = rune <= 0xFF ? rune : 0x3F;
-      final ch = String.fromCharCode(code);
+      int? code;
+      if (rune >= 0x20 && rune <= 0x7E) {
+        code = rune;
+      } else if (rune >= 0xA0 && rune <= 0xFF) {
+        code = rune; // Latin-1 / WinAnsi idênticos em 0xA0..0xFF (acentos PT-BR)
+      } else if (_winAnsiSpecials.containsKey(rune)) {
+        code = _winAnsiSpecials[rune];
+      } else {
+        // Ignora emojis/símbolos fora do WinAnsi em vez de emitir '?'
+        continue;
+      }
+      final ch = String.fromCharCode(code!);
       if (ch == '\\' || ch == '(' || ch == ')') {
         buf.write('\\$ch');
       } else {
@@ -386,6 +430,104 @@ class ShareExportService {
       }
     }
     return buf.toString();
+  }
+
+  // ── Renderização PNG offscreen (para TaskTree, Tarefa e Listas FDS) ────
+
+  Future<Uint8List> renderTextCardToPngBytes({
+    required String title,
+    required String plainTextContent,
+    Color backgroundColor = const Color(0xFF070B14),
+    Color cardColor = const Color(0xFF11111E),
+    Color accentColor = const Color(0xFF208AF0),
+    Color textColor = const Color(0xFFF0F0F0),
+    Color mutedColor = const Color(0xFF8A8A8A),
+  }) async {
+    const double width = 900;
+    const double padding = 48;
+    const double contentWidth = width - padding * 2;
+
+    final titlePainter = TextPainter(
+      text: TextSpan(
+        text: title,
+        style: TextStyle(
+          color: textColor,
+          fontSize: 30,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      textDirection: ui.TextDirection.ltr,
+      textAlign: TextAlign.left,
+    )..layout(maxWidth: contentWidth - 48);
+
+    final bodyPainter = TextPainter(
+      text: TextSpan(
+        text: plainTextContent,
+        style: TextStyle(
+          color: textColor,
+          fontSize: 20,
+          height: 1.5,
+        ),
+      ),
+      textDirection: ui.TextDirection.ltr,
+      textAlign: TextAlign.left,
+    )..layout(maxWidth: contentWidth - 48);
+
+    final footerPainter = TextPainter(
+      text: TextSpan(
+        text: 'TaskTasker · Exportação estruturada',
+        style: TextStyle(color: mutedColor, fontSize: 16),
+      ),
+      textDirection: ui.TextDirection.ltr,
+    )..layout(maxWidth: contentWidth - 48);
+
+    final double height = (padding * 2 +
+            titlePainter.height +
+            bodyPainter.height +
+            footerPainter.height +
+            110)
+        .clamp(360.0, 4200.0);
+
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder, Rect.fromLTWH(0, 0, width, height));
+
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, width, height),
+      Paint()..color = backgroundColor,
+    );
+
+    final cardRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(padding, padding, contentWidth, height - padding * 2),
+      const Radius.circular(20),
+    );
+    canvas.drawRRect(cardRect, Paint()..color = cardColor);
+    canvas.drawRRect(
+      cardRect,
+      Paint()
+        ..color = accentColor.withValues(alpha: 0.7)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5,
+    );
+
+    titlePainter.paint(canvas, const Offset(padding + 24, padding + 24));
+    final dividerY = padding + 24 + titlePainter.height + 16;
+    canvas.drawLine(
+      Offset(padding + 24, dividerY),
+      Offset(width - padding - 24, dividerY),
+      Paint()
+        ..color = accentColor.withValues(alpha: 0.45)
+        ..strokeWidth = 1.5,
+    );
+    bodyPainter.paint(canvas, Offset(padding + 24, dividerY + 18));
+    footerPainter.paint(
+      canvas,
+      Offset(padding + 24, height - padding - footerPainter.height - 20),
+    );
+
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(width.toInt(), height.toInt());
+    final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+    return byteData?.buffer.asUint8List() ?? Uint8List(0);
   }
 
   // ── Compartilhamento Nativo Android (share_plus) ─────────────────────────

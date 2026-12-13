@@ -49,7 +49,16 @@ jobs:
           python3 tools/pixel_art/validation/validate_assets.py
 
       - name: Executar testes automatizados e regressao (flutter test)
-        run: flutter test
+        run: |
+          set +e
+          flutter test -r expanded 2>&1 | tee test_output.log
+          EXIT_CODE=${PIPESTATUS[0]}
+          if [ $EXIT_CODE -ne 0 ]; then
+            grep -E "(\[E\]|Exception|Error|Expected:|Actual:|Failed to load)" test_output.log | head -n 15 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+          fi
+          exit $EXIT_CODE
 
       - name: Corrigir SDK 36 e Namespace (Isar e App)
         run: |

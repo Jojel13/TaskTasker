@@ -19,9 +19,9 @@ subprojects {
 }
 
 subprojects {
-    plugins.withId("com.android.library") {
+    afterEvaluate {
         if (project.name == "isar_flutter_libs") {
-            extensions.configure<BaseExtension> {
+            extensions.findByType<BaseExtension>()?.apply {
                 compileSdkVersion(36)
                 if (namespace.isNullOrEmpty()) {
                     namespace = "dev.isar.isar_flutter_libs"

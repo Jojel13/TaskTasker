@@ -47,9 +47,32 @@
 
 ---
 
-## 2. Validação Executada
+## 2. Validação Final das Fases 0 a 8 e Preparação da Release (v1.1.0+2)
 
-- `flutter analyze`: **0 problemas**.
-- `flutter test`: **76 / 76 testes aprovados** (incluindo `test/simulation_14_days_test.dart` simulando 14 dias completos de uso).
-- `validate_assets.py`: **PASSED** (todos os `.ase`, spritesheets, atlas JSON, paletas e entradas `pubspec.yaml` válidos).
-- **Preservação do Android:** `applicationId = "com.tasktasker.task_tasker"` e `signingConfig` preservados intactos em `android/app/build.gradle.kts`.
+- **Regressões identificadas na auditoria independente e corrigidas:**
+  - **R-01:** `_copySubtasks` agora preserva progresso parcial de subtarefas em tarefas vermelhas e de fim de semana (reseta apenas hábitos azuis).
+  - **R-02:** `moveToWeekendBacklog` limpa `isInboxTask = false` (evita duplicidade Inbox + FDS).
+  - **R-03:** `createRoutine()` reconcilia alarmes imediatamente ao promover rotina `prepared` → `started`.
+  - **R-04:** `undoCompletion` limpa `BlueHabit.lastCompletedDate` de hoje e atualiza janela do hábito.
+  - **R-05:** `_syncLinkedTasksInTxn` sincroniza qualquer obrigação não-azul pelo `rootId`.
+  - **R-06:** Propagação de tarefas vermelhas considera `scheduledDate`, `dueDate` e `hasAlarm`.
+  - **R-07:** `MigrationService` relê `UserProfile` dentro do `writeTxn` final e sincroniza cópias de FDS concluídas na migração v4.
+  - **R-08:** Comunicação cross-isolate real via `IsolateNameServer` + `ReceivePort` (`registerNotificationRefreshPort` / `notifyMainIsolateDataChanged`) + invalidação no `AppLifecycleState.resumed`.
+  - **R-09:** `callbackDispatcher` (WorkManager) inicializa `WidgetsFlutterBinding` + `DartPluginRegistrant` e executa `AlarmReconciler` antes do early-return de `notifEnabled`.
+  - **R-10:** Soneca de hábitos azuis migrada para faixa dedicada `400M+` (`AlarmService.habitSnoozeId`), sem colisão com `Task.id` e preservada pela reconciliação.
+  - **R-11:** `AlarmReconciler` e `radarProvider` filtram `completedRootIds` para impedir ressurreição de cópias antigas após conclusão.
+  - **R-12:** `quietHours` silencia lembretes/alarmes comuns sem silenciar alarmes críticos (vermelhas ou tela cheia); controles de horário início/fim adicionados em `SettingsScreen`.
+  - **Tipografia offline (N-07):** 40 arquivos `.ttf` oficiais (SIL OFL / Apache 2.0, 4,05 MB, verificados por SHA-256) empacotados em `google_fonts/` com `GoogleFonts.config.allowRuntimeFetching = false`.
+  - **Temas & UI:** `AppTheme.createTheme` calcula `onPrimary`/`onSecondary`/`onError` por luminância (corrigindo botão branco/texto branco no `Slate Monochrome`), `DailyReviewSheet` reativo via `radarProvider`, drag-and-drop em divisões recolhidas, auto-expansão em `scrollToTaskId`, e `_WeekendEditSheet` recarrega do Isar após TaskTree/Alarme/Imagem com edição de prioridade e prazo.
+  - **Compartilhamento (TT-09):** PDF 1.4 com mapeamento `WinAnsiEncoding` completo (`—`, `–`, `•`, `…`, acentos PT-BR), word-wrap inteligente, rodapé de paginação e exportação PNG offscreen habilitada também na TaskTree e FDS.
+
+- **Resultados executados:**
+  - `flutter analyze`: **0 problemas**.
+  - `flutter test`: **83 / 83 testes aprovados** (76 anteriores + 7 novos em `test/final_validation_regression_test.dart`).
+  - `validate_assets.py`: **PASSED** (todos os `.ase`, spritesheets, atlas JSON, paletas e entradas `pubspec.yaml` válidos).
+  - **APK Release Local Gerado e Verificado:**
+    - Arquivo: `build/app/outputs/flutter-apk/app-release.apk`
+    - Pacote / Versão: `com.tasktasker.task_tasker` — `versionCode = 2`, `versionName = 1.1.0` (`minSdk = 24`, `targetSdk = 36`)
+    - Tamanho: `74.777.747` bytes (`71,3 MB`)
+    - SHA-256 do APK: `1CF4DB2BF81438FF714137AE29D759AFC893F707888BDB434B7E2FA061679E3D`
+    - Assinatura (`apksigner verify`): **Válida (APK Signature Scheme v2)**, certificado SHA-256 `7aa44c4fe830295460093e6a367d94649ffc68de1431ac6fea1ef5e708e68b57` (idêntico à `debug.keystore` local criada em 28/09/2026).

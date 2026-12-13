@@ -156,6 +156,8 @@ class _TaskCardState extends ConsumerState<TaskCard> {
                   try {
                     await ref.read(routineServiceProvider).renameTask(widget.task.id, trimmed);
                     widget.task.text = trimmed;
+                    ref.invalidate(blueHabitsProvider);
+                    ref.invalidate(radarProvider);
                     if (mounted) {
                       setState(() {});
                     }
@@ -353,6 +355,8 @@ class _TaskCardState extends ConsumerState<TaskCard> {
                         await ref
                             .read(routineServiceProvider)
                             .setTaskRed(widget.task, date);
+                        ref.invalidate(blueHabitsProvider);
+                        ref.invalidate(radarProvider);
                         setState(() {});
                       }
                     },

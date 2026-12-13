@@ -83,6 +83,8 @@ class _WeekendTabTriggerState extends ConsumerState<WeekendTabTrigger> with Sing
           await ref.read(routineServiceProvider).moveToWeekendBacklog(task.id);
           ref.invalidate(routineDaysProvider(widget.routineId));
           ref.invalidate(weekendTasksProvider);
+          ref.invalidate(blueHabitsProvider);
+          ref.invalidate(radarProvider);
 
           Future.delayed(const Duration(milliseconds: 900), () {
             if (mounted) setState(() => _justDropped = false);

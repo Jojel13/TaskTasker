@@ -285,7 +285,7 @@ void main() {
         redOverdue = await service.addTask(morning.id, 'Pagar boleto vencido');
         await env.isar.writeTxn(() async {
           redOverdue.color = TaskColor.red;
-          redOverdue.dueDate = DateTime(2026, 12, 10);
+          redOverdue.dueDate = DateTime.now().subtract(const Duration(days: 3));
           redOverdue.alarmTime = DateTime(2026, 12, 16, 18, 0);
           await env.isar.tasks.put(redOverdue);
         });

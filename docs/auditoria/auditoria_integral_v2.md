@@ -392,3 +392,22 @@ Antes/depois de cada etapa: `flutter analyze`, `flutter test`. Obrigatórios nov
 
 ## N. Conclusão técnica
 1. **Arquitetura adequada para evoluir?** Sim, incrementalmente; não recomendo reescrita. 2. **Prioritários:** `RoutineService` (propagação/hábitos/FDS), alarmes, conclusão. 3. **Causa estrutural dos alarmes:** alarmes derivados de linhas clonadas, sem reconciliação e com regra de elegibilidade duplicada. 4. **Por que esquece:** tudo depende de criar a rotina; sem ela não há lembrete nem visão. 5. **Rotina manual?** Manter como conceito/organização, **não** como pré-requisito; criação automática idempotente. 6. **Fluxo ideal:** lembrete matinal → visão do dia pronta → captura rápida → concluir (com desfazer) → revisão noturna curta. 7. **ChatGPT sem tokens:** MCP remoto (Developer Mode) sobre sync local-first; contingência: export/import MD/JSON. Ambos usam sua assinatura, não API paga; infraestrutura gratuita **a confirmar**. 8. **Indispensável:** N-01, TT-01, TT-02, TT-03, N-03/04, TT-05/11, reconciliador. 9. **Opcional:** PDF, widget, voz, MCP, tema/polimento. 10. **Preservar:** offline, Isar/dados, `BlueHabit`, gamificação, temas, migrações. 11. **Já corrigidos dos 14:** nenhum totalmente; TT-01 e TT-07 parciais; TT-03 inconclusivo; os demais ausentes/confirmados. 12. Ver “Causas compartilhadas”. 13. **Automatizáveis sem IA:** criação de rotina, lembrete diário, escalonamento de atrasadas, reagendamento, arquivamento de concluídas, reconciliação. 14. **Dias sem abrir:** não de forma confiável hoje (janela de hábitos 8 dias, sem lembrete, sem injeção FDS, sem reconciliação). 15. **Interface:** boa estética, mas esconde ações em gestos e faltam editar/recolher. 16. **Carga cognitiva desnecessária:** criar rotina manualmente; ter de lembrar de abrir o app; gestos ocultos. 17. **Maior benefício/menor esforço:** N-01 + TT-01 + lembrete diário (TT-02) + testes. 18. **Primeira intervenção:** criar a rede de testes (item 0) e corrigir N-01/N-03/N-04 numa só branch pequena.
+
+---
+
+## Atualização de Progresso — 13/12/2026 (Fase 2, Fase 8 Paralela de Arte e CI)
+
+- **Fase 0 e Fase 1 (Publicadas no remoto):**
+  - `checkpoint/wip-bluehabit-2026-12-13` (`25ce8f9`) e `fase1/testes-e-correcoes` (`8029d7a`) publicadas em `origin`.
+  - Corrigidos e cobertos por testes de regressão: **N-04**, **N-03** e **N-01**.
+- **Fase 2 — Integridade dos Dados (`fase2/integridade-dados`, publicada em `origin`):**
+  - **N-02 (`de37345`):** `RoutineService.setHabitAlarm` / `clearHabitAlarm`, proteção contra overflow em `AlarmService._notifId` e `AlarmSheet` operando diretamente sobre `BlueHabit?` sem `Task` transitória incompleta (`test/n02_habit_alarm_test.dart`).
+  - **N-08 (`84925a4`):** substituição segura de anexos com arquivo `.tmp` validado e exclusão do arquivo antigo apenas após commit no Isar (`test/n08_image_attachment_test.dart`).
+  - **N-13 (`2ad95c3`):** sincronização de renomeação, conversão para vermelha, envio ao FDS e encerramento de hábitos azuis com cancelamento de alarmes e preservação do histórico (`test/n13_habit_conversion_test.dart`).
+  - **Restauração de Backup (`0c89f5f`):** `invalidateAllCoreDataProviders` garantindo sincronização imediata de todos os providers após restore (`test/fase2_backup_providers_test.dart`).
+- **Fase 8 Paralela — Mascote, Pixel Art, LibreSprite MCP, N-11 e CI (`art/mascote-e-libresprite-mcp`):**
+  - **LibreSprite v1.3 + `libresprite-mcp` (`a22b964`):** instalado localmente em venv isolado, configurado via `stdio` no Antigravity e validado ponta a ponta (7 ferramentas MCP + CLI `--sheet`/`--data`).
+  - **Evolução do Mascote "Sapinho":** 40 quadros (`64×64`) em 10 estados com durações variáveis, 5 camadas editáveis em `art_source/mascot/sapo_mascot.ase`, 4 microefeitos `16×16`, 2 iterações com revisão visual independente e legibilidade validada nos 12 temas `AppThemeData`.
+  - **N-11 (Isolamento de Level-Up):** `LevelUpCelebrationGuard` + verificação `ModalRoute.of(context)?.isCurrent` impedindo diálogos duplicados de Level-Up quando `HomeScreen` e `RoutineScreen` estão ambos montados.
+  - **Integração Contínua (`.github/workflows/build_apk.yml`):** adicionados gates de `flutter analyze`, `validate_assets.py` (sem LibreSprite no CI) e `flutter test` antes do `flutter build apk --release`.
+  - **Próxima fase recomendada do roadmap:** **Fase 3 — Identidade e Ciclo de Vida das Tarefas** (evolução incremental de `Task` com `rootId`/`plannedDate`/`dueDate`/`completedAt` e eliminação das causas raiz de TT-01, TT-05 e TT-11).

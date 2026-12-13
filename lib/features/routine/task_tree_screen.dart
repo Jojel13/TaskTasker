@@ -33,6 +33,94 @@ class _TaskTreeScreenState extends ConsumerState<TaskTreeScreen> {
         ref.invalidate(routineDaysProvider(routine.id));
       }
     }
+    // TT-10: suporta TaskTree para tarefas de Fim de Semana, Inbox e Radar sem depender de RoutineDay
+    ref.invalidate(weekendTasksProvider);
+    ref.invalidate(completedWeekendTasksProvider);
+    ref.invalidate(inboxTasksProvider);
+    ref.invalidate(radarProvider);
+  }
+
+  Future<void> _editMainTaskTitle(AppThemeData theme) async {
+    final ctrl = TextEditingController(text: widget.task.text);
+    final updated = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: theme.surface,
+        title: Text('Editar Tarefa', style: theme.fontStyleBase(TextStyle(color: theme.textPrimary))),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          style: theme.fontStyleBase(TextStyle(color: theme.textPrimary)),
+          decoration: const InputDecoration(hintText: 'Título da tarefa'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('Salvar')),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (updated == null || updated.isEmpty) return;
+    await ref.read(routineServiceProvider).renameTask(widget.task.id, updated);
+    widget.task.text = updated;
+    await _invalidateProviders();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _editSubtaskTitle(int index, AppThemeData theme) async {
+    final sub = widget.task.subtasks[index];
+    final ctrl = TextEditingController(text: sub.text);
+    final updated = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: theme.surface,
+        title: Text('Editar Subtarefa', style: theme.fontStyleBase(TextStyle(color: theme.textPrimary))),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          style: theme.fontStyleBase(TextStyle(color: theme.textPrimary)),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('Salvar')),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (updated == null || updated.isEmpty) return;
+    sub.text = updated;
+    final isar = ref.read(isarProvider);
+    await isar.writeTxn(() => isar.tasks.put(widget.task));
+    await _invalidateProviders();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _editMiniTaskTitle(int subIndex, int miniIndex, AppThemeData theme) async {
+    final mini = widget.task.subtasks[subIndex].miniTasks[miniIndex];
+    final ctrl = TextEditingController(text: mini.text);
+    final updated = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: theme.surface,
+        title: Text('Editar Mini-tarefa', style: theme.fontStyleBase(TextStyle(color: theme.textPrimary))),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          style: theme.fontStyleBase(TextStyle(color: theme.textPrimary)),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('Salvar')),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (updated == null || updated.isEmpty) return;
+    mini.text = updated;
+    final isar = ref.read(isarProvider);
+    await isar.writeTxn(() => isar.tasks.put(widget.task));
+    await _invalidateProviders();
+    if (mounted) setState(() {});
   }
 
   void _addSubtask(String text) async {
@@ -75,72 +163,32 @@ class _TaskTreeScreenState extends ConsumerState<TaskTreeScreen> {
     setState(() {});
   }
 
-  void _toggleSubtask(int index) async {
-    final sub = widget.task.subtasks[index];
-    sub.isCompleted = !sub.isCompleted;
-    sub.completedAt = sub.isCompleted ? DateTime.now() : null;
-
-    final xpService = ref.read(xpServiceProvider);
-    if (sub.isCompleted) {
-      await xpService.addXp(3, 'Subtask concluída');
-    } else {
-      await xpService.deductXp(3, 'Subtask desmarcada');
+  Future<void> _toggleSubtask(int index) async {
+    // N-12: conclusão/reabertura atômica centralizada no RoutineService
+    final updated = await ref.read(routineServiceProvider).toggleSubtask(widget.task.id, index);
+    if (updated != null) {
+      widget.task.status = updated.status;
+      widget.task.completedOnDate = updated.completedOnDate;
+      widget.task.completedAt = updated.completedAt;
+      widget.task.subtasks = updated.subtasks;
     }
-
-    // Auto-complete all mini-tasks if subtask is marked done
-    if (sub.isCompleted) {
-      for (final m in sub.miniTasks) {
-        if (!m.isCompleted) {
-          m.isCompleted = true;
-          m.completedAt = DateTime.now();
-          await xpService.addXp(5, 'MiniTask auto-concluída');
-        }
-      }
-    }
-
-    await _saveAndCheckParent();
-  }
-
-  void _toggleMiniTask(int subIndex, int miniIndex) async {
-    final sub = widget.task.subtasks[subIndex];
-    final mini = sub.miniTasks[miniIndex];
-
-    mini.isCompleted = !mini.isCompleted;
-    mini.completedAt = mini.isCompleted ? DateTime.now() : null;
-
-    final xpService = ref.read(xpServiceProvider);
-    if (mini.isCompleted) {
-      await xpService.addXp(5, 'MiniTask concluída');
-    } else {
-      await xpService.deductXp(5, 'MiniTask desmarcada');
-    }
-
-    // Auto-complete subtask if all mini-tasks are done
-    final allMinisDone = sub.miniTasks.every((m) => m.isCompleted);
-    if (allMinisDone && !sub.isCompleted) {
-      sub.isCompleted = true;
-      sub.completedAt = DateTime.now();
-      await xpService.addXp(3, 'Subtask auto-concluída');
-    }
-
-    await _saveAndCheckParent();
-  }
-
-  Future<void> _saveAndCheckParent() async {
-    final subtasks = widget.task.subtasks;
-    final allCompleted = subtasks.isNotEmpty && subtasks.every((s) => s.isCompleted);
-    final isar = ref.read(isarProvider);
-    await isar.writeTxn(() async {
-      await isar.tasks.put(widget.task);
-    });
-
-    // Auto-conclusão da task pai via ponto único de conclusão
-    if (!widget.isReadOnly && allCompleted && widget.task.status != TaskStatus.completed) {
-      await ref.read(routineServiceProvider).completeTask(widget.task.id);
-    }
-
     await _invalidateProviders();
-    setState(() {});
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _toggleMiniTask(int subIndex, int miniIndex) async {
+    // N-12: propagação atômica MiniTask -> Subtask -> Task pai
+    final updated = await ref
+        .read(routineServiceProvider)
+        .toggleMiniTask(widget.task.id, subIndex, miniIndex);
+    if (updated != null) {
+      widget.task.status = updated.status;
+      widget.task.completedOnDate = updated.completedOnDate;
+      widget.task.completedAt = updated.completedAt;
+      widget.task.subtasks = updated.subtasks;
+    }
+    await _invalidateProviders();
+    if (mounted) setState(() {});
   }
 
   void _deleteSubtask(int index) async {
@@ -255,13 +303,28 @@ class _TaskTreeScreenState extends ConsumerState<TaskTreeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _TaskHeader(task: task, taskColor: taskColor, isDone: isDone, theme: theme),
+            _TaskHeader(
+              task: task,
+              taskColor: taskColor,
+              isDone: isDone,
+              theme: theme,
+              isReadOnly: widget.isReadOnly,
+              onEdit: () => _editMainTaskTitle(theme),
+            ),
 
             Expanded(
               child: task.subtasks.isEmpty
                   ? _EmptySubtasks(theme: theme)
                   : ReorderableListView.builder(
-                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: EdgeInsets.fromLTRB(
+                        20,
+                        16,
+                        20,
+                        MediaQuery.of(context).viewInsets.bottom +
+                            MediaQuery.of(context).viewPadding.bottom +
+                            110,
+                      ),
                       buildDefaultDragHandles: false,
                       onReorderItem: widget.isReadOnly
                           ? (int oldIndex, int newIndex) {}
@@ -269,7 +332,7 @@ class _TaskTreeScreenState extends ConsumerState<TaskTreeScreen> {
                       itemCount: task.subtasks.length,
                       itemBuilder: (context, index) {
                         final sub = task.subtasks[index];
-                        return ReorderableDragStartListener(
+                        return ReorderableDelayedDragStartListener(
                           key: ValueKey('reorder_$index'),
                           index: index,
                           enabled: !widget.isReadOnly && !sub.isCompleted,
@@ -280,11 +343,14 @@ class _TaskTreeScreenState extends ConsumerState<TaskTreeScreen> {
                             taskColor: taskColor,
                             isReadOnly: widget.isReadOnly,
                             onToggle: () => _toggleSubtask(index),
+                            onEdit: () => _editSubtaskTitle(index, theme),
                             onDelete: () => _deleteSubtask(index),
                             onAddMiniTask: (text) =>
                                 _addMiniTask(sub, index, text),
                             onToggleMiniTask: (mIdx) =>
                                 _toggleMiniTask(index, mIdx),
+                            onEditMiniTask: (mIdx) =>
+                                _editMiniTaskTitle(index, mIdx, theme),
                             onDeleteMiniTask: (mIdx) =>
                                 _deleteMiniTask(index, mIdx),
                             formatTime: _formatTime,
@@ -321,12 +387,16 @@ class _TaskHeader extends StatelessWidget {
   final Color taskColor;
   final bool isDone;
   final AppThemeData theme;
+  final bool isReadOnly;
+  final VoidCallback onEdit;
 
   const _TaskHeader({
     required this.task,
     required this.taskColor,
     required this.isDone,
     required this.theme,
+    required this.isReadOnly,
+    required this.onEdit,
   });
 
   @override
@@ -387,6 +457,12 @@ class _TaskHeader extends StatelessWidget {
             ),
           ),
 
+          if (!isReadOnly)
+            IconButton(
+              icon: Icon(Icons.edit_outlined, size: 18, color: theme.textSecondary),
+              tooltip: 'Editar tarefa principal',
+              onPressed: onEdit,
+            ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
@@ -481,9 +557,11 @@ class _SubtaskItem extends StatefulWidget {
   final Color taskColor;
   final bool isReadOnly;
   final VoidCallback onToggle;
+  final VoidCallback onEdit;
   final VoidCallback onDelete;
   final Function(String) onAddMiniTask;
   final Function(int) onToggleMiniTask;
+  final Function(int) onEditMiniTask;
   final Function(int) onDeleteMiniTask;
   final String Function(DateTime?) formatTime;
   final AppThemeData theme;
@@ -495,9 +573,11 @@ class _SubtaskItem extends StatefulWidget {
     required this.taskColor,
     required this.isReadOnly,
     required this.onToggle,
+    required this.onEdit,
     required this.onDelete,
     required this.onAddMiniTask,
     required this.onToggleMiniTask,
+    required this.onEditMiniTask,
     required this.onDeleteMiniTask,
     required this.formatTime,
     required this.theme,
@@ -592,6 +672,14 @@ class _SubtaskItemState extends State<_SubtaskItem> {
                   _TimePill(
                       time: widget.formatTime(sub.completedAt), theme: theme),
 
+                if (!widget.isReadOnly)
+                  IconButton(
+                    icon: Icon(Icons.edit_outlined, size: 16, color: theme.textMuted),
+                    tooltip: 'Editar subtarefa',
+                    padding: const EdgeInsets.all(4),
+                    constraints: const BoxConstraints(),
+                    onPressed: widget.onEdit,
+                  ),
                 if (!widget.isReadOnly && !isDone)
                   Icon(
                     Icons.chevron_left_rounded,
@@ -623,6 +711,7 @@ class _SubtaskItemState extends State<_SubtaskItem> {
                       isReadOnly: widget.isReadOnly,
                       taskColor: widget.taskColor,
                       onToggle: () => widget.onToggleMiniTask(mIdx),
+                      onEdit: () => widget.onEditMiniTask(mIdx),
                       onDelete: () => widget.onDeleteMiniTask(mIdx),
                       formatTime: widget.formatTime,
                       theme: theme,
@@ -687,6 +776,7 @@ class _MiniTaskItem extends StatelessWidget {
   final bool isReadOnly;
   final Color taskColor;
   final VoidCallback onToggle;
+  final VoidCallback onEdit;
   final VoidCallback onDelete;
   final String Function(DateTime?) formatTime;
   final AppThemeData theme;
@@ -696,6 +786,7 @@ class _MiniTaskItem extends StatelessWidget {
     required this.isReadOnly,
     required this.taskColor,
     required this.onToggle,
+    required this.onEdit,
     required this.onDelete,
     required this.formatTime,
     required this.theme,
@@ -734,6 +825,14 @@ class _MiniTaskItem extends StatelessWidget {
           ),
           const SizedBox(width: 8),
 
+          if (!isReadOnly)
+            IconButton(
+              icon: Icon(Icons.edit_outlined, size: 14, color: theme.textMuted),
+              tooltip: 'Editar mini-tarefa',
+              padding: const EdgeInsets.all(2),
+              constraints: const BoxConstraints(),
+              onPressed: onEdit,
+            ),
           Expanded(
             child: Text(
               mini.text,

@@ -252,6 +252,9 @@ final recentXpEventsProvider = StreamProvider<List<XPEvent>>((ref) {
 // ── Drag & Drop auto-scroll State ─────────────────────────────────────────────
 final isDraggingTaskProvider = StateProvider<bool>((ref) => false);
 
+// ── Collapsed Routine Divisions (TT-14) ──────────────────────────────────────
+final collapsedDivisionsProvider = StateProvider<Set<DivisionType>>((ref) => {});
+
 // ── Weekend Backlog Tasks Provider ───────────────────────────────────────────
 final weekendTasksProvider = StreamProvider<List<Task>>((ref) async* {
   final isar = ref.watch(isarProvider);

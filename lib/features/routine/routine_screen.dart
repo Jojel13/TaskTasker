@@ -205,6 +205,25 @@ class _RoutineScreenState extends ConsumerState<RoutineScreen> {
                           .copyWith(color: theme.textMuted)),
                 ]),
               ),
+              // TT-14: Recolher ou expandir todas as divisões da rotina
+              Consumer(
+                builder: (context, ref, _) {
+                  final collapsed = ref.watch(collapsedDivisionsProvider);
+                  final allCollapsed = collapsed.length >= DivisionType.values.length;
+                  return IconButton(
+                    tooltip: allCollapsed ? 'Expandir todas as divisões' : 'Minimizar todas as divisões',
+                    icon: Icon(
+                      allCollapsed ? Icons.unfold_more_rounded : Icons.unfold_less_rounded,
+                      color: theme.textSecondary,
+                      size: 20,
+                    ),
+                    onPressed: () {
+                      ref.read(collapsedDivisionsProvider.notifier).state =
+                          allCollapsed ? {} : DivisionType.values.toSet();
+                    },
+                  );
+                },
+              ),
               IconButton(
                 icon: Icon(Icons.share_rounded, color: theme.primary, size: 20),
                 onPressed: () async {
@@ -287,9 +306,13 @@ class _RoutineScreenState extends ConsumerState<RoutineScreen> {
                         if (widget.scrollToTaskId != null) {
                           _scrollToTask(widget.scrollToTaskId!);
                         }
+                        final mq = MediaQuery.of(context);
+                        final dynamicBottomPadding =
+                            mq.viewInsets.bottom + mq.viewPadding.bottom + 140.0;
                         return ListView(
                           controller: _scrollController,
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                          padding: EdgeInsets.fromLTRB(16, 8, 16, dynamicBottomPadding),
                           children: days.map((day) => DivisionSection(
                             routine: widget.routine,
                             day: day,

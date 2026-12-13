@@ -7,6 +7,8 @@ import '../../../core/theme/theme_config.dart';
 import '../../../shared/models/task.dart';
 import '../../../shared/models/enums.dart';
 import '../../../shared/widgets/blur_confirm_dialog.dart';
+import '../task_tree_screen.dart';
+import 'alarm_sheet.dart';
 
 /// Gatilho reativo com DragTarget para a aba de Fim de Semana
 class WeekendTabTrigger extends ConsumerStatefulWidget {
@@ -304,6 +306,7 @@ class _WeekendDrawerSheetState extends ConsumerState<WeekendDrawerSheet> {
   final TextEditingController _inputController = TextEditingController();
   final FocusNode _focusNode = FocusNode();
   bool _isAdding = false;
+  bool _showCompletedHistory = false;
 
   @override
   void dispose() {
@@ -327,10 +330,81 @@ class _WeekendDrawerSheetState extends ConsumerState<WeekendDrawerSheet> {
     }
   }
 
+  Future<void> _showMoveOutSheet(Task task, AppThemeData theme) async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: theme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Mover "${task.text}" para...',
+                style: theme.fontStyleBase(TextStyle(
+                  color: theme.textPrimary,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                )),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 12),
+              ListTile(
+                leading: Icon(Icons.wb_sunny_rounded, color: theme.taskYellow),
+                title: Text('Hoje — Manhã', style: TextStyle(color: theme.textPrimary)),
+                onTap: () => Navigator.pop(ctx, 'morning'),
+              ),
+              ListTile(
+                leading: Icon(Icons.wb_cloudy_rounded, color: theme.secondary),
+                title: Text('Hoje — Tarde', style: TextStyle(color: theme.textPrimary)),
+                onTap: () => Navigator.pop(ctx, 'afternoon'),
+              ),
+              ListTile(
+                leading: Icon(Icons.nightlight_round, color: theme.accent),
+                title: Text('Hoje — Noite', style: TextStyle(color: theme.textPrimary)),
+                onTap: () => Navigator.pop(ctx, 'night'),
+              ),
+              ListTile(
+                leading: Icon(Icons.inbox_rounded, color: theme.primary),
+                title: Text('Caixa de Entrada (Inbox)', style: TextStyle(color: theme.textPrimary)),
+                onTap: () => Navigator.pop(ctx, 'inbox'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (choice == null || !mounted) return;
+    final svc = ref.read(routineServiceProvider);
+    switch (choice) {
+      case 'morning':
+        await svc.moveWeekendTaskOut(task.id, targetDivision: DivisionType.morning);
+        break;
+      case 'afternoon':
+        await svc.moveWeekendTaskOut(task.id, targetDivision: DivisionType.afternoon);
+        break;
+      case 'night':
+        await svc.moveWeekendTaskOut(task.id, targetDivision: DivisionType.night);
+        break;
+      case 'inbox':
+        await svc.moveWeekendTaskOut(task.id, toInbox: true);
+        break;
+    }
+    invalidateAllCoreDataProviders(ref.invalidate);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = ref.watch(currentThemeProvider);
     final tasksAsync = ref.watch(weekendTasksProvider);
+    final completedAsync = ref.watch(completedWeekendTasksProvider);
 
     return Container(
       constraints: BoxConstraints(
@@ -490,7 +564,8 @@ class _WeekendDrawerSheetState extends ConsumerState<WeekendDrawerSheet> {
                 child: Text('Erro: $e', style: theme.fontStyleBase(TextStyle(color: theme.taskRed))),
               ),
               data: (tasks) {
-                if (tasks.isEmpty) {
+                final completedTasks = completedAsync.valueOrNull ?? const <Task>[];
+                if (tasks.isEmpty && completedTasks.isEmpty) {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 24),
                     child: Column(
@@ -513,32 +588,103 @@ class _WeekendDrawerSheetState extends ConsumerState<WeekendDrawerSheet> {
                   );
                 }
 
-                return ListView.separated(
+                return ListView(
                   shrinkWrap: true,
-                  padding: EdgeInsets.fromLTRB(20, 8, 20, 24 + MediaQuery.of(context).viewPadding.bottom),
-                  itemCount: tasks.length,
-                  separatorBuilder: (context, index) => const SizedBox(height: 6),
-                  itemBuilder: (context, index) {
-                    final t = tasks[index];
-                    return _WeekendTaskCard(
-                      task: t,
-                      theme: theme,
-                      onToggle: () async {
-                        await ref.read(routineServiceProvider).toggleTask(t);
-                        ref.invalidate(weekendTasksProvider);
-                        ref.invalidate(routineDaysProvider(widget.routineId));
-                      },
-                      onDelete: () async {
-                        await ref.read(routineServiceProvider).deleteWeekendTask(t.id);
-                        ref.invalidate(weekendTasksProvider);
-                        ref.invalidate(routineDaysProvider(widget.routineId));
-                      },
-                      onEdit: () async {
-                        await _WeekendEditSheet.show(context, t);
-                        ref.invalidate(weekendTasksProvider);
-                      },
-                    );
-                  },
+                  padding: EdgeInsets.fromLTRB(20, 8, 20, 28 + MediaQuery.of(context).viewPadding.bottom),
+                  children: [
+                    if (tasks.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        child: Text(
+                          'Todas as tasks de fim de semana foram concluídas!',
+                          textAlign: TextAlign.center,
+                          style: theme.fontStyleBase(TextStyle(color: theme.accent, fontSize: 12, fontWeight: FontWeight.w600)),
+                        ),
+                      ),
+                    ...tasks.map((t) => Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: _WeekendTaskCard(
+                        task: t,
+                        theme: theme,
+                        onToggle: () async {
+                          await ref.read(routineServiceProvider).toggleTask(t);
+                          invalidateAllCoreDataProviders(ref.invalidate);
+                        },
+                        onDelete: () async {
+                          await ref.read(routineServiceProvider).deleteWeekendTask(t.id);
+                          invalidateAllCoreDataProviders(ref.invalidate);
+                        },
+                        onEdit: () async {
+                          await _WeekendEditSheet.show(context, t);
+                          invalidateAllCoreDataProviders(ref.invalidate);
+                        },
+                        onOpenTree: () async {
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => TaskTreeScreen(task: t)),
+                          );
+                          invalidateAllCoreDataProviders(ref.invalidate);
+                        },
+                        onMoveOut: () => _showMoveOutSheet(t, theme),
+                      ),
+                    )),
+                    if (completedTasks.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      InkWell(
+                        onTap: () => setState(() => _showCompletedHistory = !_showCompletedHistory),
+                        borderRadius: BorderRadius.circular(8),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            children: [
+                              Icon(
+                                _showCompletedHistory ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                                size: 18,
+                                color: theme.textMuted,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                'CONCLUÍDAS (${completedTasks.length})',
+                                style: theme.fontStyleMono(TextStyle(
+                                  color: theme.textMuted,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                )),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (_showCompletedHistory)
+                        ...completedTasks.map((t) => Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: _WeekendTaskCard(
+                            task: t,
+                            theme: theme,
+                            onToggle: () async {
+                              await ref.read(routineServiceProvider).toggleTask(t);
+                              invalidateAllCoreDataProviders(ref.invalidate);
+                            },
+                            onDelete: () async {
+                              await ref.read(routineServiceProvider).deleteWeekendTask(t.id);
+                              invalidateAllCoreDataProviders(ref.invalidate);
+                            },
+                            onEdit: () async {
+                              await _WeekendEditSheet.show(context, t);
+                              invalidateAllCoreDataProviders(ref.invalidate);
+                            },
+                            onOpenTree: () async {
+                              await Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_) => TaskTreeScreen(task: t)),
+                              );
+                              invalidateAllCoreDataProviders(ref.invalidate);
+                            },
+                            onMoveOut: () => _showMoveOutSheet(t, theme),
+                          ),
+                        )),
+                    ],
+                  ],
                 );
               },
             ),
@@ -556,6 +702,8 @@ class _WeekendTaskCard extends StatefulWidget {
   final VoidCallback onToggle;
   final VoidCallback onDelete;
   final VoidCallback onEdit;
+  final VoidCallback onOpenTree;
+  final VoidCallback onMoveOut;
 
   const _WeekendTaskCard({
     required this.task,
@@ -563,6 +711,8 @@ class _WeekendTaskCard extends StatefulWidget {
     required this.onToggle,
     required this.onDelete,
     required this.onEdit,
+    required this.onOpenTree,
+    required this.onMoveOut,
   });
 
   @override
@@ -646,6 +796,24 @@ class _WeekendTaskCardState extends State<_WeekendTaskCard> {
                     constraints: const BoxConstraints(),
                   ),
                 const SizedBox(width: 4),
+                IconButton(
+                  icon: Icon(Icons.account_tree_rounded, size: 17, color: theme.primary),
+                  onPressed: widget.onOpenTree,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  tooltip: 'Abrir TaskTree (subtarefas)',
+                ),
+                const SizedBox(width: 6),
+                if (!isCompleted) ...[
+                  IconButton(
+                    icon: Icon(Icons.drive_file_move_outlined, size: 18, color: theme.accent),
+                    onPressed: widget.onMoveOut,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    tooltip: 'Mover para Hoje ou Inbox',
+                  ),
+                  const SizedBox(width: 6),
+                ],
                 IconButton(
                   icon: Icon(Icons.edit_outlined, size: 18, color: theme.textMuted),
                   onPressed: widget.onEdit,
@@ -870,7 +1038,50 @@ class _WeekendEditSheetState extends ConsumerState<_WeekendEditSheet> {
                 );
               }),
             ],
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
+            // TT-07: ações rápidas reutilizando componentes existentes (TaskTree, Alarme, Anexo)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ActionChip(
+                  avatar: Icon(Icons.account_tree_rounded, size: 16, color: theme.primary),
+                  label: Text('Subtarefas / TaskTree', style: TextStyle(color: theme.textPrimary, fontSize: 12)),
+                  backgroundColor: theme.surfaceVariant,
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => TaskTreeScreen(task: widget.task)),
+                    );
+                  },
+                ),
+                ActionChip(
+                  avatar: Icon(Icons.alarm_rounded, size: 16, color: theme.secondary),
+                  label: Text(
+                    widget.task.hasAlarm ? 'Editar Alarme' : 'Definir Alarme',
+                    style: TextStyle(color: theme.textPrimary, fontSize: 12),
+                  ),
+                  backgroundColor: theme.surfaceVariant,
+                  onPressed: () async {
+                    await AlarmSheet.show(context, widget.task);
+                    if (mounted) setState(() {});
+                  },
+                ),
+                ActionChip(
+                  avatar: Icon(Icons.image_outlined, size: 16, color: theme.accent),
+                  label: Text(
+                    widget.task.hasImage ? 'Trocar Imagem' : 'Anexar Imagem',
+                    style: TextStyle(color: theme.textPrimary, fontSize: 12),
+                  ),
+                  backgroundColor: theme.surfaceVariant,
+                  onPressed: () async {
+                    await ref.read(routineServiceProvider).replaceTaskImage(widget.task.id);
+                    if (mounted) setState(() {});
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
               child: FilledButton(

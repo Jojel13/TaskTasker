@@ -52,46 +52,125 @@ class DivisionSection extends ConsumerWidget {
           : a.createdAt.compareTo(b.createdAt));
 
     final completedCount = tasks.where((t) => t.status == TaskStatus.completed).length;
+    final pendingTasks = tasks.where((t) => t.status != TaskStatus.completed).toList();
+    final pendingCount = pendingTasks.length;
+    final now = DateTime.now();
+    final todayDate = DateTime(now.year, now.month, now.day);
+    final redCount = pendingTasks.where((t) => t.color == TaskColor.red).length;
+    final overdueCount = pendingTasks.where((t) {
+      final due = t.dueDate ?? t.scheduledDate;
+      if (due == null) return false;
+      return DateTime(due.year, due.month, due.day).isBefore(todayDate);
+    }).length;
+
+    final collapsedSet = ref.watch(collapsedDivisionsProvider);
+    final isCollapsed = collapsedSet.contains(day.division);
+
+    void toggleCollapse() {
+      final next = Set<DivisionType>.from(ref.read(collapsedDivisionsProvider));
+      if (next.contains(day.division)) {
+        next.remove(day.division);
+      } else {
+        next.add(day.division);
+      }
+      ref.read(collapsedDivisionsProvider.notifier).state = next;
+    }
 
     final children = <Widget>[];
 
-    // ── Division header ───────────────────────────────────────
+    // ── Division header (TT-14: expansível/recolhível com indicadores críticos) ─
     children.add(
-      Padding(
-        padding: const EdgeInsets.fromLTRB(0, 24, 0, 10),
-        child: Row(children: [
-          Icon(_iconData, size: 14, color: accent),
-          const SizedBox(width: 8),
-          Text(
-            day.customName.toUpperCase(),
-            style: theme.fontStyleBase(TextStyle(
+      InkWell(
+        onTap: toggleCollapse,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(0, 20, 0, 10),
+          child: Row(children: [
+            Icon(
+              isCollapsed ? Icons.chevron_right_rounded : Icons.expand_more_rounded,
+              size: 18,
               color: accent,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 2.5,
-            )),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Container(
-              height: 0.5,
-              color: accent.withValues(alpha: 0.25),
             ),
-          ),
-          const SizedBox(width: 10),
-          Text(
-            '$completedCount/${tasks.length}',
-            style: theme.fontStyleMono(TextStyle(
-              color: completedCount == tasks.length && tasks.isNotEmpty
-                  ? accent
-                  : theme.textMuted,
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-            )),
-          ),
-        ]),
+            const SizedBox(width: 4),
+            Icon(_iconData, size: 14, color: accent),
+            const SizedBox(width: 6),
+            Text(
+              day.customName.toUpperCase(),
+              style: theme.fontStyleBase(TextStyle(
+                color: accent,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 2.2,
+              )),
+            ),
+            if (isCollapsed && (overdueCount > 0 || redCount > 0)) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: theme.taskRed.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: theme.taskRed.withValues(alpha: 0.7)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      overdueCount > 0 ? Icons.warning_amber_rounded : Icons.priority_high_rounded,
+                      size: 11,
+                      color: theme.taskRed,
+                    ),
+                    const SizedBox(width: 2),
+                    Text(
+                      overdueCount > 0 ? '$overdueCount atras.' : '$redCount crit.',
+                      style: theme.fontStyleMono(TextStyle(
+                        color: theme.taskRed,
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                      )),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(width: 8),
+            Expanded(
+              child: Container(
+                height: 0.5,
+                color: accent.withValues(alpha: 0.25),
+              ),
+            ),
+            const SizedBox(width: 8),
+            if (isCollapsed && pendingCount > 0) ...[
+              Text(
+                '$pendingCount pend. · ',
+                style: theme.fontStyleMono(TextStyle(
+                  color: theme.textSecondary,
+                  fontSize: 10,
+                )),
+              ),
+            ],
+            Text(
+              '$completedCount/${tasks.length}',
+              style: theme.fontStyleMono(TextStyle(
+                color: completedCount == tasks.length && tasks.isNotEmpty
+                    ? accent
+                    : theme.textMuted,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              )),
+            ),
+          ]),
+        ),
       ),
     );
+
+    if (isCollapsed) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      );
+    }
 
     // ── Task list ──────────────────────────────────────────────
     for (int i = 0; i < tasks.length; i++) {
@@ -110,8 +189,35 @@ class DivisionSection extends ConsumerWidget {
         isReadOnly: !isToday,
         isYesterday: isYesterday,
         onToggle: () async {
-          await ref.read(routineServiceProvider).toggleTask(task);
+          final svc = ref.read(routineServiceProvider);
+          final receipt = await svc.toggleTask(task);
           ref.invalidate(routineDaysProvider(routine.id));
+          ref.invalidate(weekendTasksProvider);
+          ref.invalidate(completedWeekendTasksProvider);
+          if (receipt != null && context.mounted) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'Tarefa concluída (+${receipt.totalXpDelta} XP)',
+                    style: theme.fontStyleBase(const TextStyle(color: Colors.white)),
+                  ),
+                  backgroundColor: theme.surfaceVariant,
+                  duration: const Duration(seconds: 4),
+                  action: SnackBarAction(
+                    label: 'Desfazer',
+                    textColor: theme.accent,
+                    onPressed: () async {
+                      await svc.undoCompletion(receipt);
+                      ref.invalidate(routineDaysProvider(routine.id));
+                      ref.invalidate(weekendTasksProvider);
+                      ref.invalidate(completedWeekendTasksProvider);
+                    },
+                  ),
+                ),
+              );
+          }
         },
         onColorCycle: () async {
           await ref.read(routineServiceProvider).cycleColor(task);

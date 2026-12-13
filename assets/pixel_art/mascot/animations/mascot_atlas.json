@@ -1,0 +1,475 @@
+{
+  "schemaVersion": 1,
+  "characterId": "sapo_mascot",
+  "spritesheet": "assets/pixel_art/mascot/spritesheets/sapo_mascot_sheet.png",
+  "sheetWidth": 512,
+  "sheetHeight": 320,
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "columns": 8,
+  "rows": 5,
+  "totalFrames": 40,
+  "anchor": {
+    "x": 32,
+    "y": 55
+  },
+  "layers": [
+    "shadow",
+    "body",
+    "arms",
+    "face",
+    "accessories_fx"
+  ],
+  "exportBackend": "libresprite-cli-v1.3",
+  "esp32Compatibility": {
+    "targetDisplay": "240x320",
+    "colorFormat": "RGB565_ALPHA",
+    "nativeSpriteSize": [
+      64,
+      64
+    ],
+    "paletteColors": 28
+  },
+  "states": {
+    "idle": {
+      "fromFrame": 0,
+      "toFrame": 3,
+      "loop": true,
+      "priority": 0,
+      "cooldownMs": 0,
+      "nextState": "idle",
+      "defaultCycles": 1,
+      "totalDurationMs": 2070,
+      "frames": [
+        {
+          "index": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 920
+        },
+        {
+          "index": 1,
+          "x": 64,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 230
+        },
+        {
+          "index": 2,
+          "x": 128,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 680
+        },
+        {
+          "index": 3,
+          "x": 192,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240
+        }
+      ]
+    },
+    "blink": {
+      "fromFrame": 4,
+      "toFrame": 6,
+      "loop": false,
+      "priority": 1,
+      "cooldownMs": 2200,
+      "nextState": "idle",
+      "defaultCycles": 1,
+      "totalDurationMs": 235,
+      "frames": [
+        {
+          "index": 4,
+          "x": 256,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 55
+        },
+        {
+          "index": 5,
+          "x": 320,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 115
+        },
+        {
+          "index": 6,
+          "x": 384,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 65
+        }
+      ]
+    },
+    "curious_look": {
+      "fromFrame": 7,
+      "toFrame": 10,
+      "loop": false,
+      "priority": 2,
+      "cooldownMs": 4500,
+      "nextState": "idle",
+      "defaultCycles": 1,
+      "totalDurationMs": 1490,
+      "frames": [
+        {
+          "index": 7,
+          "x": 448,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 100
+        },
+        {
+          "index": 8,
+          "x": 0,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 640
+        },
+        {
+          "index": 9,
+          "x": 64,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 110
+        },
+        {
+          "index": 10,
+          "x": 128,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 640
+        }
+      ]
+    },
+    "curious_scratch": {
+      "fromFrame": 11,
+      "toFrame": 14,
+      "loop": false,
+      "priority": 2,
+      "cooldownMs": 6000,
+      "nextState": "idle",
+      "defaultCycles": 1,
+      "totalDurationMs": 665,
+      "frames": [
+        {
+          "index": 11,
+          "x": 192,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 145
+        },
+        {
+          "index": 12,
+          "x": 256,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 145
+        },
+        {
+          "index": 13,
+          "x": 320,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 145
+        },
+        {
+          "index": 14,
+          "x": 384,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 230
+        }
+      ]
+    },
+    "sleep": {
+      "fromFrame": 15,
+      "toFrame": 17,
+      "loop": true,
+      "priority": 3,
+      "cooldownMs": 0,
+      "nextState": "sleep",
+      "defaultCycles": 1,
+      "totalDurationMs": 2590,
+      "frames": [
+        {
+          "index": 15,
+          "x": 448,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 1150
+        },
+        {
+          "index": 16,
+          "x": 0,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 460
+        },
+        {
+          "index": 17,
+          "x": 64,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 980
+        }
+      ]
+    },
+    "wake": {
+      "fromFrame": 18,
+      "toFrame": 20,
+      "loop": false,
+      "priority": 4,
+      "cooldownMs": 1000,
+      "nextState": "idle",
+      "defaultCycles": 1,
+      "totalDurationMs": 500,
+      "frames": [
+        {
+          "index": 18,
+          "x": 128,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 115
+        },
+        {
+          "index": 19,
+          "x": 192,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240
+        },
+        {
+          "index": 20,
+          "x": 256,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 145
+        }
+      ]
+    },
+    "pet": {
+      "fromFrame": 21,
+      "toFrame": 25,
+      "loop": false,
+      "priority": 7,
+      "cooldownMs": 400,
+      "nextState": "idle",
+      "defaultCycles": 1,
+      "totalDurationMs": 1005,
+      "frames": [
+        {
+          "index": 21,
+          "x": 320,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 85
+        },
+        {
+          "index": 22,
+          "x": 384,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 145
+        },
+        {
+          "index": 23,
+          "x": 448,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 260
+        },
+        {
+          "index": 24,
+          "x": 0,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 95
+        },
+        {
+          "index": 25,
+          "x": 64,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 420
+        }
+      ]
+    },
+    "task_complete": {
+      "fromFrame": 26,
+      "toFrame": 29,
+      "loop": false,
+      "priority": 6,
+      "cooldownMs": 500,
+      "nextState": "idle",
+      "defaultCycles": 1,
+      "totalDurationMs": 660,
+      "frames": [
+        {
+          "index": 26,
+          "x": 128,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 75
+        },
+        {
+          "index": 27,
+          "x": 192,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 165
+        },
+        {
+          "index": 28,
+          "x": 256,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 300
+        },
+        {
+          "index": 29,
+          "x": 320,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120
+        }
+      ]
+    },
+    "celebrate": {
+      "fromFrame": 30,
+      "toFrame": 35,
+      "loop": false,
+      "priority": 8,
+      "cooldownMs": 800,
+      "nextState": "idle",
+      "defaultCycles": 2,
+      "totalDurationMs": 805,
+      "frames": [
+        {
+          "index": 30,
+          "x": 384,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 95
+        },
+        {
+          "index": 31,
+          "x": 448,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 110
+        },
+        {
+          "index": 32,
+          "x": 0,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 185
+        },
+        {
+          "index": 33,
+          "x": 64,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 185
+        },
+        {
+          "index": 34,
+          "x": 128,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 105
+        },
+        {
+          "index": 35,
+          "x": 192,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 125
+        }
+      ]
+    },
+    "focus": {
+      "fromFrame": 36,
+      "toFrame": 39,
+      "loop": true,
+      "priority": 5,
+      "cooldownMs": 0,
+      "nextState": "focus",
+      "defaultCycles": 1,
+      "totalDurationMs": 2240,
+      "frames": [
+        {
+          "index": 36,
+          "x": 256,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 960
+        },
+        {
+          "index": 37,
+          "x": 320,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 250
+        },
+        {
+          "index": 38,
+          "x": 384,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 780
+        },
+        {
+          "index": 39,
+          "x": 448,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 250
+        }
+      ]
+    }
+  }
+}

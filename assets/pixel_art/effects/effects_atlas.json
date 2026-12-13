@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "effects": {
+    "pixel_heart": {
+      "spritesheet": "assets/pixel_art/effects/pixel_heart_sheet.png",
+      "sheetWidth": 48,
+      "sheetHeight": 16,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "columns": 3,
+      "rows": 1,
+      "totalFrames": 3,
+      "layers": [
+        "base",
+        "gleam"
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16,
+          "durationMs": 160
+        },
+        {
+          "index": 1,
+          "x": 16,
+          "y": 0,
+          "w": 16,
+          "h": 16,
+          "durationMs": 190
+        },
+        {
+          "index": 2,
+          "x": 32,
+          "y": 0,
+          "w": 16,
+          "h": 16,
+          "durationMs": 150
+        }
+      ]
+    },
+    "pixel_star": {
+      "spritesheet": "assets/pixel_art/effects/pixel_star_sheet.png",
+      "sheetWidth": 64,
+      "sheetHeight": 16,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "columns": 4,
+      "rows": 1,
+      "totalFrames": 4,
+      "layers": [
+        "star",
+        "gleam"
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16,
+          "durationMs": 120
+        },
+        {
+          "index": 1,
+          "x": 16,
+          "y": 0,
+          "w": 16,
+          "h": 16,
+          "durationMs": 140
+        },
+        {
+          "index": 2,
+          "x": 32,
+          "y": 0,
+          "w": 16,
+          "h": 16,
+          "durationMs": 190
+        },
+        {
+          "index": 3,
+          "x": 48,
+          "y": 0,
+          "w": 16,
+          "h": 16,
+          "durationMs": 130
+        }
+      ]
+    },
+    "pixel_zzz": {
+      "spritesheet": "assets/pixel_art/effects/pixel_zzz_sheet.png",
+      "sheetWidth": 48,
+      "sheetHeight": 16,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "columns": 3,
+      "rows": 1,
+      "totalFrames": 3,
+      "layers": [
+        "zzz"
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16,
+          "durationMs": 420
+        },
+        {
+          "index": 1,
+          "x": 16,
+          "y": 0,
+          "w": 16,
+          "h": 16,
+          "durationMs": 420
+        },
+        {
+          "index": 2,
+          "x": 32,
+          "y": 0,
+          "w": 16,
+          "h": 16,
+          "durationMs": 540
+        }
+      ]
+    },
+    "pixel_flame": {
+      "spritesheet": "assets/pixel_art/effects/pixel_flame_sheet.png",
+      "sheetWidth": 48,
+      "sheetHeight": 16,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "columns": 3,
+      "rows": 1,
+      "totalFrames": 3,
+      "layers": [
+        "flame"
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16,
+          "durationMs": 130
+        },
+        {
+          "index": 1,
+          "x": 16,
+          "y": 0,
+          "w": 16,
+          "h": 16,
+          "durationMs": 130
+        },
+        {
+          "index": 2,
+          "x": 32,
+          "y": 0,
+          "w": 16,
+          "h": 16,
+          "durationMs": 130
+        }
+      ]
+    }
+  }
+}

@@ -71,6 +71,10 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/pixel_art/mascot/spritesheets/
+    - assets/pixel_art/mascot/animations/
+    - assets/pixel_art/mascot/palettes/
+    - assets/pixel_art/effects/
 
 flutter_native_splash:
   color: "#070B14"

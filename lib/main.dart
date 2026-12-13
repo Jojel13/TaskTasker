@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 
@@ -16,6 +17,10 @@ import 'features/splash/splash_screen.dart';
 void main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+
+  // N-07: Todas as fontes dos 12 temas são empacotadas localmente em google_fonts/
+  // (licença SIL OFL / Apache 2.0), garantindo renderização 100% offline no APK release.
+  GoogleFonts.config.allowRuntimeFetching = false;
 
   // Locale pt_BR global
   await initializeDateFormatting('pt_BR', null);

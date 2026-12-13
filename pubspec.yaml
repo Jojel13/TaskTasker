@@ -2,7 +2,7 @@ name: task_tasker
 description: "TaskTasker — App de rotinas com gamificação."
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.11.5
@@ -70,6 +70,7 @@ flutter_launcher_icons:
 flutter:
   uses-material-design: true
   assets:
+    - google_fonts/
     - assets/images/
     - assets/pixel_art/mascot/spritesheets/
     - assets/pixel_art/mascot/animations/

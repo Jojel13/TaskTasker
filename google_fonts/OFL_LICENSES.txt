@@ -1,0 +1,18 @@
+# Licenças das Fontes Empacotadas Offline — TaskTasker
+
+As fontes presentes neste diretório (`google_fonts/`) são distribuídas oficialmente pelo Google Fonts e empacotadas localmente no TaskTasker para preservar a identidade tipográfica original dos 12 temas em modo 100% offline (sem permissão `INTERNET` no Android):
+
+- **Exo 2** — SIL Open Font License 1.1 (OFL-1.1)
+- **Share Tech Mono** — SIL Open Font License 1.1 (OFL-1.1)
+- **Orbitron** — SIL Open Font License 1.1 (OFL-1.1)
+- **Inter** — SIL Open Font License 1.1 (OFL-1.1)
+- **Lato** — SIL Open Font License 1.1 (OFL-1.1)
+- **Special Elite** — Apache License 2.0 (Apache-2.0)
+- **Outfit** — SIL Open Font License 1.1 (OFL-1.1)
+- **Fira Code** — SIL Open Font License 1.1 (OFL-1.1)
+- **Roboto Mono** — Apache License 2.0 (Apache-2.0)
+- **Cinzel** — SIL Open Font License 1.1 (OFL-1.1)
+- **Quicksand** — SIL Open Font License 1.1 (OFL-1.1)
+- **Nunito** — SIL Open Font License 1.1 (OFL-1.1)
+
+Todos os arquivos `.ttf` foram baixados diretamente dos endpoints oficiais `fonts.gstatic.com` referenciados pelo pacote `google_fonts` 6.3.3 com verificação estrita de integridade SHA-256.

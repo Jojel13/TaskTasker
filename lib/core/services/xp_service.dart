@@ -42,36 +42,31 @@ class XpService {
     }
   }
 
-  Future<void> addXp(int amount, String description) async {
+  /// Aplica ganho (amount > 0) ou desconto (amount < 0) de XP dentro de uma
+  /// [Isar.writeTxn] já ativa, evitando transações aninhadas e garantindo
+  /// atomicidade entre mudança de estado da tarefa e registro de XP.
+  Future<void> applyXpInTxn(int amount, String description) async {
+    if (amount == 0) return;
+    final profile = await _isar.userProfiles.get(1);
+    if (profile == null) return;
+
     final event = XPEvent()
       ..earnedAt = DateTime.now()
       ..amount = amount
       ..description = description;
 
-    await _isar.writeTxn(() async {
-      final profile = await _isar.userProfiles.get(1);
-      if (profile == null) return;
-      profile.totalXP = profile.totalXP + amount;
-      profile.currentLevel = levelFromTotalXp(profile.totalXP);
-      await _isar.userProfiles.put(profile);
-      await _isar.xPEvents.put(event);
-    });
+    profile.totalXP = max(0, profile.totalXP + amount);
+    profile.currentLevel = levelFromTotalXp(profile.totalXP);
+    await _isar.userProfiles.put(profile);
+    await _isar.xPEvents.put(event);
+  }
+
+  Future<void> addXp(int amount, String description) async {
+    await _isar.writeTxn(() => applyXpInTxn(amount, description));
   }
 
   Future<void> deductXp(int amount, String description) async {
-    final event = XPEvent()
-      ..earnedAt = DateTime.now()
-      ..amount = -amount
-      ..description = description;
-
-    await _isar.writeTxn(() async {
-      final profile = await _isar.userProfiles.get(1);
-      if (profile == null) return;
-      profile.totalXP = max(0, profile.totalXP - amount);
-      profile.currentLevel = levelFromTotalXp(profile.totalXP);
-      await _isar.userProfiles.put(profile);
-      await _isar.xPEvents.put(event);
-    });
+    await _isar.writeTxn(() => applyXpInTxn(-amount, description));
   }
 
   Future<void> checkStreakBonus(UserProfile profile) async {

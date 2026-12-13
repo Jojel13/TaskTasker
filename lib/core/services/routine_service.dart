@@ -251,7 +251,10 @@ class RoutineService {
             sourceIds.add(src.id);
           }
           if (copy.color == TaskColor.blue && copy.status == TaskStatus.completed) {
-            await _xp.addXp(XpService.xpForAction(TaskColor.blue), 'Task concluída via alarme (blue)');
+            await _xp.applyXpInTxn(
+              XpService.xpForAction(TaskColor.blue),
+              'Task concluída via alarme (blue)',
+            );
           }
         }
         await day.tasks.save();
@@ -405,18 +408,14 @@ class RoutineService {
     });
   }
 
-  /// Conclusão de task — ponto único para UI, notificações e subtasks
+  /// Conclusão de task — ponto único e idempotente para UI, notificações e subtasks
   Future<void> completeTask(int taskId) async {
-    final task = await _isar.tasks.get(taskId);
-    if (task == null || task.status == TaskStatus.completed) return;
-    await toggleTask(task);
+    await _setTaskCompletion(taskId, targetCompleted: true);
   }
 
-  /// Desmarcação de task
+  /// Desmarcação de task — idempotente
   Future<void> uncompleteTask(int taskId) async {
-    final task = await _isar.tasks.get(taskId);
-    if (task == null || task.status != TaskStatus.completed) return;
-    await toggleTask(task);
+    await _setTaskCompletion(taskId, targetCompleted: false);
   }
 
   /// Deleta task e estorna XP se estava concluída.
@@ -537,15 +536,36 @@ class RoutineService {
   }
 
   Future<void> toggleTask(Task task) async {
-    final nowCompleted = task.status != TaskStatus.completed;
-    int subtasksXpDelta = 0;
+    final updated = await _setTaskCompletion(task.id, targetCompleted: null);
+    if (updated != null) {
+      task.status = updated.status;
+      task.completedOnDate = updated.completedOnDate;
+      task.subtasks = updated.subtasks;
+    }
+  }
+
+  /// Transição atômica e idempotente de conclusão + XP dentro de uma única [writeTxn].
+  /// Quando [targetCompleted] é null, alterna o estado atual lido dentro da transação.
+  Future<Task?> _setTaskCompletion(int taskId, {required bool? targetCompleted}) async {
+    Task? updatedTask;
+    bool? nowCompleted;
 
     await _isar.writeTxn(() async {
-      task.status = nowCompleted ? TaskStatus.completed : TaskStatus.active;
-      task.completedOnDate = nowCompleted ? _clock() : null;
+      final task = await _isar.tasks.get(taskId);
+      if (task == null) return;
+
+      final isCurrentlyCompleted = task.status == TaskStatus.completed;
+      final desired = targetCompleted ?? !isCurrentlyCompleted;
+      if (desired == isCurrentlyCompleted) return; // idempotente sob concorrência
+
+      nowCompleted = desired;
+      int subtasksXpDelta = 0;
+
+      task.status = desired ? TaskStatus.completed : TaskStatus.active;
+      task.completedOnDate = desired ? _clock() : null;
 
       // Cascata em subtasks e mini-tasks
-      if (nowCompleted) {
+      if (desired) {
         for (final sub in task.subtasks) {
           if (!sub.isCompleted) {
             sub.isCompleted = true;
@@ -588,16 +608,24 @@ class RoutineService {
           await _isar.tasks.put(origin);
         }
       }
+
+      final desc = '${desired ? "Task" : "Desmarcou task"} (${task.color.name})';
+      final mainXp = XpService.xpForAction(task.color);
+      await _xp.applyXpInTxn(desired ? mainXp : -mainXp, desc);
+      if (subtasksXpDelta != 0) {
+        await _xp.applyXpInTxn(
+          subtasksXpDelta,
+          desired ? 'Subtasks concluídas em cascata' : 'Subtasks desmarcadas em cascata',
+        );
+      }
+
+      updatedTask = task;
     });
 
-    final desc = '${nowCompleted ? "Task" : "Desmarcou task"} (${task.color.name})';
-    final mainXp = XpService.xpForAction(task.color);
+    if (updatedTask == null || nowCompleted == null) return null;
 
-    if (nowCompleted) {
-      await _xp.addXp(mainXp, desc);
-      if (subtasksXpDelta > 0) {
-        await _xp.addXp(subtasksXpDelta, 'Subtasks concluídas em cascata');
-      }
+    final task = updatedTask!;
+    if (nowCompleted!) {
       await AlarmService.cancelAlarm(task.id);
       await AlarmService.cancelRedTaskNotification(task.id);
       if (task.color == TaskColor.blue && task.habitId != null) {
@@ -608,10 +636,6 @@ class RoutineService {
         );
       }
     } else {
-      await _xp.deductXp(mainXp, desc);
-      if (subtasksXpDelta < 0) {
-        await _xp.deductXp(subtasksXpDelta.abs(), 'Subtasks desmarcadas em cascata');
-      }
       final profile = await _isar.userProfiles.get(1);
       final soundEnabled = profile?.alarmSoundEnabled ?? true;
       await AlarmService.scheduleAlarm(task, soundEnabled: soundEnabled);
@@ -619,6 +643,8 @@ class RoutineService {
         await AlarmService.scheduleRedTaskNotification(task, soundEnabled: soundEnabled);
       }
     }
+
+    return task;
   }
 
   /// Loop de cores: branco → azul → amarelo → branco.

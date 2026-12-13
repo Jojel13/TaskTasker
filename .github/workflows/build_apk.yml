@@ -2,7 +2,7 @@ name: Gerar APK Android
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, 'feat/**', 'fase*/**', 'art/**' ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:

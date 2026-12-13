@@ -77,6 +77,19 @@ class AlarmService {
     ),
   ];
 
+  /// N-05: Converte um DateTime de relógio de parede (local) para [tz.TZDateTime]
+  /// preservando exatamente ano/mês/dia/hora/minuto/segundo no fuso [tz.local],
+  /// evitando deslocamento de horas quando o fuso do SO difere de [tz.local] ou em DST.
+  static tz.TZDateTime _toLocalTz(DateTime dt) => tz.TZDateTime(
+        tz.local,
+        dt.year,
+        dt.month,
+        dt.day,
+        dt.hour,
+        dt.minute,
+        dt.second,
+      );
+
   // ─── Agendar alarme ───────────────────────────────────────────────
 
   /// Agenda uma (ou três) notificação(ões) para a task.
@@ -93,8 +106,8 @@ class AlarmService {
     // Se o horário já passou, não agendar
     if (alarmAt.isBefore(now)) return;
 
-    // Converter para TZDateTime no fuso local
-    final tz.TZDateTime tzAlarm = tz.TZDateTime.from(alarmAt, tz.local);
+    // Converter para TZDateTime preservando relógio de parede no fuso local (N-05)
+    final tz.TZDateTime tzAlarm = _toLocalTz(alarmAt);
 
     // ── Notificação principal ──────────────────────────────────────────────────────
     await _plugin.zonedSchedule(
@@ -131,7 +144,7 @@ class AlarmService {
   static Future<void> scheduleSnooze(Task task, int minutes,
       {bool soundEnabled = true, String? payload}) async {
     final snoozeTime = clock().add(Duration(minutes: minutes));
-    final tzAlarm = tz.TZDateTime.from(snoozeTime, tz.local);
+    final tzAlarm = _toLocalTz(snoozeTime);
 
     await _plugin.zonedSchedule(
       id: _notifId(task.id, 3), // slot 3 para soneca
@@ -156,7 +169,7 @@ class AlarmService {
     bool fullScreen = true,
   }) async {
     final snoozeTime = clock().add(Duration(minutes: minutes));
-    final tzAlarm = tz.TZDateTime.from(snoozeTime, tz.local);
+    final tzAlarm = _toLocalTz(snoozeTime);
     final temp = Task()
       ..text = text
       ..color = TaskColor.blue
@@ -274,7 +287,7 @@ class AlarmService {
         id: id,
         title: '⏰ ${sample.text}',
         body: 'Toque para abrir o TaskTasker',
-        scheduledDate: tz.TZDateTime.from(at, tz.local),
+        scheduledDate: _toLocalTz(at),
         notificationDetails: _details(sample, 1, soundEnabled: soundEnabled),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         payload: habitPayload(habitId),
@@ -323,7 +336,7 @@ class AlarmService {
         id: id,
         title: '⏰ ${habit.text}',
         body: 'Toque para abrir o TaskTasker',
-        scheduledDate: tz.TZDateTime.from(at, tz.local),
+        scheduledDate: _toLocalTz(at),
         notificationDetails: _details(dummyTask, 1, soundEnabled: soundEnabled),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         payload: habitPayload(habitId),
@@ -374,7 +387,7 @@ class AlarmService {
         id: id,
         title: '🐸 Hora de revisar seu dia no TaskTasker',
         body: 'Sua visão diária está pronta — toque para iniciar ou revisar sua rotina.',
-        scheduledDate: tz.TZDateTime.from(at, tz.local),
+        scheduledDate: _toLocalTz(at),
         notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         payload: 'open_today_routine',
@@ -419,7 +432,7 @@ class AlarmService {
         id: id,
         title: '🌙 Revisão rápida do dia',
         body: 'Veja o que você concluiu hoje e o que precisa de atenção amanhã.',
-        scheduledDate: tz.TZDateTime.from(at, tz.local),
+        scheduledDate: _toLocalTz(at),
         notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         payload: 'open_daily_review',
@@ -467,7 +480,7 @@ class AlarmService {
     final now = clock();
     if (alarmAt.isBefore(now)) return; // Se já passou, não agendar
 
-    final tzAlarm = tz.TZDateTime.from(alarmAt, tz.local);
+    final tzAlarm = _toLocalTz(alarmAt);
 
     await _plugin.zonedSchedule(
       id: notifId,

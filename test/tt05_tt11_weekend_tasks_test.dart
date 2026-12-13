@@ -8,8 +8,7 @@ import 'package:task_tasker/shared/models/user_profile.dart';
 
 import 'helpers/test_env.dart';
 
-/// Testes de caracterização dos itens TT-05 e TT-11 (Tarefas de Fim de Semana).
-/// Documentam o comportamento ATUAL do código (antes da Fase 6).
+/// Testes de regressão de TT-05, TT-11 e N-16 (Tarefas de Fim de Semana).
 void main() {
   late TestEnv env;
   late DateTime currentNow;
@@ -27,48 +26,55 @@ void main() {
     await env.dispose();
   });
 
-  group('TT-05 & TT-11 · Caracterização do backlog e propagação de Fim de Semana', () {
-    test('[REPRODUZ TT-05] tarefa concluída no backlog permanece na lista retornada por getWeekendBacklogTasks', () async {
+  group('TT-05, TT-11 & N-16 · Regressão de Fim de Semana', () {
+    test('tarefa concluída sai imediatamente da lista ativa e preserva histórico em getCompletedWeekendTasks', () async {
       final svc = makeService();
       final weekendTask = await svc.addWeekendTask('Lavar o carro');
       await svc.completeTask(weekendTask.id);
 
       // Dia seguinte (sábado)
       currentNow = DateTime(2026, 12, 12, 9, 0);
-      final backlog = await makeService().getWeekendBacklogTasks();
+      final activeBacklog = await makeService().getWeekendBacklogTasks();
+      final completedHistory = await makeService().getCompletedWeekendTasks();
 
-      // Caracterização TT-05: getWeekendBacklogTasks não filtra concluídas
-      expect(backlog.any((t) => t.id == weekendTask.id && t.status == TaskStatus.completed), isTrue);
+      expect(activeBacklog.any((t) => t.id == weekendTask.id), isFalse);
+      expect(completedHistory.any((t) => t.id == weekendTask.id && t.archivedAt != null), isTrue);
     });
 
-    test('[REPRODUZ BUG SÁB→DOM] tarefa de fim de semana não concluída no sábado NÃO propaga para o domingo', () async {
+    test('tarefa de fim de semana não concluída no sábado PROPAGA corretamente para o domingo (N-16)', () async {
       final svcFri = makeService();
-      await svcFri.addWeekendTask('Arrumar armário');
+      final origin = await svcFri.addWeekendTask('Arrumar armário');
 
-      // Sábado 12/12: tarefa é injetada na rotina da manhã
+      // Sábado 12/12: tarefa injetada na rotina da manhã
       currentNow = DateTime(2026, 12, 12, 9, 0);
       final svcSat = makeService();
       final rSat = await svcSat.createRoutine();
       final satTasks = (await svcSat.loadDays(rSat)).expand((d) => d.tasks).toList();
       final injected = satTasks.where((t) => t.text == 'Arrumar armário').toList();
       expect(injected.length, 1);
-      // Causa raiz: _copyTask definiu isWeekendTask = false (manteve apenas weekendOriginId)
-      expect(injected.first.isWeekendTask, isFalse);
-      expect(injected.first.weekendOriginId, isNotNull);
+      expect(injected.first.weekendOriginId, origin.id);
 
-      // Domingo 13/12: não concluída no sábado -> deveria propagar, mas SOME!
+      // Domingo 13/12: não concluída no sábado -> PROPAGA para o domingo mantendo vínculo!
       currentNow = DateTime(2026, 12, 13, 9, 0);
       final svcSun = makeService();
       final rSun = await svcSun.createRoutine();
       final sunTasks = (await svcSun.loadDays(rSun)).expand((d) => d.tasks).toList();
-      expect(
-        sunTasks.where((t) => t.text == 'Arrumar armário'),
-        isEmpty,
-        reason: 'Caracterização: cópia de sábado tem isWeekendTask=false, impedindo propagação para domingo.',
-      );
+      final sunCopies = sunTasks.where((t) => t.text == 'Arrumar armário').toList();
+      expect(sunCopies.length, 1);
+      expect(sunCopies.first.weekendOriginId, origin.id);
+
+      // Concluir no domingo sincroniza origem e sai do backlog ativo
+      await svcSun.completeTask(sunCopies.first.id);
+      expect((await svcSun.getWeekendBacklogTasks()).any((t) => t.id == origin.id), isFalse);
+
+      // Segunda-feira 14/12: não propaga
+      currentNow = DateTime(2026, 12, 14, 9, 0);
+      final rMon = await makeService().createRoutine();
+      final monTasks = (await makeService().loadDays(rMon)).expand((d) => d.tasks).toList();
+      expect(monTasks.where((t) => t.text == 'Arrumar armário'), isEmpty);
     });
 
-    test('[REPRODUZ TT-11 XP DUPLICADO] concluir origem na aba FDS não sincroniza cópia do sábado e permite XP duplo', () async {
+    test('concluir origem na aba FDS sincroniza cópia do sábado e credita XP estritamente 1x (TT-11)', () async {
       final svcFri = makeService();
       final origin = await svcFri.addWeekendTask('Limpar varanda');
 
@@ -80,18 +86,17 @@ void main() {
           .expand((d) => d.tasks)
           .firstWhere((t) => t.text == 'Limpar varanda');
 
-      // Usuário conclui a ORIGEM na gaveta FDS (+10 XP)
+      // Conclui a ORIGEM na gaveta FDS (+10 XP)
       await svcSat.completeTask(origin.id);
 
-      // A cópia na rotina de sábado continua ACTIVE!
+      // A cópia na rotina de sábado já foi sincronizada como COMPLETED!
       final freshCopy = await env.isar.tasks.get(satCopy.id);
-      expect(freshCopy!.status, TaskStatus.active);
+      expect(freshCopy!.status, TaskStatus.completed);
 
-      // Usuário conclui também a cópia na rotina (+10 XP novamente -> 20 XP pela mesma obrigação!)
+      // Tentar concluir a cópia novamente é no-op idempotente (XP permanece 10!)
       await svcSat.completeTask(satCopy.id);
       final profile = await env.isar.userProfiles.get(1);
-      expect(profile!.totalXP, 20,
-          reason: 'Caracterização TT-11: concluir origem e cópia gera XP duplicado.');
+      expect(profile!.totalXP, 10);
     });
 
     test('concluir a cópia de sábado sincroniza a origem e não reinjeta na segunda-feira', () async {
@@ -109,6 +114,7 @@ void main() {
       await svcSat.completeTask(satCopy.id);
       final updatedOrigin = await env.isar.tasks.get(origin.id);
       expect(updatedOrigin!.status, TaskStatus.completed);
+      expect(updatedOrigin.archivedAt, isNotNull);
 
       // Segunda-feira 14/12: não propaga
       currentNow = DateTime(2026, 12, 14, 9, 0);
@@ -122,7 +128,6 @@ void main() {
       final svcFri = makeService();
       await svcFri.addWeekendTask('Organizar livros');
 
-      // Pula sábado e domingo; abre na segunda 14/12
       currentNow = DateTime(2026, 12, 14, 9, 0);
       final svcMon = makeService();
       final rMon = await svcMon.createRoutine();

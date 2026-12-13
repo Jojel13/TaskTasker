@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:isar/isar.dart';
+import 'package:uuid/uuid.dart';
 import '../../shared/models/blue_habit.dart';
 import '../../shared/models/routine.dart';
 import '../../shared/models/routine_day.dart';
@@ -15,7 +16,26 @@ import 'notification_service.dart';
 import '../utils/blue_cadence.dart';
 import '../utils/habit_id.dart';
 
+/// Recibo imutável de conclusão de tarefa usado para suportar "Desfazer"
+/// de forma atômica, preservando XP, subtarefas e alarmes.
+class TaskCompletionReceipt {
+  final int taskId;
+  final List<int> syncedTaskIds;
+  final int totalXpDelta;
+  final List<bool> previousSubtaskStates;
+  final List<List<bool>> previousMiniTaskStates;
+
+  const TaskCompletionReceipt({
+    required this.taskId,
+    required this.syncedTaskIds,
+    required this.totalXpDelta,
+    required this.previousSubtaskStates,
+    required this.previousMiniTaskStates,
+  });
+}
+
 class RoutineService {
+  static const Uuid _uuid = Uuid();
   final Isar _isar;
   final XpService _xp;
   final DateTime Function() _clock;
@@ -114,11 +134,11 @@ class RoutineService {
           // Preserva a sequência exata de tarefas amarelas, vermelhas e azuis elegíveis
           final eligible = <Task>[];
           for (final t in tasks) {
-            if (t.isWeekendTask) {
-              // Task de fim de semana:
+            if (t.isWeekendTask || t.weekendOriginId != null) {
+              // Task de fim de semana (N-16 / TT-05 / TT-11):
               // Se hoje for domingo e não foi concluída no sábado, propaga para domingo!
-              // Se foi concluída, não propaga (desaparece).
-              // Se hoje for segunda-feira ou outro dia da semana, não propaga (pula para o próximo fim de semana).
+              // Se foi concluída, não propaga (sai da lista ativa mantendo histórico).
+              // Na segunda-feira ou outro dia útil, não propaga.
               if (today.weekday == DateTime.sunday && t.status != TaskStatus.completed) {
                 eligible.add(t);
               }
@@ -163,6 +183,7 @@ class RoutineService {
             .isWeekendTaskEqualTo(true)
             .weekendOriginIdIsNull()
             .statusEqualTo(TaskStatus.active)
+            .archivedAtIsNull()
             .findAll();
         weekendTasksToInject.addAll(backlog);
         didInjectWeekendTasks = true;
@@ -212,7 +233,9 @@ class RoutineService {
       final r = Routine()
         ..name = profile.routineName
         ..date = today
-        ..createdAt = _clock();
+        ..createdAt = _clock()
+        ..lifecycleState = RoutineLifecycleState.started
+        ..autoPrepared = false;
       await _isar.routines.put(r);
 
       for (final division in DivisionType.values) {
@@ -396,8 +419,11 @@ class RoutineService {
         }
       }
       final task = Task()
+        ..rootId = _uuid.v4()
         ..text = text
         ..createdAt = _clock()
+        ..occurrenceDate = _today()
+        ..plannedDate = _today()
         ..sortOrder = maxSort + 1
         ..color = TaskColor.standard
         ..status = TaskStatus.active;
@@ -408,14 +434,215 @@ class RoutineService {
     });
   }
 
-  /// Conclusão de task — ponto único e idempotente para UI, notificações e subtasks
-  Future<void> completeTask(int taskId) async {
-    await _setTaskCompletion(taskId, targetCompleted: true);
+  /// Conclusão de task — ponto único e idempotente para UI, notificações, Foco e subtasks.
+  /// Retorna um [TaskCompletionReceipt] quando houve transição real (para "Desfazer"),
+  /// ou `null` se a tarefa já estava concluída (evitando XP duplicado e reabertura acidental).
+  Future<TaskCompletionReceipt?> completeTask(int taskId) async {
+    final result = await _setTaskCompletion(taskId, targetCompleted: true);
+    return result.receipt;
   }
 
   /// Desmarcação de task — idempotente
   Future<void> uncompleteTask(int taskId) async {
     await _setTaskCompletion(taskId, targetCompleted: false);
+  }
+
+  /// Desfaz uma conclusão recente de forma atômica, restaurando exatamente o estado
+  /// anterior de subtarefas/mini-tasks, estornando XP e reagendando alarmes válidos.
+  Future<bool> undoCompletion(TaskCompletionReceipt receipt) async {
+    Task? restoredTask;
+    await _isar.writeTxn(() async {
+      final task = await _isar.tasks.get(receipt.taskId);
+      if (task == null || task.status != TaskStatus.completed) return;
+
+      task.status = TaskStatus.active;
+      task.completedOnDate = null;
+      task.completedAt = null;
+      task.archivedAt = null;
+      task.version++;
+
+      for (int i = 0; i < task.subtasks.length && i < receipt.previousSubtaskStates.length; i++) {
+        final wasDone = receipt.previousSubtaskStates[i];
+        task.subtasks[i].isCompleted = wasDone;
+        if (!wasDone) task.subtasks[i].completedAt = null;
+        if (i < receipt.previousMiniTaskStates.length) {
+          final minis = task.subtasks[i].miniTasks;
+          final prevMinis = receipt.previousMiniTaskStates[i];
+          for (int j = 0; j < minis.length && j < prevMinis.length; j++) {
+            minis[j].isCompleted = prevMinis[j];
+            if (!prevMinis[j]) minis[j].completedAt = null;
+          }
+        }
+      }
+      await _isar.tasks.put(task);
+
+      for (final otherId in receipt.syncedTaskIds) {
+        if (otherId == task.id) continue;
+        final other = await _isar.tasks.get(otherId);
+        if (other != null && other.status == TaskStatus.completed) {
+          other.status = TaskStatus.active;
+          other.completedOnDate = null;
+          other.completedAt = null;
+          other.archivedAt = null;
+          other.version++;
+          await _isar.tasks.put(other);
+        }
+      }
+
+      if (receipt.totalXpDelta != 0) {
+        await _xp.applyXpInTxn(-receipt.totalXpDelta, 'Conclusão desfeita (${task.color.name})');
+      }
+      restoredTask = task;
+    });
+
+    if (restoredTask == null) return false;
+    final profile = await _isar.userProfiles.get(1);
+    final soundEnabled = profile?.alarmSoundEnabled ?? true;
+    if (restoredTask!.hasAlarm) {
+      await AlarmService.scheduleAlarm(restoredTask!, soundEnabled: soundEnabled);
+    }
+    if (restoredTask!.color == TaskColor.red) {
+      await AlarmService.scheduleRedTaskNotification(restoredTask!, soundEnabled: soundEnabled);
+    }
+    return true;
+  }
+
+  /// Alterna uma subtarefa de forma centralizada e atômica (N-12), mantendo
+  /// coerência entre progresso de subtarefas, status da tarefa principal e XP.
+  Future<Task?> toggleSubtask(int taskId, int subtaskIndex) async {
+    Task? updated;
+    bool? parentCompletedNow;
+
+    await _isar.writeTxn(() async {
+      final task = await _isar.tasks.get(taskId);
+      if (task == null || subtaskIndex < 0 || subtaskIndex >= task.subtasks.length) return;
+
+      final sub = task.subtasks[subtaskIndex];
+      final now = _clock();
+      final targetSubDone = !sub.isCompleted;
+      sub.isCompleted = targetSubDone;
+      sub.completedAt = targetSubDone ? now : null;
+
+      int xpDelta = targetSubDone ? 3 : -3;
+      if (targetSubDone) {
+        for (final m in sub.miniTasks) {
+          if (!m.isCompleted) {
+            m.isCompleted = true;
+            m.completedAt = now;
+            xpDelta += 5;
+          }
+        }
+      } else {
+        for (final m in sub.miniTasks) {
+          if (m.isCompleted) {
+            m.isCompleted = false;
+            m.completedAt = null;
+            xpDelta -= 5;
+          }
+        }
+      }
+
+      final allDone = task.subtasks.isNotEmpty && task.subtasks.every((s) => s.isCompleted);
+      if (allDone && task.status != TaskStatus.completed) {
+        task.status = TaskStatus.completed;
+        task.completedOnDate = now;
+        task.completedAt = now;
+        if (task.isWeekendTask) task.archivedAt = now;
+        xpDelta += XpService.xpForAction(task.color);
+        parentCompletedNow = true;
+        await _syncLinkedTasksInTxn(task, completed: true, now: now);
+      } else if (!targetSubDone && task.status == TaskStatus.completed) {
+        task.status = TaskStatus.active;
+        task.completedOnDate = null;
+        task.completedAt = null;
+        task.archivedAt = null;
+        xpDelta -= XpService.xpForAction(task.color);
+        parentCompletedNow = false;
+        await _syncLinkedTasksInTxn(task, completed: false, now: now);
+      }
+
+      task.version++;
+      await _isar.tasks.put(task);
+      if (xpDelta != 0) {
+        await _xp.applyXpInTxn(
+          xpDelta,
+          targetSubDone ? 'Subtarefa concluída' : 'Subtarefa reaberta',
+        );
+      }
+      updated = task;
+    });
+
+    if (updated != null && parentCompletedNow != null) {
+      await _syncAlarmsAfterCompletionChange(updated!, completed: parentCompletedNow!);
+    }
+    return updated;
+  }
+
+  /// Alterna uma MiniTask de forma centralizada e atômica (N-12), propagando
+  /// conclusão/reabertura à subtarefa e à tarefa principal.
+  Future<Task?> toggleMiniTask(int taskId, int subtaskIndex, int miniIndex) async {
+    Task? updated;
+    bool? parentCompletedNow;
+
+    await _isar.writeTxn(() async {
+      final task = await _isar.tasks.get(taskId);
+      if (task == null || subtaskIndex < 0 || subtaskIndex >= task.subtasks.length) return;
+      final sub = task.subtasks[subtaskIndex];
+      if (miniIndex < 0 || miniIndex >= sub.miniTasks.length) return;
+
+      final mini = sub.miniTasks[miniIndex];
+      final now = _clock();
+      final targetMiniDone = !mini.isCompleted;
+      mini.isCompleted = targetMiniDone;
+      mini.completedAt = targetMiniDone ? now : null;
+
+      int xpDelta = targetMiniDone ? 5 : -5;
+
+      final allMinisDone = sub.miniTasks.isNotEmpty && sub.miniTasks.every((m) => m.isCompleted);
+      if (allMinisDone && !sub.isCompleted) {
+        sub.isCompleted = true;
+        sub.completedAt = now;
+        xpDelta += 3;
+      } else if (!targetMiniDone && sub.isCompleted) {
+        sub.isCompleted = false;
+        sub.completedAt = null;
+        xpDelta -= 3;
+      }
+
+      final allSubsDone = task.subtasks.isNotEmpty && task.subtasks.every((s) => s.isCompleted);
+      if (allSubsDone && task.status != TaskStatus.completed) {
+        task.status = TaskStatus.completed;
+        task.completedOnDate = now;
+        task.completedAt = now;
+        if (task.isWeekendTask) task.archivedAt = now;
+        xpDelta += XpService.xpForAction(task.color);
+        parentCompletedNow = true;
+        await _syncLinkedTasksInTxn(task, completed: true, now: now);
+      } else if (!targetMiniDone && task.status == TaskStatus.completed) {
+        task.status = TaskStatus.active;
+        task.completedOnDate = null;
+        task.completedAt = null;
+        task.archivedAt = null;
+        xpDelta -= XpService.xpForAction(task.color);
+        parentCompletedNow = false;
+        await _syncLinkedTasksInTxn(task, completed: false, now: now);
+      }
+
+      task.version++;
+      await _isar.tasks.put(task);
+      if (xpDelta != 0) {
+        await _xp.applyXpInTxn(
+          xpDelta,
+          targetMiniDone ? 'Mini-tarefa concluída' : 'Mini-tarefa reaberta',
+        );
+      }
+      updated = task;
+    });
+
+    if (updated != null && parentCompletedNow != null) {
+      await _syncAlarmsAfterCompletionChange(updated!, completed: parentCompletedNow!);
+    }
+    return updated;
   }
 
   /// Deleta task e estorna XP se estava concluída.
@@ -535,20 +762,129 @@ class RoutineService {
     });
   }
 
-  Future<void> toggleTask(Task task) async {
-    final updated = await _setTaskCompletion(task.id, targetCompleted: null);
+  Future<TaskCompletionReceipt?> toggleTask(Task task) async {
+    final result = await _setTaskCompletion(task.id, targetCompleted: null);
+    final updated = result.task;
     if (updated != null) {
       task.status = updated.status;
       task.completedOnDate = updated.completedOnDate;
+      task.completedAt = updated.completedAt;
+      task.archivedAt = updated.archivedAt;
       task.subtasks = updated.subtasks;
+    }
+    return result.receipt;
+  }
+
+  /// Sincroniza dentro da mesma [writeTxn] todas as entidades ligadas à mesma
+  /// obrigação lógica (origem/cópias de FDS e cópias permanentes com mesmo `rootId`)
+  /// SEM duplicar XP.
+  Future<List<int>> _syncLinkedTasksInTxn(
+    Task primary, {
+    required bool completed,
+    required DateTime now,
+  }) async {
+    final syncedIds = <int>[primary.id];
+    final toSync = <Task>[];
+
+    // 1. Se for cópia de FDS, sincronizar a origem no backlog (marcando archivedAt ao concluir)
+    if (primary.weekendOriginId != null) {
+      final origin = await _isar.tasks.get(primary.weekendOriginId!);
+      if (origin != null && origin.id != primary.id) {
+        toSync.add(origin);
+      }
+      final siblings = await _isar.tasks
+          .filter()
+          .weekendOriginIdEqualTo(primary.weekendOriginId)
+          .findAll();
+      for (final sib in siblings) {
+        if (sib.id != primary.id) toSync.add(sib);
+      }
+    }
+
+    // 2. Se for origem no backlog de FDS, sincronizar quaisquer cópias em rotinas
+    if (primary.isWeekendTask && primary.weekendOriginId == null) {
+      final copies = await _isar.tasks
+          .filter()
+          .weekendOriginIdEqualTo(primary.id)
+          .findAll();
+      for (final copy in copies) {
+        if (copy.id != primary.id) toSync.add(copy);
+      }
+    }
+
+    // 3. Se for tarefa permanente (amarela/vermelha) com rootId, sincronizar cópias ativas
+    if (primary.rootId != null &&
+        primary.color != TaskColor.blue &&
+        (primary.color == TaskColor.yellow || primary.color == TaskColor.red || primary.isWeekendTask)) {
+      final sameRoot = await _isar.tasks
+          .filter()
+          .rootIdEqualTo(primary.rootId)
+          .findAll();
+      for (final other in sameRoot) {
+        if (other.id != primary.id && !toSync.any((e) => e.id == other.id)) {
+          toSync.add(other);
+        }
+      }
+    }
+
+    for (final other in toSync) {
+      final otherCompleted = other.status == TaskStatus.completed;
+      if (otherCompleted == completed &&
+          (!completed || !other.isWeekendTask || other.archivedAt != null)) {
+        continue;
+      }
+      other.status = completed ? TaskStatus.completed : TaskStatus.active;
+      other.completedOnDate = completed ? now : null;
+      other.completedAt = completed ? now : null;
+      if (other.isWeekendTask && other.weekendOriginId == null) {
+        other.archivedAt = completed ? now : null;
+      }
+      other.version++;
+      await _isar.tasks.put(other);
+      syncedIds.add(other.id);
+    }
+
+    return syncedIds;
+  }
+
+  Future<void> _syncAlarmsAfterCompletionChange(
+    Task task, {
+    required bool completed,
+    List<int> syncedTaskIds = const [],
+  }) async {
+    if (completed) {
+      final idsToCancel = <int>{task.id, ...syncedTaskIds};
+      for (final id in idsToCancel) {
+        await AlarmService.cancelAlarm(id);
+        await AlarmService.cancelRedTaskNotification(id);
+      }
+      if (task.color == TaskColor.blue && task.habitId != null) {
+        final now = _clock();
+        await AlarmService.cancelHabitAlarmForDay(
+          task.habitId!,
+          DateTime(now.year, now.month, now.day),
+        );
+      }
+    } else {
+      final profile = await _isar.userProfiles.get(1);
+      final soundEnabled = profile?.alarmSoundEnabled ?? true;
+      await AlarmService.scheduleAlarm(task, soundEnabled: soundEnabled);
+      if (task.color == TaskColor.red) {
+        await AlarmService.scheduleRedTaskNotification(task, soundEnabled: soundEnabled);
+      }
     }
   }
 
   /// Transição atômica e idempotente de conclusão + XP dentro de uma única [writeTxn].
   /// Quando [targetCompleted] é null, alterna o estado atual lido dentro da transação.
-  Future<Task?> _setTaskCompletion(int taskId, {required bool? targetCompleted}) async {
+  Future<({Task? task, TaskCompletionReceipt? receipt})> _setTaskCompletion(
+    int taskId, {
+    required bool? targetCompleted,
+  }) async {
     Task? updatedTask;
     bool? nowCompleted;
+    TaskCompletionReceipt? receipt;
+    List<int> syncedIds = const [];
 
     await _isar.writeTxn(() async {
       final task = await _isar.tasks.get(taskId);
@@ -558,24 +894,35 @@ class RoutineService {
       final desired = targetCompleted ?? !isCurrentlyCompleted;
       if (desired == isCurrentlyCompleted) return; // idempotente sob concorrência
 
+      final now = _clock();
       nowCompleted = desired;
       int subtasksXpDelta = 0;
 
+      final prevSubs = task.subtasks.map((s) => s.isCompleted).toList(growable: false);
+      final prevMinis = task.subtasks
+          .map((s) => s.miniTasks.map((m) => m.isCompleted).toList(growable: false))
+          .toList(growable: false);
+
       task.status = desired ? TaskStatus.completed : TaskStatus.active;
-      task.completedOnDate = desired ? _clock() : null;
+      task.completedOnDate = desired ? now : null;
+      task.completedAt = desired ? now : null;
+      if (task.isWeekendTask && task.weekendOriginId == null) {
+        task.archivedAt = desired ? now : null;
+      }
+      task.version++;
 
       // Cascata em subtasks e mini-tasks
       if (desired) {
         for (final sub in task.subtasks) {
           if (!sub.isCompleted) {
             sub.isCompleted = true;
-            sub.completedAt = _clock();
+            sub.completedAt = now;
             subtasksXpDelta += 3;
           }
           for (final mini in sub.miniTasks) {
             if (!mini.isCompleted) {
               mini.isCompleted = true;
-              mini.completedAt = _clock();
+              mini.completedAt = now;
               subtasksXpDelta += 5;
             }
           }
@@ -599,18 +946,33 @@ class RoutineService {
 
       await _isar.tasks.put(task);
 
-      // Se for cópia de FDS na rotina, sincroniza com o original no backlog (fica riscada)
-      if (task.weekendOriginId != null) {
-        final origin = await _isar.tasks.get(task.weekendOriginId!);
-        if (origin != null) {
-          origin.status = task.status;
-          origin.completedOnDate = task.completedOnDate;
-          await _isar.tasks.put(origin);
+      // Sincronização bidirecional de origem/cópias (FDS e rootId permanente) SEM duplicar XP
+      syncedIds = await _syncLinkedTasksInTxn(task, completed: desired, now: now);
+
+      // Se for hábito azul, atualizar lastCompletedDate no catálogo BlueHabit
+      if (task.color == TaskColor.blue && task.habitId != null) {
+        final habit = await _isar.blueHabits
+            .filter()
+            .habitIdEqualTo(task.habitId!)
+            .findFirst();
+        if (habit != null) {
+          final today = DateTime(now.year, now.month, now.day);
+          if (desired) {
+            habit.lastCompletedDate = today;
+          } else if (habit.lastCompletedDate != null &&
+              habit.lastCompletedDate!.year == today.year &&
+              habit.lastCompletedDate!.month == today.month &&
+              habit.lastCompletedDate!.day == today.day) {
+            habit.lastCompletedDate = null;
+          }
+          habit.updatedAt = now;
+          await _isar.blueHabits.put(habit);
         }
       }
 
       final desc = '${desired ? "Task" : "Desmarcou task"} (${task.color.name})';
       final mainXp = XpService.xpForAction(task.color);
+      final totalXpDelta = (desired ? mainXp : -mainXp) + subtasksXpDelta;
       await _xp.applyXpInTxn(desired ? mainXp : -mainXp, desc);
       if (subtasksXpDelta != 0) {
         await _xp.applyXpInTxn(
@@ -619,32 +981,29 @@ class RoutineService {
         );
       }
 
+      if (desired) {
+        receipt = TaskCompletionReceipt(
+          taskId: task.id,
+          syncedTaskIds: syncedIds,
+          totalXpDelta: totalXpDelta,
+          previousSubtaskStates: prevSubs,
+          previousMiniTaskStates: prevMinis,
+        );
+      }
       updatedTask = task;
     });
 
-    if (updatedTask == null || nowCompleted == null) return null;
-
-    final task = updatedTask!;
-    if (nowCompleted!) {
-      await AlarmService.cancelAlarm(task.id);
-      await AlarmService.cancelRedTaskNotification(task.id);
-      if (task.color == TaskColor.blue && task.habitId != null) {
-        final now = _clock();
-        await AlarmService.cancelHabitAlarmForDay(
-          task.habitId!,
-          DateTime(now.year, now.month, now.day),
-        );
-      }
-    } else {
-      final profile = await _isar.userProfiles.get(1);
-      final soundEnabled = profile?.alarmSoundEnabled ?? true;
-      await AlarmService.scheduleAlarm(task, soundEnabled: soundEnabled);
-      if (task.color == TaskColor.red) {
-        await AlarmService.scheduleRedTaskNotification(task, soundEnabled: soundEnabled);
-      }
+    if (updatedTask == null || nowCompleted == null) {
+      return (task: null, receipt: null);
     }
 
-    return task;
+    await _syncAlarmsAfterCompletionChange(
+      updatedTask!,
+      completed: nowCompleted!,
+      syncedTaskIds: syncedIds,
+    );
+
+    return (task: updatedTask, receipt: receipt);
   }
 
   /// Loop de cores: branco → azul → amarelo → branco.
@@ -771,7 +1130,9 @@ class RoutineService {
     }
     task.color = TaskColor.red;
     task.scheduledDate = scheduledDate;
+    task.dueDate = scheduledDate;
     if (task.hasAlarm) {
+      task.alarmIndependent = true;
       // Ajustar data do alarme para a nova data agendada, mantendo o horário original
       final t = task.alarmTime!;
       task.alarmTime = DateTime(
@@ -807,6 +1168,8 @@ class RoutineService {
     }
     task.color = TaskColor.standard;
     task.scheduledDate = null;
+    task.dueDate = null;
+    task.alarmIndependent = false;
     await _isar.writeTxn(() => _isar.tasks.put(task));
     await AlarmService.cancelRedTaskNotification(task.id);
   }
@@ -817,10 +1180,18 @@ class RoutineService {
   /// [time] deve ser um DateTime com a data e hora exatas do alarme.
   /// [repeat] = true para repetir 3x a cada 5 min.
   /// [fullScreen] = true para habilitar modo alarme completo (tela cheia).
-  Future<void> setAlarm(Task task, DateTime time, {bool repeat = false, bool fullScreen = false}) async {
+  Future<void> setAlarm(
+    Task task,
+    DateTime time, {
+    bool repeat = false,
+    bool fullScreen = false,
+    bool? independent,
+  }) async {
     task.alarmTime = time;
     task.alarmRepeat = repeat;
     task.alarmFullScreen = fullScreen;
+    task.alarmIndependent = independent ?? (task.color == TaskColor.red || task.alarmIndependent);
+    task.version++;
     await _isar.writeTxn(() => _isar.tasks.put(task));
 
     final profile = await _isar.userProfiles.get(1);
@@ -1185,9 +1556,12 @@ class RoutineService {
           habit.lastCompletedDate!.day == today.day;
 
       final task = Task()
+        ..rootId = _uuid.v4()
         ..text = habit.text
         ..color = TaskColor.blue
         ..habitId = habit.habitId
+        ..occurrenceDate = today
+        ..plannedDate = today
         ..frequency = habit.frequency
         ..frequencyDays = List<int>.from(habit.frequencyDays)
         ..cadenceAnchor = habit.cadenceAnchor
@@ -1199,6 +1573,7 @@ class RoutineService {
         ..alarmFullScreen = habit.alarmFullScreen
         ..status = wasCompletedToday ? TaskStatus.completed : TaskStatus.active
         ..completedOnDate = wasCompletedToday ? today : null
+        ..completedAt = wasCompletedToday ? today : null
         ..createdAt = _clock();
 
       final targetDivision = (habit.targetDivision == DivisionType.tomorrow)
@@ -1255,13 +1630,28 @@ class RoutineService {
     bool newAlarmRepeat = src.alarmRepeat;
 
     if (src.alarmTime != null) {
-      newAlarmTime = DateTime(
-        targetDate.year,
-        targetDate.month,
-        targetDate.day,
-        src.alarmTime!.hour,
-        src.alarmTime!.minute,
+      // TT-01: Tarefas vermelhas (ou alarmes independentes com data futura explícita)
+      // DEVEM preservar sua data e horário originais ao propagar entre rotinas!
+      final srcAlarmDay = DateTime(
+        src.alarmTime!.year,
+        src.alarmTime!.month,
+        src.alarmTime!.day,
       );
+      final targetDay = DateTime(targetDate.year, targetDate.month, targetDate.day);
+      final preserveExplicitDate =
+          color == TaskColor.red || src.alarmIndependent || srcAlarmDay.isAfter(targetDay);
+
+      if (preserveExplicitDate) {
+        newAlarmTime = src.alarmTime;
+      } else {
+        newAlarmTime = DateTime(
+          targetDate.year,
+          targetDate.month,
+          targetDate.day,
+          src.alarmTime!.hour,
+          src.alarmTime!.minute,
+        );
+      }
     }
 
     final copiedSubtasks = _copySubtasks(src, color);
@@ -1278,13 +1668,18 @@ class RoutineService {
     }
 
     final copy = Task()
+      ..rootId = color == TaskColor.blue ? _uuid.v4() : (src.rootId ?? _uuid.v4())
       ..text = src.text
       ..createdAt = src.createdAt
+      ..occurrenceDate = targetDate
+      ..plannedDate = color == TaskColor.red ? (src.plannedDate ?? src.scheduledDate) : targetDate
+      ..dueDate = src.dueDate ?? src.scheduledDate
       ..sortOrder = src.sortOrder
       ..color = src.isWeekendTask ? TaskColor.standard : color
       ..status = newStatus
       ..scheduledDate = src.scheduledDate
       ..completedOnDate = newCompletedOnDate
+      ..completedAt = newStatus == TaskStatus.completed ? (src.completedAt ?? newCompletedOnDate) : null
       ..imageFileName = src.imageFileName
       ..frequency = src.frequency
       ..frequencyDays = List<int>.from(src.frequencyDays)
@@ -1292,7 +1687,7 @@ class RoutineService {
       ..isRecurrenceActive = src.isRecurrenceActive
       ..recurrenceEndDate = src.recurrenceEndDate
       ..isWeekendTask = false
-      ..weekendOriginId = src.isWeekendTask ? (src.weekendOriginId ?? src.id) : null
+      ..weekendOriginId = src.isWeekendTask ? (src.weekendOriginId ?? src.id) : src.weekendOriginId
       ..hasImage = src.hasImage
       ..hasSubtasks = src.hasSubtasks
       ..habitId = src.habitId
@@ -1300,6 +1695,7 @@ class RoutineService {
       ..alarmTime = newAlarmTime
       ..alarmRepeat = newAlarmRepeat
       ..alarmFullScreen = src.alarmFullScreen
+      ..alarmIndependent = src.alarmIndependent || color == TaskColor.red
       ..subtasks = copiedSubtasks;
     return copy;
   }
@@ -1483,17 +1879,39 @@ class RoutineService {
   }
 
   // ── Backlog de Tasks de Fim de Semana (Aba Escondida) ───────
-  /// Retorna as tarefas do backlog do FDS (mantém concluídas riscadas para o usuário ver)
-  Future<List<Task>> getWeekendBacklogTasks() async {
+  /// Retorna apenas as tarefas ATIVAS (pendentes e não arquivadas) do backlog de FDS (TT-05 / TT-11).
+  Future<List<Task>> getWeekendBacklogTasks({bool includeCompleted = false}) async {
+    if (includeCompleted) {
+      return await _isar.tasks
+          .filter()
+          .isWeekendTaskEqualTo(true)
+          .weekendOriginIdIsNull()
+          .findAll();
+    }
     return await _isar.tasks
         .filter()
         .isWeekendTaskEqualTo(true)
         .weekendOriginIdIsNull()
+        .statusEqualTo(TaskStatus.active)
+        .archivedAtIsNull()
         .findAll();
+  }
+
+  /// Retorna as tarefas de fim de semana concluídas/arquivadas (histórico preservado).
+  Future<List<Task>> getCompletedWeekendTasks() async {
+    final all = await _isar.tasks
+        .filter()
+        .isWeekendTaskEqualTo(true)
+        .weekendOriginIdIsNull()
+        .statusEqualTo(TaskStatus.completed)
+        .findAll();
+    all.sort((a, b) => (b.completedAt ?? b.createdAt).compareTo(a.completedAt ?? a.createdAt));
+    return all;
   }
 
   Future<Task> addWeekendTask(String text) async {
     final task = Task()
+      ..rootId = _uuid.v4()
       ..text = text.trim()
       ..createdAt = _clock()
       ..color = TaskColor.standard

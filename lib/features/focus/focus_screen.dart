@@ -18,53 +18,82 @@ class FocusScreen extends ConsumerStatefulWidget {
   ConsumerState<FocusScreen> createState() => _FocusScreenState();
 }
 
-class _FocusScreenState extends ConsumerState<FocusScreen> {
+class _FocusScreenState extends ConsumerState<FocusScreen>
+    with WidgetsBindingObserver {
   static const List<int> _presetMinutes = [15, 25, 45, 60];
   int _selectedMinutes = 25;
   int _secondsRemaining = 25 * 60;
+  DateTime? _endTime;
   bool _isRunning = false;
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _secondsRemaining = _selectedMinutes * 60;
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _isRunning && _endTime != null) {
+      _syncRemainingFromClock();
+    }
+  }
+
+  void _syncRemainingFromClock() {
+    if (_endTime == null) return;
+    final diff = _endTime!.difference(DateTime.now()).inSeconds;
+    if (diff > 0) {
+      if (mounted) {
+        setState(() => _secondsRemaining = diff);
+      }
+    } else {
+      _timer?.cancel();
+      _timer = null;
+      _endTime = null;
+      if (mounted) {
+        setState(() {
+          _isRunning = false;
+          _secondsRemaining = 0;
+        });
+      }
+      _onFocusCompleted();
+    }
+  }
+
   void _startTimer() {
-    // AVISO-06: proteger com _isRunning (semântico) em vez de _timer != null
     if (_isRunning) return;
+    _endTime = DateTime.now().add(Duration(seconds: _secondsRemaining));
     setState(() => _isRunning = true);
 
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_secondsRemaining > 0) {
-        setState(() {
-          _secondsRemaining--;
-        });
-      } else {
-        _timer?.cancel();
-        _timer = null;
-        setState(() => _isRunning = false);
-        _onFocusCompleted();
-      }
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      _syncRemainingFromClock();
     });
   }
 
   void _pauseTimer() {
     _timer?.cancel();
     _timer = null;
+    if (_endTime != null) {
+      final diff = _endTime!.difference(DateTime.now()).inSeconds;
+      _secondsRemaining = diff > 0 ? diff : 0;
+    }
+    _endTime = null;
     setState(() => _isRunning = false);
   }
 
   void _resetTimer() {
     _timer?.cancel();
     _timer = null;
+    _endTime = null;
     setState(() {
       _isRunning = false;
       _secondsRemaining = _selectedMinutes * 60;
@@ -122,7 +151,8 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
               onPressed: () async {
                 Navigator.pop(ctx);
                 final routineService = ref.read(routineServiceProvider);
-                await routineService.toggleTask(widget.task);
+                // N-10: conclusão idempotente (nunca reabre tarefa já concluída)
+                await routineService.completeTask(widget.task.id);
                 // Invalidar providers para sincronizar imediatamente tela de rotina, radar, XP e progresso
                 ref.invalidate(radarProvider);
                 ref.invalidate(allRoutinesProvider);

@@ -6,8 +6,7 @@ import 'package:task_tasker/shared/models/enums.dart';
 
 import 'helpers/test_env.dart';
 
-/// Testes de caracterização do TT-01 (Alarmes individuais de tarefas vermelhas).
-/// Documentam o comportamento ATUAL do código (antes da Fase 4).
+/// Testes de regressão do TT-01 (Alarmes individuais de tarefas vermelhas futuras).
 void main() {
   late TestEnv env;
   late DateTime currentNow;
@@ -25,7 +24,7 @@ void main() {
     await env.dispose();
   });
 
-  group('TT-01 · Caracterização de alarmes em tarefa vermelha futura', () {
+  group('TT-01 · Regressão de alarmes em tarefa vermelha futura', () {
     test('setTaskRed + setAlarm agenda ambos os slots (alarme individual e aviso das 8h) para a data futura', () async {
       final svc = makeService();
       final r1 = await svc.createRoutine();
@@ -36,7 +35,6 @@ void main() {
       await svc.setTaskRed(task, futureDate);
       await svc.setAlarm(task, DateTime(2026, 12, 10, 15, 30));
 
-      // Verifica que ambos os agendamentos existem para 10/12
       final scheduledForTask = env.fakeNotifs.activeScheduled.values
           .where((c) => c.payload == 'complete_task_${task.id}')
           .toList();
@@ -51,42 +49,43 @@ void main() {
       );
     });
 
-    test('[REPRODUZ BUG TT-01] criar rotina antes da data futura desloca alarmTime da tarefa vermelha para a data da nova rotina', () async {
+    test('criar múltiplas rotinas antes da data futura PRESERVA alarmTime, dueDate, rootId e agendamento', () async {
       final svcDay1 = makeService();
       final r1 = await svcDay1.createRoutine();
       final morning = (await svcDay1.loadDays(r1)).firstWhere((d) => d.division == DivisionType.morning);
       final task = await svcDay1.addTask(morning.id, 'Prova final');
+      final originalRootId = task.rootId;
 
       final futureDate = DateTime(2026, 12, 10);
       await svcDay1.setTaskRed(task, futureDate);
       await svcDay1.setAlarm(task, DateTime(2026, 12, 10, 15, 30));
 
-      // Dia seguinte (08/12) ainda ANTES da data agendada (10/12)
+      // Dia 2 (08/12) e Dia 3 (09/12) — ambos ANTES de 10/12
       currentNow = DateTime(2026, 12, 8, 9, 0);
-      final svcDay2 = makeService();
-      final r2 = await svcDay2.createRoutine();
-      final r2Tasks = (await svcDay2.loadDays(r2)).expand((d) => d.tasks).toList();
-      final copiedRed = r2Tasks.firstWhere((t) => t.color == TaskColor.red);
+      await makeService().createRoutine();
 
-      // Data agendada (scheduledDate) é preservada...
+      currentNow = DateTime(2026, 12, 9, 9, 0);
+      final svcDay3 = makeService();
+      final r3 = await svcDay3.createRoutine();
+      final r3Tasks = (await svcDay3.loadDays(r3)).expand((d) => d.tasks).toList();
+      final copiedRed = r3Tasks.firstWhere((t) => t.color == TaskColor.red);
+
+      // Identidade lógica, prazo e horário futuro exato permanecem intactos!
+      expect(copiedRed.rootId, originalRootId);
       expect(copiedRed.scheduledDate, DateTime(2026, 12, 10));
+      expect(copiedRed.dueDate, DateTime(2026, 12, 10));
+      expect(copiedRed.alarmTime, DateTime(2026, 12, 10, 15, 30));
+      expect(copiedRed.alarmIndependent, isTrue);
 
-      // ...MAS o bug em _copyTask sobrescreve alarmTime para 08/12 (hoje) em vez de 10/12!
-      expect(copiedRed.alarmTime, DateTime(2026, 12, 8, 15, 30),
-          reason: 'Caracterização TT-01: _copyTask deslocou alarmTime de 10/12 para 08/12.');
-
-      // O alarme original de 10/12 15:30 foi cancelado e substituído por 08/12 15:30!
-      final scheduledForCopy = env.fakeNotifs.activeScheduled.values
-          .where((c) => c.payload == 'complete_task_${copiedRed.id}')
+      // Apenas a cópia vigente tem o alarme futuro agendado (zero duplicatas!)
+      final allFutureAlarms = env.fakeNotifs.activeScheduled.values
+          .where((c) => c.scheduledDate.day == 10 && c.scheduledDate.hour == 15 && c.scheduledDate.minute == 30)
           .toList();
-      expect(
-        scheduledForCopy.any((c) => c.scheduledDate.day == 10 && c.scheduledDate.hour == 15),
-        isFalse,
-        reason: 'Caracterização TT-01: alarme original em 10/12 15:30 foi perdido ao criar rotina de 08/12.',
-      );
+      expect(allFutureAlarms.length, 1);
+      expect(allFutureAlarms.first.payload, 'complete_task_${copiedRed.id}');
 
-      // Concluir cancela os agendamentos da cópia atual
-      await svcDay2.completeTask(copiedRed.id);
+      // Concluir cancela os agendamentos associados
+      await svcDay3.completeTask(copiedRed.id);
       final afterComplete = env.fakeNotifs.activeScheduled.values
           .where((c) => c.payload == 'complete_task_${copiedRed.id}')
           .toList();

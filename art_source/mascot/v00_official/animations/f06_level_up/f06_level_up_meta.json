@@ -1,0 +1,199 @@
+{
+  "id": "F06",
+  "slug": "f06_level_up",
+  "group": "F",
+  "batch": 4,
+  "title": "Celebrar Level-Up!",
+  "description": "Grande comemoracao de marco maximo: antecipacao profunda, salto duplo alto com olhos estrelados, explosao de confetes e pose triunfante.",
+  "loop": false,
+  "priority": 10,
+  "category": "temporary",
+  "frameCount": 16,
+  "totalDurationMs": 2120,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [
+    "fx_star",
+    "fx_confetti"
+  ],
+  "maxRadiusFromCenterPx": 30.44,
+  "dashboardCircleSafe": false,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 95,
+      "keyPose": "Base",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 110,
+      "keyPose": "Prepara",
+      "bbox": [
+        10,
+        11,
+        54,
+        61
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 140,
+      "keyPose": "Squash max",
+      "bbox": [
+        7,
+        12,
+        57,
+        61
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 90,
+      "keyPose": "Impulso!",
+      "bbox": [
+        8,
+        4,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 130,
+      "keyPose": "Salto 1",
+      "bbox": [
+        9,
+        4,
+        56,
+        59
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 175,
+      "keyPose": "Apice maximo!",
+      "bbox": [
+        8,
+        4,
+        56,
+        59
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 100,
+      "keyPose": "Desce 1",
+      "bbox": [
+        8,
+        5,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 130,
+      "keyPose": "Rebote",
+      "bbox": [
+        7,
+        5,
+        57,
+        61
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 110,
+      "keyPose": "Salto 2!",
+      "bbox": [
+        8,
+        4,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 165,
+      "keyPose": "Apice 2",
+      "bbox": [
+        8,
+        4,
+        56,
+        59
+      ]
+    },
+    {
+      "index": 10,
+      "durationMs": 100,
+      "keyPose": "Desce 2",
+      "bbox": [
+        9,
+        5,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 11,
+      "durationMs": 135,
+      "keyPose": "Pousa",
+      "bbox": [
+        8,
+        9,
+        56,
+        61
+      ]
+    },
+    {
+      "index": 12,
+      "durationMs": 220,
+      "keyPose": "Triunfo!",
+      "bbox": [
+        10,
+        8,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 13,
+      "durationMs": 150,
+      "keyPose": "Orgulho",
+      "bbox": [
+        8,
+        9,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 14,
+      "durationMs": 130,
+      "keyPose": "Acalma",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 15,
+      "durationMs": 140,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "T08",
+  "slug": "t08_land_to_idle",
+  "group": "T",
+  "batch": 0,
+  "title": "Transicao: Aterrissagem -> Repouso",
+  "description": "Bloco reutilizavel de amortecimento pos-salto ate repouso natural.",
+  "loop": false,
+  "priority": 4,
+  "category": "transition",
+  "frameCount": 6,
+  "totalDurationMs": 700,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [],
+  "maxRadiusFromCenterPx": 27.58,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 90,
+      "keyPose": "Descida",
+      "bbox": [
+        8,
+        6,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 80,
+      "keyPose": "Contato",
+      "bbox": [
+        7,
+        8,
+        57,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 140,
+      "keyPose": "Squash",
+      "bbox": [
+        10,
+        11,
+        54,
+        61
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 120,
+      "keyPose": "Sobe",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 120,
+      "keyPose": "Overshoot",
+      "bbox": [
+        10,
+        8,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 150,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

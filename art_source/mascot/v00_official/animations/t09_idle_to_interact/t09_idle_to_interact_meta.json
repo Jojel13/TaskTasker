@@ -1,0 +1,77 @@
+{
+  "id": "T09",
+  "slug": "t09_idle_to_interact",
+  "group": "T",
+  "batch": 0,
+  "title": "Transicao: Repouso -> Interacao",
+  "description": "Resposta rapida de atencao positiva ao toque do usuario antes de carinho ou aceno.",
+  "loop": false,
+  "priority": 6,
+  "category": "transition",
+  "frameCount": 5,
+  "totalDurationMs": 560,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [
+    "fx_heart"
+  ],
+  "maxRadiusFromCenterPx": 25.93,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 90,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 95,
+      "keyPose": "Nota toque",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 120,
+      "keyPose": "Atento!",
+      "bbox": [
+        8,
+        8,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 145,
+      "keyPose": "Sorri",
+      "bbox": [
+        8,
+        9,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 110,
+      "keyPose": "Engajado",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

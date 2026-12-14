@@ -1,0 +1,99 @@
+{
+  "id": "T10",
+  "slug": "t10_celebrate_to_idle",
+  "group": "T",
+  "batch": 0,
+  "title": "Transicao: Comemoracao -> Repouso",
+  "description": "Desaceleracao graciosa apos comemoracoes de tarefa ou Level-Up, evitando corte brusco para idle.",
+  "loop": false,
+  "priority": 5,
+  "category": "transition",
+  "frameCount": 7,
+  "totalDurationMs": 960,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [
+    "fx_star"
+  ],
+  "maxRadiusFromCenterPx": 27.1,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 150,
+      "keyPose": "Triunfo",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 130,
+      "keyPose": "Abaixa",
+      "bbox": [
+        9,
+        9,
+        55,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 130,
+      "keyPose": "Sorri",
+      "bbox": [
+        8,
+        9,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 140,
+      "keyPose": "Relaxa",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 150,
+      "keyPose": "Satisfeito",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 100,
+      "keyPose": "Pisca",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 160,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

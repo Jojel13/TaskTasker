@@ -1,0 +1,132 @@
+{
+  "id": "F02",
+  "slug": "f02_wave",
+  "group": "F",
+  "batch": 2,
+  "title": "Acenar (Boas-vindas)",
+  "description": "Saudacao calorosa erguendo o braco direito em 3 acenos fluidos com leve inclinacao da cabeca e sorriso brilhante.",
+  "loop": false,
+  "priority": 6,
+  "category": "temporary",
+  "frameCount": 10,
+  "totalDurationMs": 1460,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [
+    "fx_star"
+  ],
+  "maxRadiusFromCenterPx": 25.93,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 120,
+      "keyPose": "Base",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 120,
+      "keyPose": "Ergue mao",
+      "bbox": [
+        10,
+        9,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 140,
+      "keyPose": "Aceno 1",
+      "bbox": [
+        10,
+        9,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 140,
+      "keyPose": "Aceno 2",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 140,
+      "keyPose": "Aceno 3",
+      "bbox": [
+        10,
+        9,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 140,
+      "keyPose": "Aceno 4",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 150,
+      "keyPose": "Sorriso",
+      "bbox": [
+        10,
+        9,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 140,
+      "keyPose": "Abaixa",
+      "bbox": [
+        10,
+        9,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 150,
+      "keyPose": "Solta",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 220,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

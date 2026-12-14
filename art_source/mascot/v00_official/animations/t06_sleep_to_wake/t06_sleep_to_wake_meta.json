@@ -1,0 +1,97 @@
+{
+  "id": "T06",
+  "slug": "t06_sleep_to_wake",
+  "group": "T",
+  "batch": 0,
+  "title": "Transicao: Sono -> Despertar",
+  "description": "Despertar suave evitando corte seco quando o usuario toca ou conclui tarefa enquanto o Sapinho dorme.",
+  "loop": false,
+  "priority": 5,
+  "category": "transition",
+  "frameCount": 7,
+  "totalDurationMs": 1020,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [],
+  "maxRadiusFromCenterPx": 27.5,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 160,
+      "keyPose": "Dormindo",
+      "bbox": [
+        14,
+        15,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 140,
+      "keyPose": "Abre olho",
+      "bbox": [
+        14,
+        14,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 130,
+      "keyPose": "Atento",
+      "bbox": [
+        7,
+        11,
+        57,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 140,
+      "keyPose": "Levanta",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 160,
+      "keyPose": "Pronto!",
+      "bbox": [
+        8,
+        8,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 140,
+      "keyPose": "Assenta",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 150,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

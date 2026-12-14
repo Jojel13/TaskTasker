@@ -1,0 +1,86 @@
+{
+  "id": "T02",
+  "slug": "t02_sit_to_stand",
+  "group": "T",
+  "batch": 0,
+  "title": "Transicao: Sentado -> Em Pe",
+  "description": "Retorno natural da postura sentada para o repouso em pe.",
+  "loop": false,
+  "priority": 4,
+  "category": "transition",
+  "frameCount": 6,
+  "totalDurationMs": 760,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [],
+  "maxRadiusFromCenterPx": 27.5,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 120,
+      "keyPose": "Sentado",
+      "bbox": [
+        14,
+        13,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 120,
+      "keyPose": "Impulso",
+      "bbox": [
+        14,
+        15,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 110,
+      "keyPose": "Sobe",
+      "bbox": [
+        14,
+        12,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 120,
+      "keyPose": "Recolhe",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 130,
+      "keyPose": "Overshoot",
+      "bbox": [
+        10,
+        7,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 160,
+      "keyPose": "Em pe",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

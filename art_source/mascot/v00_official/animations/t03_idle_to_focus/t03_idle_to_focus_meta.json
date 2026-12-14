@@ -1,0 +1,112 @@
+{
+  "id": "T03",
+  "slug": "t03_idle_to_focus",
+  "group": "T",
+  "batch": 0,
+  "title": "Transicao: Repouso -> Foco",
+  "description": "Sapinho levanta as patinhas, ajusta a faixa Hachimaki na testa e assume a base determinada de foco.",
+  "loop": false,
+  "priority": 5,
+  "category": "transition",
+  "frameCount": 8,
+  "totalDurationMs": 1080,
+  "usesV00eSparkle": false,
+  "accessories": [
+    "acc_hachimaki"
+  ],
+  "effects": [
+    "fx_star"
+  ],
+  "maxRadiusFromCenterPx": 28.71,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 120,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 120,
+      "keyPose": "Ergue maos",
+      "bbox": [
+        8,
+        9,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 140,
+      "keyPose": "Ajusta faixa",
+      "bbox": [
+        11,
+        6,
+        53,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 160,
+      "keyPose": "Amarra!",
+      "bbox": [
+        11,
+        7,
+        53,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 140,
+      "keyPose": "Firma base",
+      "bbox": [
+        7,
+        9,
+        57,
+        61
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 140,
+      "keyPose": "Pronto!",
+      "bbox": [
+        10,
+        8,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 130,
+      "keyPose": "Estabiliza",
+      "bbox": [
+        10,
+        8,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 130,
+      "keyPose": "Foco ativo",
+      "bbox": [
+        10,
+        8,
+        54,
+        60
+      ]
+    }
+  ]
+}

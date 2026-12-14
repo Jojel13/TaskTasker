@@ -1,0 +1,99 @@
+{
+  "id": "T04",
+  "slug": "t04_focus_to_idle",
+  "group": "T",
+  "batch": 0,
+  "title": "Transicao: Foco -> Repouso",
+  "description": "Saida suave do modo foco removendo a faixa Hachimaki, soltando os ombros e sorrindo aliviado.",
+  "loop": false,
+  "priority": 4,
+  "category": "transition",
+  "frameCount": 7,
+  "totalDurationMs": 960,
+  "usesV00eSparkle": true,
+  "accessories": [
+    "acc_hachimaki"
+  ],
+  "effects": [],
+  "maxRadiusFromCenterPx": 28.71,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 130,
+      "keyPose": "Foco",
+      "bbox": [
+        10,
+        8,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 130,
+      "keyPose": "Solta faixa",
+      "bbox": [
+        11,
+        7,
+        53,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 140,
+      "keyPose": "Retira",
+      "bbox": [
+        11,
+        6,
+        53,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 170,
+      "keyPose": "Alivio!",
+      "bbox": [
+        7,
+        9,
+        57,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 140,
+      "keyPose": "Relaxa",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 100,
+      "keyPose": "Pisca",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 150,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

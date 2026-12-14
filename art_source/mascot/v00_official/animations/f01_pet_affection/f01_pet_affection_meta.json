@@ -1,0 +1,132 @@
+{
+  "id": "F01",
+  "slug": "f01_pet_affection",
+  "group": "F",
+  "batch": 1,
+  "title": "Receber Carinho",
+  "description": "Acolhimento afetuoso ao toque: leve squash de aconchego, olhos felizes em arco, bochechas rosadas, balanco doce e coracoes.",
+  "loop": false,
+  "priority": 7,
+  "category": "temporary",
+  "frameCount": 10,
+  "totalDurationMs": 1540,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [
+    "fx_heart"
+  ],
+  "maxRadiusFromCenterPx": 28.15,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 110,
+      "keyPose": "Toque",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 140,
+      "keyPose": "Acolhe",
+      "bbox": [
+        11,
+        10,
+        53,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 190,
+      "keyPose": "Balanca esq.",
+      "bbox": [
+        10,
+        10,
+        52,
+        61
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 160,
+      "keyPose": "Alegre",
+      "bbox": [
+        8,
+        9,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 190,
+      "keyPose": "Balanca dir.",
+      "bbox": [
+        12,
+        8,
+        54,
+        61
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 180,
+      "keyPose": "Coracoes",
+      "bbox": [
+        11,
+        8,
+        53,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 160,
+      "keyPose": "Sorriso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 160,
+      "keyPose": "Acalma",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 100,
+      "keyPose": "Pisca",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 150,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

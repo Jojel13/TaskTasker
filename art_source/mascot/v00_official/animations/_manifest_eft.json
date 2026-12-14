@@ -1,0 +1,2734 @@
+[
+  {
+    "id": "E01",
+    "slug": "e01_study",
+    "group": "E",
+    "batch": 3,
+    "title": "Estudar (Livro + Lapis)",
+    "description": "Sapinho sentado estudando: consulta livro aberto, faz anotacoes com lapis e acende lampada de compreensao.",
+    "loop": true,
+    "priority": 3,
+    "category": "persistent",
+    "frameCount": 10,
+    "totalDurationMs": 1980,
+    "usesV00eSparkle": true,
+    "accessories": [
+      "acc_book",
+      "acc_pencil"
+    ],
+    "effects": [
+      "fx_idea"
+    ],
+    "maxRadiusFromCenterPx": 28.71,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 220,
+        "keyPose": "Leitura",
+        "bbox": [
+          14,
+          11,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 180,
+        "keyPose": "Anota 1",
+        "bbox": [
+          13,
+          11,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 180,
+        "keyPose": "Anota 2",
+        "bbox": [
+          14,
+          11,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 200,
+        "keyPose": "Confere",
+        "bbox": [
+          14,
+          11,
+          51,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 220,
+        "keyPose": "Pensa",
+        "bbox": [
+          14,
+          11,
+          52,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 240,
+        "keyPose": "Entendeu!",
+        "bbox": [
+          14,
+          9,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 240,
+        "keyPose": "Brilho ideia",
+        "bbox": [
+          14,
+          8,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 170,
+        "keyPose": "Vira pag.",
+        "bbox": [
+          14,
+          11,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 170,
+        "keyPose": "Anota 3",
+        "bbox": [
+          14,
+          11,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 160,
+        "keyPose": "Pisca",
+        "bbox": [
+          14,
+          11,
+          50,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E02",
+    "slug": "e02_read_book",
+    "group": "E",
+    "batch": 3,
+    "title": "Ler um Livro",
+    "description": "Olhos acompanham as paginas da esquerda para a direita, seguido de virada de pagina animada e sorriso de descoberta.",
+    "loop": true,
+    "priority": 3,
+    "category": "persistent",
+    "frameCount": 10,
+    "totalDurationMs": 2060,
+    "usesV00eSparkle": true,
+    "accessories": [
+      "acc_book"
+    ],
+    "effects": [],
+    "maxRadiusFromCenterPx": 27.5,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 240,
+        "keyPose": "Pag. esq.",
+        "bbox": [
+          13,
+          11,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 220,
+        "keyPose": "Le linha",
+        "bbox": [
+          13,
+          11,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 220,
+        "keyPose": "Centro",
+        "bbox": [
+          14,
+          11,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 240,
+        "keyPose": "Pag. dir.",
+        "bbox": [
+          14,
+          11,
+          51,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 170,
+        "keyPose": "Vira pag. 1",
+        "bbox": [
+          14,
+          11,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 170,
+        "keyPose": "Vira pag. 2",
+        "bbox": [
+          14,
+          11,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 220,
+        "keyPose": "Interessado",
+        "bbox": [
+          13,
+          11,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 220,
+        "keyPose": "Continua",
+        "bbox": [
+          14,
+          11,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 120,
+        "keyPose": "Pisca",
+        "bbox": [
+          14,
+          11,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 240,
+        "keyPose": "Ciclo",
+        "bbox": [
+          13,
+          11,
+          50,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E03",
+    "slug": "e03_write",
+    "group": "E",
+    "batch": 3,
+    "title": "Escrever (Papel + Lapis)",
+    "description": "Patinha direita escrevendo com lapis amarelo sobre folha creme com novas linhas surgindo progressivamente.",
+    "loop": true,
+    "priority": 3,
+    "category": "persistent",
+    "frameCount": 10,
+    "totalDurationMs": 1620,
+    "usesV00eSparkle": true,
+    "accessories": [
+      "acc_paper",
+      "acc_pencil"
+    ],
+    "effects": [
+      "fx_star"
+    ],
+    "maxRadiusFromCenterPx": 27.5,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 150,
+        "keyPose": "Linha 1",
+        "bbox": [
+          14,
+          11,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 150,
+        "keyPose": "Traco",
+        "bbox": [
+          14,
+          11,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 150,
+        "keyPose": "Linha 2",
+        "bbox": [
+          14,
+          11,
+          51,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 150,
+        "keyPose": "Traco",
+        "bbox": [
+          14,
+          11,
+          51,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 150,
+        "keyPose": "Linha 3",
+        "bbox": [
+          14,
+          11,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 150,
+        "keyPose": "Traco",
+        "bbox": [
+          14,
+          11,
+          51,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 170,
+        "keyPose": "Linha 4",
+        "bbox": [
+          14,
+          11,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 240,
+        "keyPose": "Concluiu!",
+        "bbox": [
+          14,
+          10,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 160,
+        "keyPose": "Revisa",
+        "bbox": [
+          14,
+          11,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 150,
+        "keyPose": "Nova folha",
+        "bbox": [
+          14,
+          11,
+          50,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E04",
+    "slug": "e04_think",
+    "group": "E",
+    "batch": 3,
+    "title": "Pensar (Eureka!)",
+    "description": "Mao no queixo, olhar para cima ponderando com '?' ate acender a lampada dourada de ideia com sorriso brilhante.",
+    "loop": false,
+    "priority": 4,
+    "category": "temporary",
+    "frameCount": 10,
+    "totalDurationMs": 1860,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [
+      "fx_question",
+      "fx_idea"
+    ],
+    "maxRadiusFromCenterPx": 28.71,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 140,
+        "keyPose": "Base",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 180,
+        "keyPose": "Mao queixo",
+        "bbox": [
+          10,
+          9,
+          52,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 260,
+        "keyPose": "Reflete ?",
+        "bbox": [
+          10,
+          9,
+          52,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 240,
+        "keyPose": "Pondera",
+        "bbox": [
+          10,
+          9,
+          52,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 200,
+        "keyPose": "Quase la",
+        "bbox": [
+          10,
+          9,
+          52,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 180,
+        "keyPose": "Eureka!",
+        "bbox": [
+          10,
+          7,
+          55,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 220,
+        "keyPose": "Comemora",
+        "bbox": [
+          8,
+          7,
+          55,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 160,
+        "keyPose": "Pousa",
+        "bbox": [
+          10,
+          9,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 140,
+        "keyPose": "Pronto",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 140,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E05",
+    "slug": "e05_organize_tasks",
+    "group": "E",
+    "batch": 3,
+    "title": "Organizar Tarefas (Prancheta)",
+    "description": "Segurando prancheta de madeira com checklist, marcando itens em verde com o lapis e acenando positivamente.",
+    "loop": false,
+    "priority": 4,
+    "category": "temporary",
+    "frameCount": 10,
+    "totalDurationMs": 1780,
+    "usesV00eSparkle": true,
+    "accessories": [
+      "acc_clipboard",
+      "acc_pencil"
+    ],
+    "effects": [
+      "fx_star"
+    ],
+    "maxRadiusFromCenterPx": 26.24,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 170,
+        "keyPose": "Lista 0/3",
+        "bbox": [
+          14,
+          9,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 170,
+        "keyPose": "Marca 1",
+        "bbox": [
+          14,
+          10,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 160,
+        "keyPose": "Confere",
+        "bbox": [
+          14,
+          9,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 170,
+        "keyPose": "Marca 2",
+        "bbox": [
+          14,
+          10,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 160,
+        "keyPose": "Avanca",
+        "bbox": [
+          14,
+          9,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 180,
+        "keyPose": "Marca 3!",
+        "bbox": [
+          14,
+          10,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 220,
+        "keyPose": "Tudo pronto",
+        "bbox": [
+          14,
+          8,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 220,
+        "keyPose": "Brilha!",
+        "bbox": [
+          14,
+          9,
+          55,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 170,
+        "keyPose": "Guarda",
+        "bbox": [
+          14,
+          9,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 160,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E06",
+    "slug": "e06_computer",
+    "group": "E",
+    "batch": 3,
+    "title": "Trabalhar no Computador",
+    "description": "Digitacao ritmica alternando as duas patinhas no notebook com tela iluminada animada e olhar focado.",
+    "loop": true,
+    "priority": 3,
+    "category": "persistent",
+    "frameCount": 10,
+    "totalDurationMs": 1520,
+    "usesV00eSparkle": true,
+    "accessories": [
+      "acc_laptop"
+    ],
+    "effects": [],
+    "maxRadiusFromCenterPx": 27.5,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 140,
+        "keyPose": "Digita 1",
+        "bbox": [
+          13,
+          11,
+          51,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 140,
+        "keyPose": "Digita 2",
+        "bbox": [
+          13,
+          11,
+          51,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 150,
+        "keyPose": "Olha esq.",
+        "bbox": [
+          13,
+          11,
+          51,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 150,
+        "keyPose": "Inspira",
+        "bbox": [
+          13,
+          11,
+          51,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 150,
+        "keyPose": "Olha dir.",
+        "bbox": [
+          13,
+          11,
+          51,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 140,
+        "keyPose": "Digita 3",
+        "bbox": [
+          13,
+          11,
+          51,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 210,
+        "keyPose": "Compilou!",
+        "bbox": [
+          13,
+          11,
+          51,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 140,
+        "keyPose": "Digita 4",
+        "bbox": [
+          13,
+          11,
+          51,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 130,
+        "keyPose": "Pisca",
+        "bbox": [
+          13,
+          11,
+          51,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 170,
+        "keyPose": "Ciclo",
+        "bbox": [
+          13,
+          11,
+          51,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E07",
+    "slug": "e07_focus_hachimaki",
+    "group": "E",
+    "batch": 1,
+    "title": "Concentracao (Hachimaki)",
+    "description": "Modo foco profundo com faixa Hachimaki em camada independente, fitinhas esvoacantes, respiracao firme e olhar determinado.",
+    "loop": true,
+    "priority": 3,
+    "category": "persistent",
+    "frameCount": 10,
+    "totalDurationMs": 1820,
+    "usesV00eSparkle": false,
+    "accessories": [
+      "acc_hachimaki"
+    ],
+    "effects": [],
+    "maxRadiusFromCenterPx": 28.71,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 200,
+        "keyPose": "Base foco",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 190,
+        "keyPose": "Inspira",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 200,
+        "keyPose": "Fita vento",
+        "bbox": [
+          10,
+          6,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 220,
+        "keyPose": "Apice foco",
+        "bbox": [
+          10,
+          6,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 190,
+        "keyPose": "Expira",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 190,
+        "keyPose": "Firme",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 110,
+        "keyPose": "Pisca",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 170,
+        "keyPose": "Retoma",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 180,
+        "keyPose": "Fita vento",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 170,
+        "keyPose": "Ciclo",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "F01",
+    "slug": "f01_pet_affection",
+    "group": "F",
+    "batch": 1,
+    "title": "Receber Carinho",
+    "description": "Acolhimento afetuoso ao toque: leve squash de aconchego, olhos felizes em arco, bochechas rosadas, balanco doce e coracoes.",
+    "loop": false,
+    "priority": 7,
+    "category": "temporary",
+    "frameCount": 10,
+    "totalDurationMs": 1540,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [
+      "fx_heart"
+    ],
+    "maxRadiusFromCenterPx": 28.15,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 110,
+        "keyPose": "Toque",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 140,
+        "keyPose": "Acolhe",
+        "bbox": [
+          11,
+          10,
+          53,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 190,
+        "keyPose": "Balanca esq.",
+        "bbox": [
+          10,
+          10,
+          52,
+          61
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 160,
+        "keyPose": "Alegre",
+        "bbox": [
+          8,
+          9,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 190,
+        "keyPose": "Balanca dir.",
+        "bbox": [
+          12,
+          8,
+          54,
+          61
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 180,
+        "keyPose": "Coracoes",
+        "bbox": [
+          11,
+          8,
+          53,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 160,
+        "keyPose": "Sorriso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 160,
+        "keyPose": "Acalma",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 100,
+        "keyPose": "Pisca",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 150,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "F02",
+    "slug": "f02_wave",
+    "group": "F",
+    "batch": 2,
+    "title": "Acenar (Boas-vindas)",
+    "description": "Saudacao calorosa erguendo o braco direito em 3 acenos fluidos com leve inclinacao da cabeca e sorriso brilhante.",
+    "loop": false,
+    "priority": 6,
+    "category": "temporary",
+    "frameCount": 10,
+    "totalDurationMs": 1460,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [
+      "fx_star"
+    ],
+    "maxRadiusFromCenterPx": 25.93,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 120,
+        "keyPose": "Base",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 120,
+        "keyPose": "Ergue mao",
+        "bbox": [
+          10,
+          9,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 140,
+        "keyPose": "Aceno 1",
+        "bbox": [
+          10,
+          9,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 140,
+        "keyPose": "Aceno 2",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 140,
+        "keyPose": "Aceno 3",
+        "bbox": [
+          10,
+          9,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 140,
+        "keyPose": "Aceno 4",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 150,
+        "keyPose": "Sorriso",
+        "bbox": [
+          10,
+          9,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 140,
+        "keyPose": "Abaixa",
+        "bbox": [
+          10,
+          9,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 150,
+        "keyPose": "Solta",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 220,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "F03",
+    "slug": "f03_tap_react",
+    "group": "F",
+    "batch": 1,
+    "title": "Reagir ao Toque (Boing)",
+    "description": "Resposta elastica instantanea ao toque rapido: compressao -> pulinho surpreso -> risadinha simpatica.",
+    "loop": false,
+    "priority": 6,
+    "category": "temporary",
+    "frameCount": 8,
+    "totalDurationMs": 1020,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [
+      "fx_star"
+    ],
+    "maxRadiusFromCenterPx": 27.58,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 100,
+        "keyPose": "Boing!",
+        "bbox": [
+          7,
+          11,
+          57,
+          61
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 95,
+        "keyPose": "Impulso",
+        "bbox": [
+          8,
+          6,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 160,
+        "keyPose": "Risadinha",
+        "bbox": [
+          9,
+          6,
+          55,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 95,
+        "keyPose": "Desce",
+        "bbox": [
+          8,
+          8,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 130,
+        "keyPose": "Amortece",
+        "bbox": [
+          10,
+          11,
+          54,
+          61
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 140,
+        "keyPose": "Sorriso",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 140,
+        "keyPose": "Acalma",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 160,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "F04",
+    "slug": "f04_task_complete",
+    "group": "F",
+    "batch": 1,
+    "title": "Comemorar Tarefa Concluida",
+    "description": "Celebracao proporcional a uma tarefa/habito concluido: antecipacao, pulo alegre com punhos erguidos e estrelas douradas.",
+    "loop": false,
+    "priority": 8,
+    "category": "temporary",
+    "frameCount": 12,
+    "totalDurationMs": 1560,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [
+      "fx_star"
+    ],
+    "maxRadiusFromCenterPx": 29.71,
+    "dashboardCircleSafe": false,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 100,
+        "keyPose": "Base",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 115,
+        "keyPose": "Antecipacao",
+        "bbox": [
+          10,
+          11,
+          54,
+          61
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 85,
+        "keyPose": "Impulso",
+        "bbox": [
+          8,
+          6,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 140,
+        "keyPose": "Salto!",
+        "bbox": [
+          8,
+          5,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 170,
+        "keyPose": "Apice + estrelas",
+        "bbox": [
+          10,
+          4,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 100,
+        "keyPose": "Descida",
+        "bbox": [
+          9,
+          7,
+          55,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 130,
+        "keyPose": "Pousa",
+        "bbox": [
+          7,
+          11,
+          57,
+          61
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 140,
+        "keyPose": "Orgulhoso",
+        "bbox": [
+          8,
+          9,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 150,
+        "keyPose": "Mantem",
+        "bbox": [
+          8,
+          9,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 130,
+        "keyPose": "Relaxa",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 10,
+        "durationMs": 140,
+        "keyPose": "Sorriso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 11,
+        "durationMs": 160,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "F05",
+    "slug": "f05_dance",
+    "group": "F",
+    "batch": 4,
+    "title": "Dancar (Ritmo Alegre)",
+    "description": "Danca ritmica com passos laterais alternados, bracos em balanco oposto, olhos felizes, bochechas rosadas e estrelas.",
+    "loop": true,
+    "priority": 7,
+    "category": "temporary",
+    "frameCount": 12,
+    "totalDurationMs": 1560,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [
+      "fx_star",
+      "fx_confetti"
+    ],
+    "maxRadiusFromCenterPx": 28.85,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 135,
+        "keyPose": "Passo esq.",
+        "bbox": [
+          6,
+          9,
+          52,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 115,
+        "keyPose": "Groove",
+        "bbox": [
+          7,
+          10,
+          55,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 135,
+        "keyPose": "Pulo 1",
+        "bbox": [
+          9,
+          7,
+          55,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 135,
+        "keyPose": "Passo dir.",
+        "bbox": [
+          12,
+          9,
+          58,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 115,
+        "keyPose": "Groove",
+        "bbox": [
+          9,
+          10,
+          57,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 145,
+        "keyPose": "Confete!",
+        "bbox": [
+          8,
+          5,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 135,
+        "keyPose": "Passo esq. 2",
+        "bbox": [
+          8,
+          6,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 115,
+        "keyPose": "Balanca",
+        "bbox": [
+          9,
+          10,
+          55,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 140,
+        "keyPose": "Estrela!",
+        "bbox": [
+          8,
+          7,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 135,
+        "keyPose": "Passo dir. 2",
+        "bbox": [
+          8,
+          9,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 10,
+        "durationMs": 115,
+        "keyPose": "Groove",
+        "bbox": [
+          8,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 11,
+        "durationMs": 140,
+        "keyPose": "Ciclo",
+        "bbox": [
+          7,
+          9,
+          53,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "F06",
+    "slug": "f06_level_up",
+    "group": "F",
+    "batch": 4,
+    "title": "Celebrar Level-Up!",
+    "description": "Grande comemoracao de marco maximo: antecipacao profunda, salto duplo alto com olhos estrelados, explosao de confetes e pose triunfante.",
+    "loop": false,
+    "priority": 10,
+    "category": "temporary",
+    "frameCount": 16,
+    "totalDurationMs": 2120,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [
+      "fx_star",
+      "fx_confetti"
+    ],
+    "maxRadiusFromCenterPx": 30.44,
+    "dashboardCircleSafe": false,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 95,
+        "keyPose": "Base",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 110,
+        "keyPose": "Prepara",
+        "bbox": [
+          10,
+          11,
+          54,
+          61
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 140,
+        "keyPose": "Squash max",
+        "bbox": [
+          7,
+          12,
+          57,
+          61
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 90,
+        "keyPose": "Impulso!",
+        "bbox": [
+          8,
+          4,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 130,
+        "keyPose": "Salto 1",
+        "bbox": [
+          9,
+          4,
+          56,
+          59
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 175,
+        "keyPose": "Apice maximo!",
+        "bbox": [
+          8,
+          4,
+          56,
+          59
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 100,
+        "keyPose": "Desce 1",
+        "bbox": [
+          8,
+          5,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 130,
+        "keyPose": "Rebote",
+        "bbox": [
+          7,
+          5,
+          57,
+          61
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 110,
+        "keyPose": "Salto 2!",
+        "bbox": [
+          8,
+          4,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 165,
+        "keyPose": "Apice 2",
+        "bbox": [
+          8,
+          4,
+          56,
+          59
+        ]
+      },
+      {
+        "index": 10,
+        "durationMs": 100,
+        "keyPose": "Desce 2",
+        "bbox": [
+          9,
+          5,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 11,
+        "durationMs": 135,
+        "keyPose": "Pousa",
+        "bbox": [
+          8,
+          9,
+          56,
+          61
+        ]
+      },
+      {
+        "index": 12,
+        "durationMs": 220,
+        "keyPose": "Triunfo!",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 13,
+        "durationMs": 150,
+        "keyPose": "Orgulho",
+        "bbox": [
+          8,
+          9,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 14,
+        "durationMs": 130,
+        "keyPose": "Acalma",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 15,
+        "durationMs": 140,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T01",
+    "slug": "t01_stand_to_sit",
+    "group": "T",
+    "batch": 0,
+    "title": "Transicao: Em Pe -> Sentado",
+    "description": "Ponte fluida para iniciar leitura, estudo, computador ou sono sentado sem teletransporte.",
+    "loop": false,
+    "priority": 4,
+    "category": "transition",
+    "frameCount": 6,
+    "totalDurationMs": 760,
+    "usesV00eSparkle": false,
+    "accessories": [],
+    "effects": [],
+    "maxRadiusFromCenterPx": 27.5,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 110,
+        "keyPose": "Em pe",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 110,
+        "keyPose": "Abaixa",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 110,
+        "keyPose": "Recolhe",
+        "bbox": [
+          14,
+          11,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 120,
+        "keyPose": "Senta",
+        "bbox": [
+          14,
+          12,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 150,
+        "keyPose": "Amortece",
+        "bbox": [
+          14,
+          14,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 160,
+        "keyPose": "Sentado",
+        "bbox": [
+          14,
+          13,
+          50,
+          61
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T02",
+    "slug": "t02_sit_to_stand",
+    "group": "T",
+    "batch": 0,
+    "title": "Transicao: Sentado -> Em Pe",
+    "description": "Retorno natural da postura sentada para o repouso em pe.",
+    "loop": false,
+    "priority": 4,
+    "category": "transition",
+    "frameCount": 6,
+    "totalDurationMs": 760,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [],
+    "maxRadiusFromCenterPx": 27.5,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 120,
+        "keyPose": "Sentado",
+        "bbox": [
+          14,
+          13,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 120,
+        "keyPose": "Impulso",
+        "bbox": [
+          14,
+          15,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 110,
+        "keyPose": "Sobe",
+        "bbox": [
+          14,
+          12,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 120,
+        "keyPose": "Recolhe",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 130,
+        "keyPose": "Overshoot",
+        "bbox": [
+          10,
+          7,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 160,
+        "keyPose": "Em pe",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T03",
+    "slug": "t03_idle_to_focus",
+    "group": "T",
+    "batch": 0,
+    "title": "Transicao: Repouso -> Foco",
+    "description": "Sapinho levanta as patinhas, ajusta a faixa Hachimaki na testa e assume a base determinada de foco.",
+    "loop": false,
+    "priority": 5,
+    "category": "transition",
+    "frameCount": 8,
+    "totalDurationMs": 1080,
+    "usesV00eSparkle": false,
+    "accessories": [
+      "acc_hachimaki"
+    ],
+    "effects": [
+      "fx_star"
+    ],
+    "maxRadiusFromCenterPx": 28.71,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 120,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 120,
+        "keyPose": "Ergue maos",
+        "bbox": [
+          8,
+          9,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 140,
+        "keyPose": "Ajusta faixa",
+        "bbox": [
+          11,
+          6,
+          53,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 160,
+        "keyPose": "Amarra!",
+        "bbox": [
+          11,
+          7,
+          53,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 140,
+        "keyPose": "Firma base",
+        "bbox": [
+          7,
+          9,
+          57,
+          61
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 140,
+        "keyPose": "Pronto!",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 130,
+        "keyPose": "Estabiliza",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 130,
+        "keyPose": "Foco ativo",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T04",
+    "slug": "t04_focus_to_idle",
+    "group": "T",
+    "batch": 0,
+    "title": "Transicao: Foco -> Repouso",
+    "description": "Saida suave do modo foco removendo a faixa Hachimaki, soltando os ombros e sorrindo aliviado.",
+    "loop": false,
+    "priority": 4,
+    "category": "transition",
+    "frameCount": 7,
+    "totalDurationMs": 960,
+    "usesV00eSparkle": true,
+    "accessories": [
+      "acc_hachimaki"
+    ],
+    "effects": [],
+    "maxRadiusFromCenterPx": 28.71,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 130,
+        "keyPose": "Foco",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 130,
+        "keyPose": "Solta faixa",
+        "bbox": [
+          11,
+          7,
+          53,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 140,
+        "keyPose": "Retira",
+        "bbox": [
+          11,
+          6,
+          53,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 170,
+        "keyPose": "Alivio!",
+        "bbox": [
+          7,
+          9,
+          57,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 140,
+        "keyPose": "Relaxa",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 100,
+        "keyPose": "Pisca",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 150,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T05",
+    "slug": "t05_idle_to_sleep",
+    "group": "T",
+    "batch": 0,
+    "title": "Transicao: Repouso -> Sono",
+    "description": "Entrada natural em estado de descanso sentado com palpebras descendo gradualmente.",
+    "loop": false,
+    "priority": 4,
+    "category": "transition",
+    "frameCount": 7,
+    "totalDurationMs": 1140,
+    "usesV00eSparkle": false,
+    "accessories": [],
+    "effects": [
+      "fx_zzz"
+    ],
+    "maxRadiusFromCenterPx": 27.72,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 130,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 160,
+        "keyPose": "Sonolento",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 150,
+        "keyPose": "Abaixa",
+        "bbox": [
+          14,
+          10,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 160,
+        "keyPose": "Senta",
+        "bbox": [
+          14,
+          12,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 170,
+        "keyPose": "Fecha olhos",
+        "bbox": [
+          14,
+          14,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 180,
+        "keyPose": "Dorme",
+        "bbox": [
+          14,
+          15,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 190,
+        "keyPose": "Sono ativo",
+        "bbox": [
+          14,
+          10,
+          50,
+          61
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T06",
+    "slug": "t06_sleep_to_wake",
+    "group": "T",
+    "batch": 0,
+    "title": "Transicao: Sono -> Despertar",
+    "description": "Despertar suave evitando corte seco quando o usuario toca ou conclui tarefa enquanto o Sapinho dorme.",
+    "loop": false,
+    "priority": 5,
+    "category": "transition",
+    "frameCount": 7,
+    "totalDurationMs": 1020,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [],
+    "maxRadiusFromCenterPx": 27.5,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 160,
+        "keyPose": "Dormindo",
+        "bbox": [
+          14,
+          15,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 140,
+        "keyPose": "Abre olho",
+        "bbox": [
+          14,
+          14,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 130,
+        "keyPose": "Atento",
+        "bbox": [
+          7,
+          11,
+          57,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 140,
+        "keyPose": "Levanta",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 160,
+        "keyPose": "Pronto!",
+        "bbox": [
+          8,
+          8,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 140,
+        "keyPose": "Assenta",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 150,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T07",
+    "slug": "t07_idle_to_jump",
+    "group": "T",
+    "batch": 0,
+    "title": "Transicao: Repouso -> Salto",
+    "description": "Bloco de antecipacao e decolagem reutilizavel antes de saltos e comemoracoes.",
+    "loop": false,
+    "priority": 5,
+    "category": "transition",
+    "frameCount": 5,
+    "totalDurationMs": 520,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [],
+    "maxRadiusFromCenterPx": 29.44,
+    "dashboardCircleSafe": false,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 100,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 100,
+        "keyPose": "Desce",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 130,
+        "keyPose": "Antecipacao",
+        "bbox": [
+          7,
+          11,
+          57,
+          61
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 85,
+        "keyPose": "Impulso",
+        "bbox": [
+          8,
+          6,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 105,
+        "keyPose": "Decola",
+        "bbox": [
+          9,
+          4,
+          55,
+          59
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T08",
+    "slug": "t08_land_to_idle",
+    "group": "T",
+    "batch": 0,
+    "title": "Transicao: Aterrissagem -> Repouso",
+    "description": "Bloco reutilizavel de amortecimento pos-salto ate repouso natural.",
+    "loop": false,
+    "priority": 4,
+    "category": "transition",
+    "frameCount": 6,
+    "totalDurationMs": 700,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [],
+    "maxRadiusFromCenterPx": 27.58,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 90,
+        "keyPose": "Descida",
+        "bbox": [
+          8,
+          6,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 80,
+        "keyPose": "Contato",
+        "bbox": [
+          7,
+          8,
+          57,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 140,
+        "keyPose": "Squash",
+        "bbox": [
+          10,
+          11,
+          54,
+          61
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 120,
+        "keyPose": "Sobe",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 120,
+        "keyPose": "Overshoot",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 150,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T09",
+    "slug": "t09_idle_to_interact",
+    "group": "T",
+    "batch": 0,
+    "title": "Transicao: Repouso -> Interacao",
+    "description": "Resposta rapida de atencao positiva ao toque do usuario antes de carinho ou aceno.",
+    "loop": false,
+    "priority": 6,
+    "category": "transition",
+    "frameCount": 5,
+    "totalDurationMs": 560,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [
+      "fx_heart"
+    ],
+    "maxRadiusFromCenterPx": 25.93,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 90,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 95,
+        "keyPose": "Nota toque",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 120,
+        "keyPose": "Atento!",
+        "bbox": [
+          8,
+          8,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 145,
+        "keyPose": "Sorri",
+        "bbox": [
+          8,
+          9,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 110,
+        "keyPose": "Engajado",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T10",
+    "slug": "t10_celebrate_to_idle",
+    "group": "T",
+    "batch": 0,
+    "title": "Transicao: Comemoracao -> Repouso",
+    "description": "Desaceleracao graciosa apos comemoracoes de tarefa ou Level-Up, evitando corte brusco para idle.",
+    "loop": false,
+    "priority": 5,
+    "category": "transition",
+    "frameCount": 7,
+    "totalDurationMs": 960,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [
+      "fx_star"
+    ],
+    "maxRadiusFromCenterPx": 27.1,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 150,
+        "keyPose": "Triunfo",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 130,
+        "keyPose": "Abaixa",
+        "bbox": [
+          9,
+          9,
+          55,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 130,
+        "keyPose": "Sorri",
+        "bbox": [
+          8,
+          9,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 140,
+        "keyPose": "Relaxa",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 150,
+        "keyPose": "Satisfeito",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 100,
+        "keyPose": "Pisca",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 160,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  }
+]

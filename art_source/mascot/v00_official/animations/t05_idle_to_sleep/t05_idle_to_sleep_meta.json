@@ -1,0 +1,99 @@
+{
+  "id": "T05",
+  "slug": "t05_idle_to_sleep",
+  "group": "T",
+  "batch": 0,
+  "title": "Transicao: Repouso -> Sono",
+  "description": "Entrada natural em estado de descanso sentado com palpebras descendo gradualmente.",
+  "loop": false,
+  "priority": 4,
+  "category": "transition",
+  "frameCount": 7,
+  "totalDurationMs": 1140,
+  "usesV00eSparkle": false,
+  "accessories": [],
+  "effects": [
+    "fx_zzz"
+  ],
+  "maxRadiusFromCenterPx": 27.72,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 130,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 160,
+      "keyPose": "Sonolento",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 150,
+      "keyPose": "Abaixa",
+      "bbox": [
+        14,
+        10,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 160,
+      "keyPose": "Senta",
+      "bbox": [
+        14,
+        12,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 170,
+      "keyPose": "Fecha olhos",
+      "bbox": [
+        14,
+        14,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 180,
+      "keyPose": "Dorme",
+      "bbox": [
+        14,
+        15,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 190,
+      "keyPose": "Sono ativo",
+      "bbox": [
+        14,
+        10,
+        50,
+        61
+      ]
+    }
+  ]
+}

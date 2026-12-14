@@ -1,0 +1,75 @@
+{
+  "id": "T07",
+  "slug": "t07_idle_to_jump",
+  "group": "T",
+  "batch": 0,
+  "title": "Transicao: Repouso -> Salto",
+  "description": "Bloco de antecipacao e decolagem reutilizavel antes de saltos e comemoracoes.",
+  "loop": false,
+  "priority": 5,
+  "category": "transition",
+  "frameCount": 5,
+  "totalDurationMs": 520,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [],
+  "maxRadiusFromCenterPx": 29.44,
+  "dashboardCircleSafe": false,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 100,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 100,
+      "keyPose": "Desce",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 130,
+      "keyPose": "Antecipacao",
+      "bbox": [
+        7,
+        11,
+        57,
+        61
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 85,
+      "keyPose": "Impulso",
+      "bbox": [
+        8,
+        6,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 105,
+      "keyPose": "Decola",
+      "bbox": [
+        9,
+        4,
+        55,
+        59
+      ]
+    }
+  ]
+}

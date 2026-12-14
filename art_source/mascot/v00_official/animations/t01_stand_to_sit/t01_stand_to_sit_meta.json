@@ -1,0 +1,86 @@
+{
+  "id": "T01",
+  "slug": "t01_stand_to_sit",
+  "group": "T",
+  "batch": 0,
+  "title": "Transicao: Em Pe -> Sentado",
+  "description": "Ponte fluida para iniciar leitura, estudo, computador ou sono sentado sem teletransporte.",
+  "loop": false,
+  "priority": 4,
+  "category": "transition",
+  "frameCount": 6,
+  "totalDurationMs": 760,
+  "usesV00eSparkle": false,
+  "accessories": [],
+  "effects": [],
+  "maxRadiusFromCenterPx": 27.5,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 110,
+      "keyPose": "Em pe",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 110,
+      "keyPose": "Abaixa",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 110,
+      "keyPose": "Recolhe",
+      "bbox": [
+        14,
+        11,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 120,
+      "keyPose": "Senta",
+      "bbox": [
+        14,
+        12,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 150,
+      "keyPose": "Amortece",
+      "bbox": [
+        14,
+        14,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 160,
+      "keyPose": "Sentado",
+      "bbox": [
+        14,
+        13,
+        50,
+        61
+      ]
+    }
+  ]
+}

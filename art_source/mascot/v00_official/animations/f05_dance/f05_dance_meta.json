@@ -1,0 +1,155 @@
+{
+  "id": "F05",
+  "slug": "f05_dance",
+  "group": "F",
+  "batch": 4,
+  "title": "Dancar (Ritmo Alegre)",
+  "description": "Danca ritmica com passos laterais alternados, bracos em balanco oposto, olhos felizes, bochechas rosadas e estrelas.",
+  "loop": true,
+  "priority": 7,
+  "category": "temporary",
+  "frameCount": 12,
+  "totalDurationMs": 1560,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [
+    "fx_star",
+    "fx_confetti"
+  ],
+  "maxRadiusFromCenterPx": 28.85,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 135,
+      "keyPose": "Passo esq.",
+      "bbox": [
+        6,
+        9,
+        52,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 115,
+      "keyPose": "Groove",
+      "bbox": [
+        7,
+        10,
+        55,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 135,
+      "keyPose": "Pulo 1",
+      "bbox": [
+        9,
+        7,
+        55,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 135,
+      "keyPose": "Passo dir.",
+      "bbox": [
+        12,
+        9,
+        58,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 115,
+      "keyPose": "Groove",
+      "bbox": [
+        9,
+        10,
+        57,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 145,
+      "keyPose": "Confete!",
+      "bbox": [
+        8,
+        5,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 135,
+      "keyPose": "Passo esq. 2",
+      "bbox": [
+        8,
+        6,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 115,
+      "keyPose": "Balanca",
+      "bbox": [
+        9,
+        10,
+        55,
+        60
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 140,
+      "keyPose": "Estrela!",
+      "bbox": [
+        8,
+        7,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 135,
+      "keyPose": "Passo dir. 2",
+      "bbox": [
+        8,
+        9,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 10,
+      "durationMs": 115,
+      "keyPose": "Groove",
+      "bbox": [
+        8,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 11,
+      "durationMs": 140,
+      "keyPose": "Ciclo",
+      "bbox": [
+        7,
+        9,
+        53,
+        60
+      ]
+    }
+  ]
+}

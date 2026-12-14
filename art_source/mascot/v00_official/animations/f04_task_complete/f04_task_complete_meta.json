@@ -1,0 +1,154 @@
+{
+  "id": "F04",
+  "slug": "f04_task_complete",
+  "group": "F",
+  "batch": 1,
+  "title": "Comemorar Tarefa Concluida",
+  "description": "Celebracao proporcional a uma tarefa/habito concluido: antecipacao, pulo alegre com punhos erguidos e estrelas douradas.",
+  "loop": false,
+  "priority": 8,
+  "category": "temporary",
+  "frameCount": 12,
+  "totalDurationMs": 1560,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [
+    "fx_star"
+  ],
+  "maxRadiusFromCenterPx": 29.71,
+  "dashboardCircleSafe": false,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 100,
+      "keyPose": "Base",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 115,
+      "keyPose": "Antecipacao",
+      "bbox": [
+        10,
+        11,
+        54,
+        61
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 85,
+      "keyPose": "Impulso",
+      "bbox": [
+        8,
+        6,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 140,
+      "keyPose": "Salto!",
+      "bbox": [
+        8,
+        5,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 170,
+      "keyPose": "Apice + estrelas",
+      "bbox": [
+        10,
+        4,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 100,
+      "keyPose": "Descida",
+      "bbox": [
+        9,
+        7,
+        55,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 130,
+      "keyPose": "Pousa",
+      "bbox": [
+        7,
+        11,
+        57,
+        61
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 140,
+      "keyPose": "Orgulhoso",
+      "bbox": [
+        8,
+        9,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 150,
+      "keyPose": "Mantem",
+      "bbox": [
+        8,
+        9,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 130,
+      "keyPose": "Relaxa",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 10,
+      "durationMs": 140,
+      "keyPose": "Sorriso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 11,
+      "durationMs": 160,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

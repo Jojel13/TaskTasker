@@ -1,0 +1,97 @@
+{
+  "id": "A03",
+  "slug": "a03_blink_double",
+  "group": "A",
+  "batch": 1,
+  "title": "Piscada Dupla",
+  "description": "Duas piscadas rapidas seguidas com ritmo natural assimetrico.",
+  "loop": false,
+  "priority": 1,
+  "category": "micro",
+  "frameCount": 7,
+  "totalDurationMs": 790,
+  "usesV00eSparkle": false,
+  "accessories": [],
+  "effects": [],
+  "maxRadiusFromCenterPx": 25.93,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 100,
+      "keyPose": "Aberto",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 65,
+      "keyPose": "",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 85,
+      "keyPose": "Piscada 1",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 130,
+      "keyPose": "Abre",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 65,
+      "keyPose": "",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 115,
+      "keyPose": "Piscada 2",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 230,
+      "keyPose": "Retorno",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

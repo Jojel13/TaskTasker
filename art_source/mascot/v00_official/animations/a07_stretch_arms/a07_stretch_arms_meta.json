@@ -1,0 +1,130 @@
+{
+  "id": "A07",
+  "slug": "a07_stretch_arms",
+  "group": "A",
+  "batch": 2,
+  "title": "Espreguicar-se",
+  "description": "Antecipacao em leve agachamento seguida de alongamento completo dos bracos para o alto e queda suave relaxada.",
+  "loop": false,
+  "priority": 3,
+  "category": "temporary",
+  "frameCount": 10,
+  "totalDurationMs": 1840,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [],
+  "maxRadiusFromCenterPx": 26.95,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 150,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 140,
+      "keyPose": "Antecipacao",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 130,
+      "keyPose": "Sobe bracos",
+      "bbox": [
+        8,
+        8,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 260,
+      "keyPose": "Alongando",
+      "bbox": [
+        10,
+        7,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 340,
+      "keyPose": "Apice stretch",
+      "bbox": [
+        10,
+        7,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 180,
+      "keyPose": "Solta",
+      "bbox": [
+        9,
+        8,
+        55,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 160,
+      "keyPose": "Abre bracos",
+      "bbox": [
+        7,
+        9,
+        57,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 150,
+      "keyPose": "Relaxa",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 110,
+      "keyPose": "",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 220,
+      "keyPose": "Retorno",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

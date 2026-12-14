@@ -1,0 +1,130 @@
+{
+  "id": "A06",
+  "slug": "a06_yawn",
+  "group": "A",
+  "batch": 2,
+  "title": "Bocejar",
+  "description": "Bocejo acolhedor com inspiracao profunda, boca bem aberta, olhos cerrados, patinha perto do rosto e relaxamento lento.",
+  "loop": false,
+  "priority": 3,
+  "category": "temporary",
+  "frameCount": 10,
+  "totalDurationMs": 1920,
+  "usesV00eSparkle": false,
+  "accessories": [],
+  "effects": [],
+  "maxRadiusFromCenterPx": 26.66,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 160,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 150,
+      "keyPose": "Inicia",
+      "bbox": [
+        14,
+        8,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 220,
+      "keyPose": "Abre boca",
+      "bbox": [
+        11,
+        8,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 380,
+      "keyPose": "Apice bocejo",
+      "bbox": [
+        11,
+        7,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 240,
+      "keyPose": "Mantem",
+      "bbox": [
+        11,
+        8,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 170,
+      "keyPose": "Fecha",
+      "bbox": [
+        14,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 220,
+      "keyPose": "Suspiro",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 140,
+      "keyPose": "Sonolento",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 100,
+      "keyPose": "Pisca",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 140,
+      "keyPose": "Retorno",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

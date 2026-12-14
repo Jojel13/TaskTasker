@@ -1,0 +1,64 @@
+{
+  "id": "A02",
+  "slug": "a02_blink_single",
+  "group": "A",
+  "batch": 1,
+  "title": "Piscada Simples",
+  "description": "Piscada natural em 3 estagios recuperada do GIF legado (aberto -> meia palpebra -> fechado -> aberto).",
+  "loop": false,
+  "priority": 1,
+  "category": "micro",
+  "frameCount": 4,
+  "totalDurationMs": 480,
+  "usesV00eSparkle": false,
+  "accessories": [],
+  "effects": [],
+  "maxRadiusFromCenterPx": 25.93,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 120,
+      "keyPose": "Aberto",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 75,
+      "keyPose": "Meia palpebra",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 115,
+      "keyPose": "Fechado",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 170,
+      "keyPose": "Retorno",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

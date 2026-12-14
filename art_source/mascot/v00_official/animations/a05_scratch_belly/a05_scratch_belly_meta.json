@@ -1,0 +1,130 @@
+{
+  "id": "A05",
+  "slug": "a05_scratch_belly",
+  "group": "A",
+  "batch": 1,
+  "title": "Cocar a Barriga",
+  "description": "Evolucao direta do gesto classico do V00: braco esquerdo dobra sobre a barriga em 3 ciclos ritmicos com expressao satisfeita.",
+  "loop": false,
+  "priority": 3,
+  "category": "micro",
+  "frameCount": 10,
+  "totalDurationMs": 1460,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [],
+  "maxRadiusFromCenterPx": 25.93,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 160,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 120,
+      "keyPose": "Levanta mao",
+      "bbox": [
+        14,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 140,
+      "keyPose": "Coca baixo",
+      "bbox": [
+        13,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 130,
+      "keyPose": "Coca alto",
+      "bbox": [
+        13,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 140,
+      "keyPose": "Coca baixo",
+      "bbox": [
+        13,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 130,
+      "keyPose": "Coca alto",
+      "bbox": [
+        13,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 150,
+      "keyPose": "Satisfeito",
+      "bbox": [
+        13,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 150,
+      "keyPose": "",
+      "bbox": [
+        13,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 140,
+      "keyPose": "Solta",
+      "bbox": [
+        14,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 200,
+      "keyPose": "Retorno",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

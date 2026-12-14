@@ -1,0 +1,130 @@
+{
+  "id": "A04",
+  "slug": "a04_look_around",
+  "group": "A",
+  "batch": 1,
+  "title": "Olhar para os Lados",
+  "description": "Exploracao curiosa esquerda -> centro -> direita com leve deslocamento de cabeca e piscada de retorno.",
+  "loop": false,
+  "priority": 2,
+  "category": "micro",
+  "frameCount": 10,
+  "totalDurationMs": 1980,
+  "usesV00eSparkle": false,
+  "accessories": [],
+  "effects": [],
+  "maxRadiusFromCenterPx": 25.93,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 180,
+      "keyPose": "Centro",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 160,
+      "keyPose": "Olha esq.",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 420,
+      "keyPose": "Mantem esq.",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 180,
+      "keyPose": "Centro",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 160,
+      "keyPose": "Olha dir.",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 400,
+      "keyPose": "Mantem dir.",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 160,
+      "keyPose": "",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 75,
+      "keyPose": "Pisca",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 95,
+      "keyPose": "",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 150,
+      "keyPose": "Retorno",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

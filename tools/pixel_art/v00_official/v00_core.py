@@ -230,10 +230,16 @@ def _extract_parts() -> dict[str, Image.Image]:
                 tr_px[lx - 1, y] = C_BLACK
             if tr_px[rx, y] != C_BLACK:
                 tr_px[rx + 1, y] = C_BLACK
-    # Seal top shoulders of torso (y=30..31) smoothly under neck
-    for x in range(21, 43):
-        if tr_px[x, 30][3] == 0:
-            tr_px[x, 30] = C_SHADE_DEEP
+    # Seal top shoulders & extend neck bridge 2 rows upward (y=28..30) so head_dy=-1/-2 NEVER creates a neck slit!
+    for y in (28, 29, 30):
+        lx, rx = (22, 41) if y == 28 else (21, 42)
+        if tr_px[lx - 1, y][3] == 0:
+            tr_px[lx - 1, y] = C_BLACK
+        if tr_px[rx + 1, y][3] == 0:
+            tr_px[rx + 1, y] = C_BLACK
+        for x in range(lx, rx + 1):
+            if tr_px[x, y][3] == 0:
+                tr_px[x, y] = C_SHADE_DEEP if y >= 29 else C_SKIN_BASE
 
     _CACHED_PARTS = {
         "shadow": shadow,
@@ -288,8 +294,15 @@ def _paint_outlined_capsule(
     hi_color: tuple[int, int, int, int] = C_SKIN_HI,
     shade_color: tuple[int, int, int, int] = C_SKIN_DARK,
     outline: tuple[int, int, int, int] = C_BLACK,
+    paw_tip: bool = False,
+    open_shoulder: bool = False,
 ) -> None:
-    """Draw a pixel-art chubby limb following a polyline with crisp 1px black outline."""
+    """Draw a pixel-art chubby limb following a polyline with crisp 1px black outline.
+
+    When `paw_tip=True`, adds subtle 3-lobe rounded frog fingers at the tip matching
+    canonical V00-B's charming hands. When `open_shoulder=True`, leaves the inner
+    shoulder seam open so `arms_in_front` blends smoothly into the torso!
+    """
     mask: set[tuple[int, int]] = set()
     for i in range(len(pts) - 1):
         x0, y0 = pts[i]
@@ -305,18 +318,33 @@ def _paint_outlined_capsule(
                     if (px_i - cx) ** 2 + (py - cy) ** 2 <= radius * radius:
                         if 1 <= px_i < CANVAS_W - 1 and 1 <= py < CANVAS_H - 1:
                             mask.add((px_i, py))
+    if paw_tip and len(pts) >= 2:
+        tx, ty = pts[-1]
+        dx = tx - pts[-2][0]
+        dy = ty - pts[-2][1]
+        mag = max(1.0, math.hypot(dx, dy))
+        ux, uy = dx / mag, dy / mag
+        px_u, py_u = -uy, ux
+        # 3 cute tiny rounded frog finger tips extending 1-2px beyond wrist
+        for side_off in (-1.6, 0.0, 1.6):
+            fx = int(round(tx + ux * 2.0 + px_u * side_off))
+            fy = int(round(ty + uy * 2.0 + py_u * side_off))
+            if 2 <= fx < CANVAS_W - 2 and 2 <= fy < CANVAS_H - 2:
+                mask.add((fx, fy))
     if not mask:
         return
     px = im.load()
-    # Outline (4-neighbor border outside mask)
+    sx0, sy0 = pts[0]
     border: set[tuple[int, int]] = set()
     for x, y in mask:
         for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
             if (nx, ny) not in mask and 0 <= nx < CANVAS_W and 0 <= ny < CANVAS_H:
+                # Blend shoulder seam softly when arm overlaps front of torso
+                if open_shoulder and nx <= sx0 and abs(ny - sy0) <= 3:
+                    continue
                 border.add((nx, ny))
     for x, y in border:
         px[x, y] = outline
-    # Fill with top-left highlight & bottom-right shade matching V00-B lighting!
     for x, y in mask:
         if (x, y - 1) not in mask and (x - 1, y) not in mask:
             px[x, y] = hi_color
@@ -338,56 +366,58 @@ def draw_articulated_arm(
         base = parts["left_arm"] if side == "left" else parts["right_arm"]
         return shift_img(base, shoulder_dx, shoulder_dy)
 
-    # Author poses on the RIGHT side (`x > 31`), then mirror cleanly for LEFT side!
     im = Image.new("RGBA", (CANVAS_W, CANVAS_H), C_TRANS)
-    sx, sy = 44, 34  # natural right shoulder pivot of V00-B
+    sx, sy = 44, 34
 
     if pose == "down_out":
-        _paint_outlined_capsule(im, [(sx, sy), (48, 39), (51, 45)], 2.8)
+        _paint_outlined_capsule(im, [(sx, sy), (48, 39), (50, 44)], 2.6, paw_tip=True)
     elif pose == "out_wide":
-        _paint_outlined_capsule(im, [(sx, sy), (50, 36), (55, 38)], 2.6)
+        _paint_outlined_capsule(im, [(sx, sy), (49, 36), (53, 37)], 2.5, paw_tip=True)
     elif pose == "up_mid":
-        _paint_outlined_capsule(im, [(sx, sy), (50, 31), (54, 26)], 2.6)
+        _paint_outlined_capsule(im, [(sx, sy), (49, 31), (52, 26)], 2.5, paw_tip=True)
     elif pose == "up_high":
-        _paint_outlined_capsule(im, [(sx, sy - 1), (50, 27), (53, 19)], 2.6)
+        _paint_outlined_capsule(im, [(sx, sy - 1), (49, 27), (51, 20)], 2.5, paw_tip=True)
     elif pose == "wave_1":
-        _paint_outlined_capsule(im, [(sx, sy - 1), (50, 30), (54, 21)], 2.6)
+        _paint_outlined_capsule(im, [(sx, sy - 1), (49, 29), (52, 22)], 2.5, paw_tip=True)
     elif pose == "wave_2":
-        _paint_outlined_capsule(im, [(sx, sy - 1), (49, 29), (51, 18)], 2.6)
+        _paint_outlined_capsule(im, [(sx, sy - 1), (48, 28), (50, 19)], 2.5, paw_tip=True)
     elif pose == "stretch_up":
-        _paint_outlined_capsule(im, [(sx - 1, sy - 2), (48, 24), (47, 13)], 2.5)
+        _paint_outlined_capsule(im, [(sx, sy - 1), (50, 25), (49, 15)], 2.4, paw_tip=True)
+    elif pose == "tie_band":
+        _paint_outlined_capsule(im, [(sx, sy - 1), (49, 25), (46, 13)], 2.4, paw_tip=True)
     elif pose == "celebrate_1":
-        _paint_outlined_capsule(im, [(sx, sy - 1), (51, 28), (55, 19)], 2.7)
+        _paint_outlined_capsule(im, [(sx, sy - 1), (50, 28), (52, 20)], 2.5, paw_tip=True)
     elif pose == "celebrate_2":
-        _paint_outlined_capsule(im, [(sx, sy - 2), (49, 25), (52, 15)], 2.7)
+        _paint_outlined_capsule(im, [(sx, sy - 2), (49, 25), (50, 17)], 2.5, paw_tip=True)
     elif pose == "belly_low":
-        _paint_outlined_capsule(im, [(sx, sy), (47, 40), (39, 43)], 2.6)
+        _paint_outlined_capsule(im, [(sx, sy), (47, 40), (39, 43)], 2.5, open_shoulder=True)
     elif pose == "belly_high":
-        _paint_outlined_capsule(im, [(sx, sy), (47, 38), (38, 39)], 2.6)
+        _paint_outlined_capsule(im, [(sx, sy), (47, 38), (38, 39)], 2.5, open_shoulder=True)
     elif pose == "chin_think":
-        _paint_outlined_capsule(im, [(sx, sy), (48, 34), (40, 27)], 2.5)
+        _paint_outlined_capsule(im, [(sx, sy), (48, 34), (40, 27)], 2.4, open_shoulder=True)
     elif pose == "cheek_hug":
-        _paint_outlined_capsule(im, [(sx, sy), (49, 32), (45, 24)], 2.5)
+        _paint_outlined_capsule(im, [(sx, sy), (49, 32), (45, 24)], 2.4, open_shoulder=True)
     elif pose == "forward_hold":
-        _paint_outlined_capsule(im, [(sx, sy), (46, 39), (41, 41)], 2.6)
+        _paint_outlined_capsule(im, [(sx, sy), (46, 39), (41, 41)], 2.5, open_shoulder=True)
     elif pose == "typing_1":
-        _paint_outlined_capsule(im, [(sx, sy + 1), (47, 41), (41, 44)], 2.4)
+        _paint_outlined_capsule(im, [(sx, sy + 1), (47, 41), (41, 44)], 2.4, open_shoulder=True)
     elif pose == "typing_2":
-        _paint_outlined_capsule(im, [(sx, sy + 1), (47, 40), (41, 42)], 2.4)
+        _paint_outlined_capsule(im, [(sx, sy + 1), (47, 40), (41, 42)], 2.4, open_shoulder=True)
     elif pose == "writing_1":
-        _paint_outlined_capsule(im, [(sx, sy + 1), (46, 40), (39, 43)], 2.5)
+        _paint_outlined_capsule(im, [(sx, sy + 1), (46, 40), (39, 43)], 2.4, open_shoulder=True)
     elif pose == "writing_2":
-        _paint_outlined_capsule(im, [(sx, sy + 1), (46, 40), (42, 42)], 2.5)
+        _paint_outlined_capsule(im, [(sx, sy + 1), (46, 40), (42, 42)], 2.4, open_shoulder=True)
     elif pose == "seated_front":
-        _paint_outlined_capsule(im, [(sx - 1, sy + 3), (45, 44), (39, 51)], 2.5)
+        # Rests neatly on lap/thighs at y=46..47 with clean gap above splayed feet!
+        _paint_outlined_capsule(im, [(sx - 1, sy + 2), (45, 42), (39, 46)], 2.4, open_shoulder=True)
     elif pose == "sleep_tuck":
-        _paint_outlined_capsule(im, [(sx - 1, sy + 2), (45, 42), (39, 45)], 2.6)
+        _paint_outlined_capsule(im, [(sx - 1, sy + 2), (45, 41), (39, 44)], 2.5, open_shoulder=True)
     elif pose == "walk_fwd":
-        _paint_outlined_capsule(im, [(sx - 1, sy), (46, 39), (44, 46)], 2.7)
+        _paint_outlined_capsule(im, [(sx - 1, sy), (46, 39), (44, 45)], 2.6, paw_tip=True)
     elif pose == "walk_back":
-        _paint_outlined_capsule(im, [(sx + 1, sy), (49, 38), (52, 44)], 2.6)
+        _paint_outlined_capsule(im, [(sx + 1, sy), (49, 38), (51, 43)], 2.5, paw_tip=True)
     elif pose == "hug_self":
-        _paint_outlined_capsule(im, [(sx, sy), (46, 39), (35, 40)], 2.6)
+        _paint_outlined_capsule(im, [(sx, sy), (46, 39), (35, 40)], 2.5, open_shoulder=True)
     else:
         base = parts["left_arm"] if side == "left" else parts["right_arm"]
         return shift_img(base, shoulder_dx, shoulder_dy)
@@ -473,8 +503,9 @@ def apply_face_expression(
     face = Image.new("RGBA", (CANVAS_W, CANVAS_H), C_TRANS)
     fpx = face.load()
 
-    # Clear V00-B's default eyes (y=11..17) and mouth (y=22..24) into clean skin when replacing
-    if eyes != "open":
+    # Clear V00-B's default eyes (y=11..17) ONLY when replacing with a different eye shape
+    # CRITICAL P0-1 FIX: preserve V00-B's exact canonical eyes for BOTH "open" AND "sparkle"!
+    if eyes not in ("open", "sparkle"):
         # Fill inside eye sockets with V00-B pistachio green while keeping upper domes intact
         for y in range(11, 18):
             for x in range(21, 29):
@@ -531,16 +562,16 @@ def apply_face_expression(
         pw = 2 if wide else 3
         ph = 3 if wide else 4
         if wide:
-            px0 = x0 + 2 + max(-1, min(1, pupil_dx))
+            # Clean rounded 3x3 black pupil with centered 1x1 white catchlight (NEVER L-shaped!)
+            px0 = x0 + 1 + max(-1, min(1, pupil_dx))
             py0 = 13 + max(-1, min(1, pupil_dy))
+            pw, ph = 3, 3
         for y in range(py0, min(17, py0 + ph)):
             for x in range(px0, min(x0 + 6, px0 + pw)):
                 fpx[x, y] = C_BLACK
         if sparkle and pw >= 3 and py0 + 1 < 17:
             # Strict centered 1x1 catchlight surrounded on all 4 sides by black!
             fpx[px0 + 1, py0 + 1] = C_WHITE
-        elif sparkle and wide:
-            fpx[px0, py0] = C_WHITE
 
         # Optional expressive eyebrow slant
         if brow_slant != 0:
@@ -604,14 +635,16 @@ def apply_face_expression(
         _draw_open_socket("left", pupil_dx=0, sparkle=True)
         _draw_open_socket("right", pupil_dx=0, lid_drop=1, sparkle=True)
     elif eyes == "confused":
-        _draw_open_socket("left", pupil_dx=-1, lid_drop=1)
-        _draw_open_socket("right", pupil_dx=1, wide=True)
+        # Coherent gaze toward right '?' with cute asymmetric brow (never wall-eyed!)
+        _draw_open_socket("left", pupil_dx=0, lid_drop=1)
+        _draw_open_socket("right", pupil_dx=1, wide=True, sparkle=True)
     elif eyes == "worried":
         _draw_open_socket("left", pupil_dy=1, brow_slant=-1)
         _draw_open_socket("right", pupil_dy=1, brow_slant=-1)
     elif eyes == "focused":
-        _draw_open_socket("left", lid_drop=2, brow_slant=1)
-        _draw_open_socket("right", lid_drop=2, brow_slant=1)
+        # Cute determined eyes: gentle 1px upper lid + clear white sclera + V00-E sparkle!
+        _draw_open_socket("left", lid_drop=1, brow_slant=1, sparkle=True)
+        _draw_open_socket("right", lid_drop=1, brow_slant=1, sparkle=True)
     elif eyes == "sleepy":
         _draw_open_socket("left", lid_drop=3)
         _draw_open_socket("right", lid_drop=3)
@@ -678,15 +711,17 @@ def apply_face_expression(
         for x in range(29, 35):
             fpx[x, 23] = C_BLACK
     elif mouth == "sleepy_o":
+        # Soft serene resting mouth (subtle closed-lip 'u' instead of bright pink dot)
         for x, y in [(30, 23), (31, 24), (32, 24), (33, 23)]:
             fpx[x, y] = C_BLACK
-        fpx[31, 23] = C_MOUTH_PINK
-        fpx[32, 23] = C_MOUTH_PINK
+        fpx[31, 23] = C_SHADE_DEEP
+        fpx[32, 23] = C_SHADE_DEEP
     elif mouth == "shy_w":
         for x, y in [(28, 22), (29, 23), (30, 23), (31, 22), (32, 22), (33, 23), (34, 23), (35, 22)]:
             fpx[x, y] = C_BLACK
     elif mouth == "determined":
-        for x, y in [(28, 23), (29, 22), (30, 22), (31, 22), (32, 22), (33, 22), (34, 22), (35, 23)]:
+        # Confident cute closed smirk (never angry frown!)
+        for x, y in [(29, 22), (30, 23), (31, 23), (32, 23), (33, 23), (34, 22)]:
             fpx[x, y] = C_BLACK
     elif mouth == "cheeky_v":
         for x, y in [(27, 22), (28, 22), (29, 23), (30, 24), (31, 24), (32, 24), (33, 23), (34, 22), (35, 21)]:
@@ -835,9 +870,9 @@ def compose_v00_pose(
     torso = deform_torso(parts["torso"], breath=breath, squash=squash)
     feet_im = draw_articulated_feet(feet, dx=body_dx, dy=total_dy + feet_dy)
 
-    # Head drops cleanly with squash so neck stays joined!
+    # Head drops cleanly with squash and clamps upward lift to -1 so neck NEVER detaches!
     eff_head_dx = body_dx + head_dx
-    eff_head_dy = total_dy + head_dy + squash
+    eff_head_dy = total_dy + max(-1, head_dy) + squash
     head_base, face_raw = apply_face_expression(
         parts["head"],
         eyes=eyes,
@@ -878,24 +913,23 @@ def compose_lying_pose(
 ) -> list[Image.Image]:
     """Custom curled/lying resting posture (for D04 Dormir Deitado & D05 Sonhar).
 
-    Uses V00-B's exact head pixels tilted low on the ground + cozy curled pistachio body
-    so the Sapinho genuinely lies down peacefully instead of standing with eyes shut!
+    Uses V00-B's exact head pixels centered snugly (`dx=-4, dy=19`) blended smoothly
+    into a cozy curled frog back with hind-thigh fold, 3-toed tucked rear foot, and
+    two soft front paws pillowing the chin!
     """
     parts = _extract_parts()
-    shadow = draw_ground_shadow(width_scale=1.35, dx=0, dy=1)
+    shadow = draw_ground_shadow(width_scale=1.28, dx=1, dy=1)
 
     body = Image.new("RGBA", (CANVAS_W, CANVAS_H), C_TRANS)
     px = body.load()
 
-    # Cozy horizontal curled back/belly resting low at y=38..56, x=14..52
-    bh = breath  # 0 or 1 expands back gently up 1px
-    cx, cy = 35.0, 47.0 - bh * 0.5
-    rx, ry = 16.0, 8.5 + bh * 0.6
+    bh = breath  # 0 or 1 expands curled back gently up 1px
+    # Cozy curled frog back + folded haunch (x=24..51, y=34..54)
     mask: set[tuple[int, int]] = set()
-    for y in range(36, 57):
-        for x in range(16, 54):
-            nx = (x - cx) / rx
-            ny = (y - cy) / ry
+    for y in range(34 - bh, 55):
+        for x in range(22, 52):
+            nx = (x - 36.5) / 14.5
+            ny = (y - (44.5 - bh * 0.5)) / (9.2 + bh * 0.6)
             if nx * nx + ny * ny <= 1.0:
                 mask.add((x, y))
     for x, y in mask:
@@ -903,27 +937,37 @@ def compose_lying_pose(
             if (nx, ny) not in mask:
                 px[nx, ny] = C_BLACK
     for x, y in mask:
-        if y <= 41 - bh:
+        if y <= 38 - bh and 28 <= x <= 44:
             px[x, y] = C_SKIN_HI
-        elif y >= 50:
-            px[x, y] = C_BELLY_BASE if 24 <= x <= 44 else C_SKIN_DARK
+        elif y >= 48 and 26 <= x <= 42:
+            px[x, y] = C_BELLY_HI if y <= 50 else C_BELLY_BASE
+        elif y >= 51:
+            px[x, y] = C_SKIN_DARK
         else:
             px[x, y] = C_SKIN_BASE
-    # Belly soft patch visible underneath
-    for y in range(47, 54):
-        for x in range(26, 43):
-            if (x, y) in mask:
-                px[x, y] = C_BELLY_HI if y <= 49 else C_BELLY_BASE
-    # Tucked back foot sticking out cutely on right (x=47..53, y=51..56)
-    _paint_outlined_capsule(body, [(47, 51), (52, 53)], 2.4)
-    # Tucked front paw pillow under chin (x=14..22, y=50..54)
-    _paint_outlined_capsule(body, [(24, 51), (16, 52)], 2.3)
+    # Curved frog hind-thigh crease (makes silhouette read unmistakably as a curled frog!)
+    for tx, ty in [(40, 44), (41, 43), (42, 43), (43, 44), (44, 45), (44, 46), (43, 48), (42, 49)]:
+        px[tx, ty - bh] = C_SHADE_DEEP
 
-    # Place real V00-B head resting low on front pillow (dx=-7, dy=23)!
+    # Tucked rear frog foot with 3 cute rounded toes tucked snugly inside Dashboard circle (r<=29px!)
+    _paint_outlined_capsule(body, [(44, 50), (48, 51)], 2.1, paw_tip=True)
+
+    # Real V00-B head resting snugly at (dx=-4, dy=19)
+    hdy = 19 - (1 if breath > 0 else 0)
     head_base, face_raw = apply_face_expression(parts["head"], eyes=eyes, mouth=mouth)
-    head_low = shift_img(head_base, -7, 23 - (1 if breath > 0 else 0))
-    face_low = shift_img(face_raw, -7, 23 - (1 if breath > 0 else 0))
+    head_low = shift_img(head_base, -4, hdy)
+    face_low = shift_img(face_raw, -4, hdy)
     body.alpha_composite(head_low)
+
+    # Softly blend right cheek into shoulder (remove harsh wall between head & curled back!)
+    bpx = body.load()
+    for y in range(37, 45):
+        if bpx[45, y] == C_BLACK and bpx[46, y] in (C_SKIN_BASE, C_SKIN_HI):
+            bpx[45, y] = C_SHADE_DEEP
+
+    # Two cute front paws tucked peacefully under chin!
+    _paint_outlined_capsule(body, [(20, 48), (15, 51)], 2.1, open_shoulder=True)
+    _paint_outlined_capsule(body, [(35, 48), (39, 51)], 2.1, open_shoulder=True)
 
     acc = Image.new("RGBA", (CANVAS_W, CANVAS_H), C_TRANS)
     fx = effect_layer.copy() if effect_layer is not None else Image.new("RGBA", (CANVAS_W, CANVAS_H), C_TRANS)
@@ -1155,7 +1199,7 @@ def export_animation_spec(spec: AnimationSpec) -> dict:
         "accessories": spec.accessories,
         "effects": spec.effects,
         "maxRadiusFromCenterPx": round(max_r, 2),
-        "dashboardCircleSafe": max_r <= 30.8,
+        "dashboardCircleSafe": max_r <= 29.4,
         "frames": [
             {
                 "index": i,

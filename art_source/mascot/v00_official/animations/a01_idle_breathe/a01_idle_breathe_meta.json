@@ -1,0 +1,108 @@
+{
+  "id": "A01",
+  "slug": "a01_idle_breathe",
+  "group": "A",
+  "batch": 1,
+  "title": "Repouso Natural (Respiracao)",
+  "description": "Respiracao organica com expansao da barriga, acao sobreposta da cabeca e relaxamento sutil dos bracos.",
+  "loop": true,
+  "priority": 0,
+  "category": "persistent",
+  "frameCount": 8,
+  "totalDurationMs": 2180,
+  "usesV00eSparkle": false,
+  "accessories": [],
+  "effects": [],
+  "maxRadiusFromCenterPx": 26.5,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 340,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 240,
+      "keyPose": "Inicia insp.",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 260,
+      "keyPose": "",
+      "bbox": [
+        10,
+        8,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 340,
+      "keyPose": "Apice insp.",
+      "bbox": [
+        10,
+        8,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 240,
+      "keyPose": "Expira",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 240,
+      "keyPose": "",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 260,
+      "keyPose": "Relaxa",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 260,
+      "keyPose": "Retorno",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

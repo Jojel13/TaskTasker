@@ -1,0 +1,100 @@
+{
+  "sourceGif": "art_source/mascot/legacy/saposapinho.gif",
+  "frameCount": 15,
+  "uniqueFramesCount": 8,
+  "totalDurationMs": 2600,
+  "durationsMs": [
+    300,
+    150,
+    100,
+    100,
+    350,
+    400,
+    200,
+    100,
+    150,
+    100,
+    100,
+    100,
+    150,
+    100,
+    200
+  ],
+  "sequence": [
+    {
+      "frameIndex": 0,
+      "uniqueId": "U1",
+      "durationMs": 300
+    },
+    {
+      "frameIndex": 1,
+      "uniqueId": "U2",
+      "durationMs": 150
+    },
+    {
+      "frameIndex": 2,
+      "uniqueId": "U3",
+      "durationMs": 100
+    },
+    {
+      "frameIndex": 3,
+      "uniqueId": "U1",
+      "durationMs": 100
+    },
+    {
+      "frameIndex": 4,
+      "uniqueId": "U4",
+      "durationMs": 350
+    },
+    {
+      "frameIndex": 5,
+      "uniqueId": "U1",
+      "durationMs": 400
+    },
+    {
+      "frameIndex": 6,
+      "uniqueId": "U5",
+      "durationMs": 200
+    },
+    {
+      "frameIndex": 7,
+      "uniqueId": "U1",
+      "durationMs": 100
+    },
+    {
+      "frameIndex": 8,
+      "uniqueId": "U6",
+      "durationMs": 150
+    },
+    {
+      "frameIndex": 9,
+      "uniqueId": "U7",
+      "durationMs": 100
+    },
+    {
+      "frameIndex": 10,
+      "uniqueId": "U6",
+      "durationMs": 100
+    },
+    {
+      "frameIndex": 11,
+      "uniqueId": "U7",
+      "durationMs": 100
+    },
+    {
+      "frameIndex": 12,
+      "uniqueId": "U6",
+      "durationMs": 150
+    },
+    {
+      "frameIndex": 13,
+      "uniqueId": "U1",
+      "durationMs": 100
+    },
+    {
+      "frameIndex": 14,
+      "uniqueId": "U8",
+      "durationMs": 200
+    }
+  ]
+}

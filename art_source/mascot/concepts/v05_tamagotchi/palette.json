@@ -1,0 +1,241 @@
+{
+  "name": "V05 Tamagotchi Pocket",
+  "colorCount": 18,
+  "esp32Rgb565Compatible": true,
+  "colors": [
+    {
+      "index": 0,
+      "name": "outline_dark",
+      "role": "contorno externo principal",
+      "rgba": [
+        17,
+        33,
+        22,
+        255
+      ],
+      "hex": "#112116",
+      "rgb565": "0x1102"
+    },
+    {
+      "index": 1,
+      "name": "outline_soft",
+      "role": "vinco interno suave",
+      "rgba": [
+        43,
+        84,
+        56,
+        255
+      ],
+      "hex": "#2B5438",
+      "rgb565": "0x2AA7"
+    },
+    {
+      "index": 2,
+      "name": "skin_hi",
+      "role": "luz pele (topo-esquerda)",
+      "rgba": [
+        202,
+        248,
+        150,
+        255
+      ],
+      "hex": "#CAF896",
+      "rgb565": "0xCFD2"
+    },
+    {
+      "index": 3,
+      "name": "skin_base",
+      "role": "base pele",
+      "rgba": [
+        142,
+        226,
+        106,
+        255
+      ],
+      "hex": "#8EE26A",
+      "rgb565": "0x8F0D"
+    },
+    {
+      "index": 4,
+      "name": "skin_mid",
+      "role": "meio-tom pele",
+      "rgba": [
+        109,
+        194,
+        84,
+        255
+      ],
+      "hex": "#6DC254",
+      "rgb565": "0x6E0A"
+    },
+    {
+      "index": 5,
+      "name": "skin_shade",
+      "role": "sombra pele",
+      "rgba": [
+        77,
+        150,
+        67,
+        255
+      ],
+      "hex": "#4D9643",
+      "rgb565": "0x4CA8"
+    },
+    {
+      "index": 6,
+      "name": "skin_deep",
+      "role": "sombra profunda",
+      "rgba": [
+        53,
+        112,
+        53,
+        255
+      ],
+      "hex": "#357035",
+      "rgb565": "0x3386"
+    },
+    {
+      "index": 7,
+      "name": "belly_hi",
+      "role": "luz barriga",
+      "rgba": [
+        247,
+        255,
+        220,
+        255
+      ],
+      "hex": "#F7FFDC",
+      "rgb565": "0xF7FB"
+    },
+    {
+      "index": 8,
+      "name": "belly_base",
+      "role": "base barriga",
+      "rgba": [
+        218,
+        246,
+        172,
+        255
+      ],
+      "hex": "#DAF6AC",
+      "rgb565": "0xDFB5"
+    },
+    {
+      "index": 9,
+      "name": "belly_shade",
+      "role": "sombra barriga",
+      "rgba": [
+        172,
+        214,
+        126,
+        255
+      ],
+      "hex": "#ACD67E",
+      "rgb565": "0xAEAF"
+    },
+    {
+      "index": 10,
+      "name": "eye_white",
+      "role": "esclera olho",
+      "rgba": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "hex": "#FFFFFF",
+      "rgb565": "0xFFFF"
+    },
+    {
+      "index": 11,
+      "name": "eye_shade",
+      "role": "sombra olho",
+      "rgba": [
+        216,
+        238,
+        216,
+        255
+      ],
+      "hex": "#D8EED8",
+      "rgb565": "0xDF7B"
+    },
+    {
+      "index": 12,
+      "name": "pupil",
+      "role": "pupila",
+      "rgba": [
+        16,
+        29,
+        20,
+        255
+      ],
+      "hex": "#101D14",
+      "rgb565": "0x10E2"
+    },
+    {
+      "index": 13,
+      "name": "catchlight",
+      "role": "brilho olho",
+      "rgba": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "hex": "#FFFFFF",
+      "rgb565": "0xFFFF"
+    },
+    {
+      "index": 14,
+      "name": "cheek",
+      "role": "bochecha / rubor",
+      "rgba": [
+        255,
+        140,
+        158,
+        255
+      ],
+      "hex": "#FF8C9E",
+      "rgb565": "0xFC73"
+    },
+    {
+      "index": 15,
+      "name": "mouth_dark",
+      "role": "interior boca",
+      "rgba": [
+        110,
+        26,
+        40,
+        255
+      ],
+      "hex": "#6E1A28",
+      "rgb565": "0x68C5"
+    },
+    {
+      "index": 16,
+      "name": "tongue",
+      "role": "lingua",
+      "rgba": [
+        255,
+        114,
+        134,
+        255
+      ],
+      "hex": "#FF7286",
+      "rgb565": "0xFB90"
+    },
+    {
+      "index": 17,
+      "name": "shadow",
+      "role": "sombra contato",
+      "rgba": [
+        14,
+        24,
+        20,
+        72
+      ],
+      "hex": "#0E181448",
+      "rgb565": "0x08C2"
+    }
+  ]
+}

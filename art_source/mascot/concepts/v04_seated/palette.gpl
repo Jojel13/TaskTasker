@@ -1,0 +1,22 @@
+GIMP Palette
+Name: V04 Lagoa Serena
+Columns: 8
+# Curated pixel-art palette for TaskTasker Sapo Mascot
+ 17  35  27	outline_dark
+ 47  90  69	outline_soft
+192 245 162	skin_hi
+140 216 118	skin_base
+107 184  98	skin_mid
+ 74 143  80	skin_shade
+ 50 105  64	skin_deep
+244 255 228	belly_hi
+214 244 186	belly_base
+168 212 144	belly_shade
+255 255 255	eye_white
+208 232 212	eye_shade
+ 16  32  24	pupil
+255 255 255	catchlight
+255 156 168	cheek
+106  29  43	mouth_dark
+255 128 144	tongue
+ 14  24  20	shadow

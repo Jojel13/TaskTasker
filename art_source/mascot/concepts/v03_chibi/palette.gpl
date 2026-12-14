@@ -1,0 +1,22 @@
+GIMP Palette
+Name: V03 Chibi Primavera
+Columns: 8
+# Curated pixel-art palette for TaskTasker Sapo Mascot
+ 20  38  27	outline_dark
+ 56 102  70	outline_soft
+212 252 174	skin_hi
+157 230 120	skin_base
+124 202  97	skin_mid
+ 87 160  76	skin_shade
+ 61 121  64	skin_deep
+247 255 230	belly_hi
+221 248 190	belly_base
+178 220 146	belly_shade
+255 255 255	eye_white
+216 236 242	eye_shade
+ 17  30  36	pupil
+255 255 255	catchlight
+255 142 168	cheek
+122  32  52	mouth_dark
+255 126 150	tongue
+ 14  24  20	shadow

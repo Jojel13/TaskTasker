@@ -1,0 +1,22 @@
+GIMP Palette
+Name: V06 Cozy Jardim Creme
+Columns: 8
+# Curated pixel-art palette for TaskTasker Sapo Mascot
+ 28  48  34	outline_dark
+ 65 102  72	outline_soft
+215 245 168	skin_hi
+163 219 126	skin_base
+130 188 104	skin_mid
+ 95 150  84	skin_shade
+ 67 112  65	skin_deep
+255 253 242	belly_hi
+246 243 206	belly_base
+212 214 162	belly_shade
+255 253 248	eye_white
+228 230 214	eye_shade
+ 24  41  30	pupil
+255 255 255	catchlight
+247 158 150	cheek
+124  48  56	mouth_dark
+244 138 142	tongue
+ 24  34  26	shadow

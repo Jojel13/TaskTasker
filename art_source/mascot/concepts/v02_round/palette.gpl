@@ -1,0 +1,22 @@
+GIMP Palette
+Name: V02 Mochi Lima-Menta
+Columns: 8
+# Curated pixel-art palette for TaskTasker Sapo Mascot
+ 20  40  29	outline_dark
+ 53  99  72	outline_soft
+206 249 172	skin_hi
+154 228 126	skin_base
+122 201 104	skin_mid
+ 86 161  84	skin_shade
+ 59 120  68	skin_deep
+255 253 232	belly_hi
+236 249 200	belly_base
+194 228 158	belly_shade
+255 255 255	eye_white
+220 239 224	eye_shade
+ 18  34  26	pupil
+255 255 255	catchlight
+255 159 178	cheek
+122  36  52	mouth_dark
+255 134 154	tongue
+ 14  24  20	shadow

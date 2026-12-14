@@ -1,0 +1,22 @@
+GIMP Palette
+Name: V01 Pistache Original Refinado
+Columns: 8
+# Curated pixel-art palette for TaskTasker Sapo Mascot
+ 18  36  23	outline_dark
+ 49  94  63	outline_soft
+196 247 159	skin_hi
+146 220 116	skin_base
+118 196  93	skin_mid
+ 85 156  75	skin_shade
+ 61 118  61	skin_deep
+238 255 220	belly_hi
+205 247 174	belly_base
+161 218 133	belly_shade
+255 255 255	eye_white
+214 236 214	eye_shade
+ 16  32  22	pupil
+255 255 255	catchlight
+255 158 170	cheek
+110  30  44	mouth_dark
+255 122 138	tongue
+ 14  24  20	shadow

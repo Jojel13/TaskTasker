@@ -1,0 +1,241 @@
+{
+  "name": "V01 Pistache Original Refinado",
+  "colorCount": 18,
+  "esp32Rgb565Compatible": true,
+  "colors": [
+    {
+      "index": 0,
+      "name": "outline_dark",
+      "role": "contorno externo principal",
+      "rgba": [
+        18,
+        36,
+        23,
+        255
+      ],
+      "hex": "#122417",
+      "rgb565": "0x1122"
+    },
+    {
+      "index": 1,
+      "name": "outline_soft",
+      "role": "vinco interno suave",
+      "rgba": [
+        49,
+        94,
+        63,
+        255
+      ],
+      "hex": "#315E3F",
+      "rgb565": "0x32E7"
+    },
+    {
+      "index": 2,
+      "name": "skin_hi",
+      "role": "luz pele (topo-esquerda)",
+      "rgba": [
+        196,
+        247,
+        159,
+        255
+      ],
+      "hex": "#C4F79F",
+      "rgb565": "0xC7B3"
+    },
+    {
+      "index": 3,
+      "name": "skin_base",
+      "role": "base pele",
+      "rgba": [
+        146,
+        220,
+        116,
+        255
+      ],
+      "hex": "#92DC74",
+      "rgb565": "0x96EE"
+    },
+    {
+      "index": 4,
+      "name": "skin_mid",
+      "role": "meio-tom pele",
+      "rgba": [
+        118,
+        196,
+        93,
+        255
+      ],
+      "hex": "#76C45D",
+      "rgb565": "0x762B"
+    },
+    {
+      "index": 5,
+      "name": "skin_shade",
+      "role": "sombra pele",
+      "rgba": [
+        85,
+        156,
+        75,
+        255
+      ],
+      "hex": "#559C4B",
+      "rgb565": "0x54E9"
+    },
+    {
+      "index": 6,
+      "name": "skin_deep",
+      "role": "sombra profunda",
+      "rgba": [
+        61,
+        118,
+        61,
+        255
+      ],
+      "hex": "#3D763D",
+      "rgb565": "0x3BA7"
+    },
+    {
+      "index": 7,
+      "name": "belly_hi",
+      "role": "luz barriga",
+      "rgba": [
+        238,
+        255,
+        220,
+        255
+      ],
+      "hex": "#EEFFDC",
+      "rgb565": "0xEFFB"
+    },
+    {
+      "index": 8,
+      "name": "belly_base",
+      "role": "base barriga",
+      "rgba": [
+        205,
+        247,
+        174,
+        255
+      ],
+      "hex": "#CDF7AE",
+      "rgb565": "0xCFB5"
+    },
+    {
+      "index": 9,
+      "name": "belly_shade",
+      "role": "sombra barriga",
+      "rgba": [
+        161,
+        218,
+        133,
+        255
+      ],
+      "hex": "#A1DA85",
+      "rgb565": "0xA6D0"
+    },
+    {
+      "index": 10,
+      "name": "eye_white",
+      "role": "esclera olho",
+      "rgba": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "hex": "#FFFFFF",
+      "rgb565": "0xFFFF"
+    },
+    {
+      "index": 11,
+      "name": "eye_shade",
+      "role": "sombra olho",
+      "rgba": [
+        214,
+        236,
+        214,
+        255
+      ],
+      "hex": "#D6ECD6",
+      "rgb565": "0xD77A"
+    },
+    {
+      "index": 12,
+      "name": "pupil",
+      "role": "pupila",
+      "rgba": [
+        16,
+        32,
+        22,
+        255
+      ],
+      "hex": "#102016",
+      "rgb565": "0x1102"
+    },
+    {
+      "index": 13,
+      "name": "catchlight",
+      "role": "brilho olho",
+      "rgba": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "hex": "#FFFFFF",
+      "rgb565": "0xFFFF"
+    },
+    {
+      "index": 14,
+      "name": "cheek",
+      "role": "bochecha / rubor",
+      "rgba": [
+        255,
+        158,
+        170,
+        255
+      ],
+      "hex": "#FF9EAA",
+      "rgb565": "0xFCF5"
+    },
+    {
+      "index": 15,
+      "name": "mouth_dark",
+      "role": "interior boca",
+      "rgba": [
+        110,
+        30,
+        44,
+        255
+      ],
+      "hex": "#6E1E2C",
+      "rgb565": "0x68E5"
+    },
+    {
+      "index": 16,
+      "name": "tongue",
+      "role": "lingua",
+      "rgba": [
+        255,
+        122,
+        138,
+        255
+      ],
+      "hex": "#FF7A8A",
+      "rgb565": "0xFBD1"
+    },
+    {
+      "index": 17,
+      "name": "shadow",
+      "role": "sombra contato",
+      "rgba": [
+        14,
+        24,
+        20,
+        74
+      ],
+      "hex": "#0E18144A",
+      "rgb565": "0x08C2"
+    }
+  ]
+}

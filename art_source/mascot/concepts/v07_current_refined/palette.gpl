@@ -1,0 +1,22 @@
+GIMP Palette
+Name: V07 Esmeralda Revisado
+Columns: 8
+# Curated pixel-art palette for TaskTasker Sapo Mascot
+ 17  36  25	outline_dark
+ 43  85  59	outline_soft
+196 248 166	skin_hi
+143 220 116	skin_base
+111 189  92	skin_mid
+ 78 149  74	skin_shade
+ 53 110  61	skin_deep
+236 255 220	belly_hi
+202 247 176	belly_base
+158 217 138	belly_shade
+255 255 255	eye_white
+207 230 208	eye_shade
+ 16  33  23	pupil
+255 255 255	catchlight
+255 148 164	cheek
+118  28  42	mouth_dark
+255 134 152	tongue
+ 14  24  20	shadow

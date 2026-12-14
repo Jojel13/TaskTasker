@@ -1,0 +1,22 @@
+GIMP Palette
+Name: V05 Tamagotchi Pocket
+Columns: 8
+# Curated pixel-art palette for TaskTasker Sapo Mascot
+ 17  33  22	outline_dark
+ 43  84  56	outline_soft
+202 248 150	skin_hi
+142 226 106	skin_base
+109 194  84	skin_mid
+ 77 150  67	skin_shade
+ 53 112  53	skin_deep
+247 255 220	belly_hi
+218 246 172	belly_base
+172 214 126	belly_shade
+255 255 255	eye_white
+216 238 216	eye_shade
+ 16  29  20	pupil
+255 255 255	catchlight
+255 140 158	cheek
+110  26  40	mouth_dark
+255 114 134	tongue
+ 14  24  20	shadow

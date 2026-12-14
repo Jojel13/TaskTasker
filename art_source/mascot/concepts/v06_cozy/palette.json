@@ -1,0 +1,241 @@
+{
+  "name": "V06 Cozy Jardim Creme",
+  "colorCount": 18,
+  "esp32Rgb565Compatible": true,
+  "colors": [
+    {
+      "index": 0,
+      "name": "outline_dark",
+      "role": "contorno externo principal",
+      "rgba": [
+        28,
+        48,
+        34,
+        255
+      ],
+      "hex": "#1C3022",
+      "rgb565": "0x1984"
+    },
+    {
+      "index": 1,
+      "name": "outline_soft",
+      "role": "vinco interno suave",
+      "rgba": [
+        65,
+        102,
+        72,
+        255
+      ],
+      "hex": "#416648",
+      "rgb565": "0x4329"
+    },
+    {
+      "index": 2,
+      "name": "skin_hi",
+      "role": "luz pele (topo-esquerda)",
+      "rgba": [
+        215,
+        245,
+        168,
+        255
+      ],
+      "hex": "#D7F5A8",
+      "rgb565": "0xD7B5"
+    },
+    {
+      "index": 3,
+      "name": "skin_base",
+      "role": "base pele",
+      "rgba": [
+        163,
+        219,
+        126,
+        255
+      ],
+      "hex": "#A3DB7E",
+      "rgb565": "0xA6CF"
+    },
+    {
+      "index": 4,
+      "name": "skin_mid",
+      "role": "meio-tom pele",
+      "rgba": [
+        130,
+        188,
+        104,
+        255
+      ],
+      "hex": "#82BC68",
+      "rgb565": "0x85ED"
+    },
+    {
+      "index": 5,
+      "name": "skin_shade",
+      "role": "sombra pele",
+      "rgba": [
+        95,
+        150,
+        84,
+        255
+      ],
+      "hex": "#5F9654",
+      "rgb565": "0x5CAA"
+    },
+    {
+      "index": 6,
+      "name": "skin_deep",
+      "role": "sombra profunda",
+      "rgba": [
+        67,
+        112,
+        65,
+        255
+      ],
+      "hex": "#437041",
+      "rgb565": "0x4388"
+    },
+    {
+      "index": 7,
+      "name": "belly_hi",
+      "role": "luz barriga",
+      "rgba": [
+        255,
+        253,
+        242,
+        255
+      ],
+      "hex": "#FFFDF2",
+      "rgb565": "0xFFFE"
+    },
+    {
+      "index": 8,
+      "name": "belly_base",
+      "role": "base barriga",
+      "rgba": [
+        246,
+        243,
+        206,
+        255
+      ],
+      "hex": "#F6F3CE",
+      "rgb565": "0xF799"
+    },
+    {
+      "index": 9,
+      "name": "belly_shade",
+      "role": "sombra barriga",
+      "rgba": [
+        212,
+        214,
+        162,
+        255
+      ],
+      "hex": "#D4D6A2",
+      "rgb565": "0xD6B4"
+    },
+    {
+      "index": 10,
+      "name": "eye_white",
+      "role": "esclera olho",
+      "rgba": [
+        255,
+        253,
+        248,
+        255
+      ],
+      "hex": "#FFFDF8",
+      "rgb565": "0xFFFF"
+    },
+    {
+      "index": 11,
+      "name": "eye_shade",
+      "role": "sombra olho",
+      "rgba": [
+        228,
+        230,
+        214,
+        255
+      ],
+      "hex": "#E4E6D6",
+      "rgb565": "0xE73A"
+    },
+    {
+      "index": 12,
+      "name": "pupil",
+      "role": "pupila",
+      "rgba": [
+        24,
+        41,
+        30,
+        255
+      ],
+      "hex": "#18291E",
+      "rgb565": "0x1943"
+    },
+    {
+      "index": 13,
+      "name": "catchlight",
+      "role": "brilho olho",
+      "rgba": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "hex": "#FFFFFF",
+      "rgb565": "0xFFFF"
+    },
+    {
+      "index": 14,
+      "name": "cheek",
+      "role": "bochecha / rubor",
+      "rgba": [
+        247,
+        158,
+        150,
+        255
+      ],
+      "hex": "#F79E96",
+      "rgb565": "0xF4F2"
+    },
+    {
+      "index": 15,
+      "name": "mouth_dark",
+      "role": "interior boca",
+      "rgba": [
+        124,
+        48,
+        56,
+        255
+      ],
+      "hex": "#7C3038",
+      "rgb565": "0x7987"
+    },
+    {
+      "index": 16,
+      "name": "tongue",
+      "role": "lingua",
+      "rgba": [
+        244,
+        138,
+        142,
+        255
+      ],
+      "hex": "#F48A8E",
+      "rgb565": "0xF451"
+    },
+    {
+      "index": 17,
+      "name": "shadow",
+      "role": "sombra contato",
+      "rgba": [
+        24,
+        34,
+        26,
+        68
+      ],
+      "hex": "#18221A44",
+      "rgb565": "0x1903"
+    }
+  ]
+}

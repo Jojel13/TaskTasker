@@ -1,0 +1,189 @@
+{
+  "name": "V00-E \u2014 Original Expressivo",
+  "colorCount": 14,
+  "esp32Rgb565Compatible": true,
+  "colors": [
+    {
+      "index": 0,
+      "name": "col_00",
+      "role": "sprite",
+      "rgba": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "hex": "#000000",
+      "rgb565": "0x0000"
+    },
+    {
+      "index": 1,
+      "name": "col_01",
+      "role": "sprite",
+      "rgba": [
+        17,
+        44,
+        5,
+        255
+      ],
+      "hex": "#112C05",
+      "rgb565": "0x1160"
+    },
+    {
+      "index": 2,
+      "name": "col_02",
+      "role": "sprite",
+      "rgba": [
+        63,
+        98,
+        48,
+        255
+      ],
+      "hex": "#3F6230",
+      "rgb565": "0x3B06"
+    },
+    {
+      "index": 3,
+      "name": "col_03",
+      "role": "sprite",
+      "rgba": [
+        67,
+        106,
+        49,
+        255
+      ],
+      "hex": "#436A31",
+      "rgb565": "0x4346"
+    },
+    {
+      "index": 4,
+      "name": "col_04",
+      "role": "sprite",
+      "rgba": [
+        74,
+        118,
+        54,
+        255
+      ],
+      "hex": "#4A7636",
+      "rgb565": "0x4BA6"
+    },
+    {
+      "index": 5,
+      "name": "col_05",
+      "role": "sprite",
+      "rgba": [
+        88,
+        129,
+        69,
+        255
+      ],
+      "hex": "#588145",
+      "rgb565": "0x5C08"
+    },
+    {
+      "index": 6,
+      "name": "col_06",
+      "role": "sprite",
+      "rgba": [
+        95,
+        141,
+        74,
+        255
+      ],
+      "hex": "#5F8D4A",
+      "rgb565": "0x5C69"
+    },
+    {
+      "index": 7,
+      "name": "col_07",
+      "role": "sprite",
+      "rgba": [
+        127,
+        182,
+        102,
+        255
+      ],
+      "hex": "#7FB666",
+      "rgb565": "0x7DAC"
+    },
+    {
+      "index": 8,
+      "name": "col_08",
+      "role": "sprite",
+      "rgba": [
+        174,
+        233,
+        147,
+        255
+      ],
+      "hex": "#AEE993",
+      "rgb565": "0xAF52"
+    },
+    {
+      "index": 9,
+      "name": "col_09",
+      "role": "sprite",
+      "rgba": [
+        191,
+        239,
+        168,
+        255
+      ],
+      "hex": "#BFEFA8",
+      "rgb565": "0xBF75"
+    },
+    {
+      "index": 10,
+      "name": "col_10",
+      "role": "sprite",
+      "rgba": [
+        196,
+        246,
+        174,
+        255
+      ],
+      "hex": "#C4F6AE",
+      "rgb565": "0xC7B5"
+    },
+    {
+      "index": 11,
+      "name": "col_11",
+      "role": "sprite",
+      "rgba": [
+        214,
+        236,
+        214,
+        255
+      ],
+      "hex": "#D6ECD6",
+      "rgb565": "0xD77A"
+    },
+    {
+      "index": 12,
+      "name": "col_12",
+      "role": "sprite",
+      "rgba": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "hex": "#FFFFFF",
+      "rgb565": "0xFFFF"
+    },
+    {
+      "index": 13,
+      "name": "col_13",
+      "role": "sombra",
+      "rgba": [
+        0,
+        0,
+        0,
+        101
+      ],
+      "hex": "#00000065",
+      "rgb565": "0x0000"
+    }
+  ]
+}

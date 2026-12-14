@@ -1,0 +1,37 @@
+{
+  "v00_a": {
+    "changed_pixels": 0,
+    "total_pixels": 1661,
+    "width": 45,
+    "height": 51,
+    "colors": 16
+  },
+  "v00_b": {
+    "changed_pixels": 82,
+    "total_pixels": 1662,
+    "width": 44,
+    "height": 51,
+    "colors": 13
+  },
+  "v00_c": {
+    "changed_pixels": 1618,
+    "total_pixels": 1662,
+    "width": 44,
+    "height": 51,
+    "colors": 16
+  },
+  "v00_d": {
+    "changed_pixels": 99,
+    "total_pixels": 1672,
+    "width": 44,
+    "height": 51,
+    "colors": 13
+  },
+  "v00_e": {
+    "changed_pixels": 92,
+    "total_pixels": 1662,
+    "width": 44,
+    "height": 51,
+    "colors": 14
+  }
+}

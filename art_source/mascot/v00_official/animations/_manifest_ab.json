@@ -1,0 +1,1593 @@
+[
+  {
+    "id": "A01",
+    "slug": "a01_idle_breathe",
+    "group": "A",
+    "batch": 1,
+    "title": "Repouso Natural (Respiracao)",
+    "description": "Respiracao organica com expansao da barriga, acao sobreposta da cabeca e relaxamento sutil dos bracos.",
+    "loop": true,
+    "priority": 0,
+    "category": "persistent",
+    "frameCount": 8,
+    "totalDurationMs": 2180,
+    "usesV00eSparkle": false,
+    "accessories": [],
+    "effects": [],
+    "maxRadiusFromCenterPx": 26.5,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 340,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 240,
+        "keyPose": "Inicia insp.",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 260,
+        "keyPose": "",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 340,
+        "keyPose": "Apice insp.",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 240,
+        "keyPose": "Expira",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 240,
+        "keyPose": "",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 260,
+        "keyPose": "Relaxa",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 260,
+        "keyPose": "Retorno",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "A02",
+    "slug": "a02_blink_single",
+    "group": "A",
+    "batch": 1,
+    "title": "Piscada Simples",
+    "description": "Piscada natural em 3 estagios recuperada do GIF legado (aberto -> meia palpebra -> fechado -> aberto).",
+    "loop": false,
+    "priority": 1,
+    "category": "micro",
+    "frameCount": 4,
+    "totalDurationMs": 480,
+    "usesV00eSparkle": false,
+    "accessories": [],
+    "effects": [],
+    "maxRadiusFromCenterPx": 25.93,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 120,
+        "keyPose": "Aberto",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 75,
+        "keyPose": "Meia palpebra",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 115,
+        "keyPose": "Fechado",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 170,
+        "keyPose": "Retorno",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "A03",
+    "slug": "a03_blink_double",
+    "group": "A",
+    "batch": 1,
+    "title": "Piscada Dupla",
+    "description": "Duas piscadas rapidas seguidas com ritmo natural assimetrico.",
+    "loop": false,
+    "priority": 1,
+    "category": "micro",
+    "frameCount": 7,
+    "totalDurationMs": 790,
+    "usesV00eSparkle": false,
+    "accessories": [],
+    "effects": [],
+    "maxRadiusFromCenterPx": 25.93,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 100,
+        "keyPose": "Aberto",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 65,
+        "keyPose": "",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 85,
+        "keyPose": "Piscada 1",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 130,
+        "keyPose": "Abre",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 65,
+        "keyPose": "",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 115,
+        "keyPose": "Piscada 2",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 230,
+        "keyPose": "Retorno",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "A04",
+    "slug": "a04_look_around",
+    "group": "A",
+    "batch": 1,
+    "title": "Olhar para os Lados",
+    "description": "Exploracao curiosa esquerda -> centro -> direita com leve deslocamento de cabeca e piscada de retorno.",
+    "loop": false,
+    "priority": 2,
+    "category": "micro",
+    "frameCount": 10,
+    "totalDurationMs": 1980,
+    "usesV00eSparkle": false,
+    "accessories": [],
+    "effects": [],
+    "maxRadiusFromCenterPx": 25.93,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 180,
+        "keyPose": "Centro",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 160,
+        "keyPose": "Olha esq.",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 420,
+        "keyPose": "Mantem esq.",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 180,
+        "keyPose": "Centro",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 160,
+        "keyPose": "Olha dir.",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 400,
+        "keyPose": "Mantem dir.",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 160,
+        "keyPose": "",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 75,
+        "keyPose": "Pisca",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 95,
+        "keyPose": "",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 150,
+        "keyPose": "Retorno",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "A05",
+    "slug": "a05_scratch_belly",
+    "group": "A",
+    "batch": 1,
+    "title": "Cocar a Barriga",
+    "description": "Evolucao direta do gesto classico do V00: braco esquerdo dobra sobre a barriga em 3 ciclos ritmicos com expressao satisfeita.",
+    "loop": false,
+    "priority": 3,
+    "category": "micro",
+    "frameCount": 10,
+    "totalDurationMs": 1460,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [],
+    "maxRadiusFromCenterPx": 25.93,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 160,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 120,
+        "keyPose": "Levanta mao",
+        "bbox": [
+          14,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 140,
+        "keyPose": "Coca baixo",
+        "bbox": [
+          13,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 130,
+        "keyPose": "Coca alto",
+        "bbox": [
+          13,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 140,
+        "keyPose": "Coca baixo",
+        "bbox": [
+          13,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 130,
+        "keyPose": "Coca alto",
+        "bbox": [
+          13,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 150,
+        "keyPose": "Satisfeito",
+        "bbox": [
+          13,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 150,
+        "keyPose": "",
+        "bbox": [
+          13,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 140,
+        "keyPose": "Solta",
+        "bbox": [
+          14,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 200,
+        "keyPose": "Retorno",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "A06",
+    "slug": "a06_yawn",
+    "group": "A",
+    "batch": 2,
+    "title": "Bocejar",
+    "description": "Bocejo acolhedor com inspiracao profunda, boca bem aberta, olhos cerrados, patinha perto do rosto e relaxamento lento.",
+    "loop": false,
+    "priority": 3,
+    "category": "temporary",
+    "frameCount": 10,
+    "totalDurationMs": 1920,
+    "usesV00eSparkle": false,
+    "accessories": [],
+    "effects": [],
+    "maxRadiusFromCenterPx": 26.66,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 160,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 150,
+        "keyPose": "Inicia",
+        "bbox": [
+          14,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 220,
+        "keyPose": "Abre boca",
+        "bbox": [
+          11,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 380,
+        "keyPose": "Apice bocejo",
+        "bbox": [
+          11,
+          7,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 240,
+        "keyPose": "Mantem",
+        "bbox": [
+          11,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 170,
+        "keyPose": "Fecha",
+        "bbox": [
+          14,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 220,
+        "keyPose": "Suspiro",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 140,
+        "keyPose": "Sonolento",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 100,
+        "keyPose": "Pisca",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 140,
+        "keyPose": "Retorno",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "A07",
+    "slug": "a07_stretch_arms",
+    "group": "A",
+    "batch": 2,
+    "title": "Espreguicar-se",
+    "description": "Antecipacao em leve agachamento seguida de alongamento completo dos bracos para o alto e queda suave relaxada.",
+    "loop": false,
+    "priority": 3,
+    "category": "temporary",
+    "frameCount": 10,
+    "totalDurationMs": 1840,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [],
+    "maxRadiusFromCenterPx": 26.95,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 150,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 140,
+        "keyPose": "Antecipacao",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 130,
+        "keyPose": "Sobe bracos",
+        "bbox": [
+          8,
+          8,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 260,
+        "keyPose": "Alongando",
+        "bbox": [
+          10,
+          7,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 340,
+        "keyPose": "Apice stretch",
+        "bbox": [
+          10,
+          7,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 180,
+        "keyPose": "Solta",
+        "bbox": [
+          9,
+          8,
+          55,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 160,
+        "keyPose": "Abre bracos",
+        "bbox": [
+          7,
+          9,
+          57,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 150,
+        "keyPose": "Relaxa",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 110,
+        "keyPose": "",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 220,
+        "keyPose": "Retorno",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "B01",
+    "slug": "b01_crouch",
+    "group": "B",
+    "batch": 1,
+    "title": "Agachar",
+    "description": "Compressao elastica preservando volume lateral da barriga, baseada no agachamento historico U5 do V00.",
+    "loop": false,
+    "priority": 3,
+    "category": "temporary",
+    "frameCount": 6,
+    "totalDurationMs": 1020,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [],
+    "maxRadiusFromCenterPx": 26.5,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 140,
+        "keyPose": "Em pe",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 120,
+        "keyPose": "Descendo",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 260,
+        "keyPose": "Agachado",
+        "bbox": [
+          10,
+          11,
+          54,
+          61
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 220,
+        "keyPose": "Mantem",
+        "bbox": [
+          10,
+          11,
+          54,
+          61
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 130,
+        "keyPose": "Subindo",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 150,
+        "keyPose": "Recupera",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "B02",
+    "slug": "b02_jump_small",
+    "group": "B",
+    "batch": 1,
+    "title": "Salto Pequeno",
+    "description": "Pulo alegre e compacto com antecipacao, impulso, fase aerea segura no Dashboard, aterrissagem squash e recuperacao.",
+    "loop": false,
+    "priority": 5,
+    "category": "temporary",
+    "frameCount": 10,
+    "totalDurationMs": 1160,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [],
+    "maxRadiusFromCenterPx": 30.37,
+    "dashboardCircleSafe": false,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 110,
+        "keyPose": "Base",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 120,
+        "keyPose": "Antecipacao",
+        "bbox": [
+          10,
+          11,
+          54,
+          61
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 85,
+        "keyPose": "Impulso",
+        "bbox": [
+          8,
+          6,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 130,
+        "keyPose": "Apice",
+        "bbox": [
+          9,
+          4,
+          55,
+          59
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 130,
+        "keyPose": "Hang-time",
+        "bbox": [
+          9,
+          3,
+          55,
+          59
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 95,
+        "keyPose": "Descida",
+        "bbox": [
+          8,
+          6,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 75,
+        "keyPose": "Contato",
+        "bbox": [
+          7,
+          8,
+          57,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 130,
+        "keyPose": "Squash",
+        "bbox": [
+          10,
+          11,
+          54,
+          61
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 120,
+        "keyPose": "Rebote",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 165,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "B03",
+    "slug": "b03_jump_high",
+    "group": "B",
+    "batch": 4,
+    "title": "Salto Alto",
+    "description": "Salto acrobatico expressivo com agachamento profundo, extensao total e aterrissagem amortecida sem sair da zona segura circular.",
+    "loop": false,
+    "priority": 6,
+    "category": "temporary",
+    "frameCount": 12,
+    "totalDurationMs": 1460,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [
+      "fx_star"
+    ],
+    "maxRadiusFromCenterPx": 30.44,
+    "dashboardCircleSafe": false,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 100,
+        "keyPose": "Base",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 110,
+        "keyPose": "Prepara",
+        "bbox": [
+          10,
+          11,
+          54,
+          61
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 150,
+        "keyPose": "Squash max",
+        "bbox": [
+          7,
+          12,
+          57,
+          61
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 80,
+        "keyPose": "Impulso",
+        "bbox": [
+          8,
+          5,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 95,
+        "keyPose": "Subida",
+        "bbox": [
+          8,
+          4,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 160,
+        "keyPose": "Apice alto",
+        "bbox": [
+          10,
+          4,
+          54,
+          59
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 140,
+        "keyPose": "Flutua",
+        "bbox": [
+          8,
+          4,
+          56,
+          59
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 95,
+        "keyPose": "Descida",
+        "bbox": [
+          9,
+          6,
+          55,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 75,
+        "keyPose": "Toque",
+        "bbox": [
+          7,
+          8,
+          57,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 160,
+        "keyPose": "Impacto",
+        "bbox": [
+          10,
+          12,
+          54,
+          61
+        ]
+      },
+      {
+        "index": 10,
+        "durationMs": 125,
+        "keyPose": "Rebote",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 11,
+        "durationMs": 170,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "B04",
+    "slug": "b04_land_recover",
+    "group": "B",
+    "batch": 2,
+    "title": "Aterrissar e Recuperar",
+    "description": "Sequencia focada em peso fisico, amortecimento da aterrissagem, rebote elastico e estabilizacao dos bracos.",
+    "loop": false,
+    "priority": 4,
+    "category": "transition",
+    "frameCount": 8,
+    "totalDurationMs": 960,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [],
+    "maxRadiusFromCenterPx": 28.5,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 95,
+        "keyPose": "Queda",
+        "bbox": [
+          8,
+          5,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 75,
+        "keyPose": "Contato",
+        "bbox": [
+          7,
+          8,
+          57,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 160,
+        "keyPose": "Impacto max",
+        "bbox": [
+          10,
+          12,
+          54,
+          61
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 130,
+        "keyPose": "Amortece",
+        "bbox": [
+          7,
+          11,
+          57,
+          61
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 120,
+        "keyPose": "Sobe",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 120,
+        "keyPose": "Overshoot",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 120,
+        "keyPose": "Assenta",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 140,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "B05",
+    "slug": "b05_walk_cycle",
+    "group": "B",
+    "batch": 4,
+    "title": "Caminhar (Ciclo Completo)",
+    "description": "Ciclo de caminhada gingada com passo alternado dos pes, balanco oposto dos bracos e leve oscilacao vertical da cabeca.",
+    "loop": true,
+    "priority": 4,
+    "category": "persistent",
+    "frameCount": 8,
+    "totalDurationMs": 1040,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [],
+    "maxRadiusFromCenterPx": 26.62,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 135,
+        "keyPose": "Passo esq.",
+        "bbox": [
+          8,
+          9,
+          49,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 125,
+        "keyPose": "Passagem 1",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 130,
+        "keyPose": "Impulso 1",
+        "bbox": [
+          14,
+          10,
+          55,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 135,
+        "keyPose": "Passo dir.",
+        "bbox": [
+          15,
+          9,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 135,
+        "keyPose": "Apoio dir.",
+        "bbox": [
+          15,
+          9,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 125,
+        "keyPose": "Passagem 2",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 130,
+        "keyPose": "Impulso 2",
+        "bbox": [
+          9,
+          10,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 125,
+        "keyPose": "Ciclo",
+        "bbox": [
+          8,
+          9,
+          49,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "B06",
+    "slug": "b06_sit_down",
+    "group": "B",
+    "batch": 2,
+    "title": "Sentar",
+    "description": "Transicao suave da postura em pe para sentado no chao com pes abertos lateralmente e patinhas dianteiras apoiadas.",
+    "loop": false,
+    "priority": 4,
+    "category": "transition",
+    "frameCount": 8,
+    "totalDurationMs": 1140,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [],
+    "maxRadiusFromCenterPx": 27.5,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 130,
+        "keyPose": "Em pe",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 120,
+        "keyPose": "Dobra",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 110,
+        "keyPose": "Desce",
+        "bbox": [
+          14,
+          11,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 120,
+        "keyPose": "Abre pes",
+        "bbox": [
+          14,
+          12,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 150,
+        "keyPose": "Assenta",
+        "bbox": [
+          14,
+          14,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 150,
+        "keyPose": "Acomoda",
+        "bbox": [
+          14,
+          13,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 180,
+        "keyPose": "Respira",
+        "bbox": [
+          14,
+          13,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 180,
+        "keyPose": "Sentado",
+        "bbox": [
+          14,
+          13,
+          50,
+          61
+        ]
+      }
+    ]
+  },
+  {
+    "id": "B07",
+    "slug": "b07_stand_up",
+    "group": "B",
+    "batch": 2,
+    "title": "Levantar",
+    "description": "Movimento inverso natural com apoio das patinhas no chao, impulso suave e estabilizacao em pe.",
+    "loop": false,
+    "priority": 4,
+    "category": "transition",
+    "frameCount": 8,
+    "totalDurationMs": 1080,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [],
+    "maxRadiusFromCenterPx": 27.5,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 160,
+        "keyPose": "Sentado",
+        "bbox": [
+          14,
+          13,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 140,
+        "keyPose": "Apoia maos",
+        "bbox": [
+          14,
+          15,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 120,
+        "keyPose": "Impulso",
+        "bbox": [
+          14,
+          12,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 120,
+        "keyPose": "Recolhe pes",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 130,
+        "keyPose": "Estica",
+        "bbox": [
+          10,
+          7,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 130,
+        "keyPose": "Estabiliza",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 100,
+        "keyPose": "Pisca",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 180,
+        "keyPose": "Em pe",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  }
+]

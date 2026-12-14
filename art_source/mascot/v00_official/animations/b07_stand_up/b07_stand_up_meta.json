@@ -1,0 +1,108 @@
+{
+  "id": "B07",
+  "slug": "b07_stand_up",
+  "group": "B",
+  "batch": 2,
+  "title": "Levantar",
+  "description": "Movimento inverso natural com apoio das patinhas no chao, impulso suave e estabilizacao em pe.",
+  "loop": false,
+  "priority": 4,
+  "category": "transition",
+  "frameCount": 8,
+  "totalDurationMs": 1080,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [],
+  "maxRadiusFromCenterPx": 27.5,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 160,
+      "keyPose": "Sentado",
+      "bbox": [
+        14,
+        13,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 140,
+      "keyPose": "Apoia maos",
+      "bbox": [
+        14,
+        15,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 120,
+      "keyPose": "Impulso",
+      "bbox": [
+        14,
+        12,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 120,
+      "keyPose": "Recolhe pes",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 130,
+      "keyPose": "Estica",
+      "bbox": [
+        10,
+        7,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 130,
+      "keyPose": "Estabiliza",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 100,
+      "keyPose": "Pisca",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 180,
+      "keyPose": "Em pe",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

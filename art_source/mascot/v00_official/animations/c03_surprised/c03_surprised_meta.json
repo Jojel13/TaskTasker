@@ -1,0 +1,110 @@
+{
+  "id": "C03",
+  "slug": "c03_surprised",
+  "group": "C",
+  "batch": 2,
+  "title": "Surpresa",
+  "description": "Susto simpatico instantaneo com pulo curto de recuo, olhos bem abertos arredondados, boquinha em 'o' e bracos abertos.",
+  "loop": false,
+  "priority": 5,
+  "category": "temporary",
+  "frameCount": 8,
+  "totalDurationMs": 1140,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [
+    "fx_exclaim"
+  ],
+  "maxRadiusFromCenterPx": 27.58,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 100,
+      "keyPose": "Base",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 140,
+      "keyPose": "Recuo!",
+      "bbox": [
+        7,
+        6,
+        57,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 180,
+      "keyPose": "Arregala",
+      "bbox": [
+        8,
+        6,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 150,
+      "keyPose": "Pousa",
+      "bbox": [
+        7,
+        11,
+        57,
+        61
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 180,
+      "keyPose": "Processa",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 110,
+      "keyPose": "Pisca",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 130,
+      "keyPose": "Alivio",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 150,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "id": "C05",
+  "slug": "c05_confused",
+  "group": "C",
+  "batch": 2,
+  "title": "Confusao",
+  "description": "Olhos assimetricos, boca ondulada, cabeca balancando de um lado ao outro com mao na bochecha e '?' flutuante.",
+  "loop": false,
+  "priority": 4,
+  "category": "temporary",
+  "frameCount": 10,
+  "totalDurationMs": 1680,
+  "usesV00eSparkle": false,
+  "accessories": [],
+  "effects": [
+    "fx_question"
+  ],
+  "maxRadiusFromCenterPx": 27.32,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 130,
+      "keyPose": "Base",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 170,
+      "keyPose": "Confuso esq.",
+      "bbox": [
+        11,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 220,
+      "keyPose": "Inclina",
+      "bbox": [
+        11,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 180,
+      "keyPose": "Gota",
+      "bbox": [
+        11,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 200,
+      "keyPose": "Confuso dir.",
+      "bbox": [
+        10,
+        9,
+        52,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 220,
+      "keyPose": "Pensa",
+      "bbox": [
+        10,
+        10,
+        52,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 140,
+      "keyPose": "Pisca",
+      "bbox": [
+        10,
+        9,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 140,
+      "keyPose": "Entende",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 140,
+      "keyPose": "Acalma",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 140,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

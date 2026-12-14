@@ -1,0 +1,108 @@
+{
+  "id": "B04",
+  "slug": "b04_land_recover",
+  "group": "B",
+  "batch": 2,
+  "title": "Aterrissar e Recuperar",
+  "description": "Sequencia focada em peso fisico, amortecimento da aterrissagem, rebote elastico e estabilizacao dos bracos.",
+  "loop": false,
+  "priority": 4,
+  "category": "transition",
+  "frameCount": 8,
+  "totalDurationMs": 960,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [],
+  "maxRadiusFromCenterPx": 28.5,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 95,
+      "keyPose": "Queda",
+      "bbox": [
+        8,
+        5,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 75,
+      "keyPose": "Contato",
+      "bbox": [
+        7,
+        8,
+        57,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 160,
+      "keyPose": "Impacto max",
+      "bbox": [
+        10,
+        12,
+        54,
+        61
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 130,
+      "keyPose": "Amortece",
+      "bbox": [
+        7,
+        11,
+        57,
+        61
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 120,
+      "keyPose": "Sobe",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 120,
+      "keyPose": "Overshoot",
+      "bbox": [
+        10,
+        8,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 120,
+      "keyPose": "Assenta",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 140,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

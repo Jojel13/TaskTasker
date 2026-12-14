@@ -1,0 +1,132 @@
+{
+  "id": "C02",
+  "slug": "c02_excited",
+  "group": "C",
+  "batch": 2,
+  "title": "Empolgacao",
+  "description": "Alta energia com olhos estrelados, saltinhos alternados, bracos erguidos ritmicamente e estrelas cintilantes.",
+  "loop": false,
+  "priority": 6,
+  "category": "temporary",
+  "frameCount": 10,
+  "totalDurationMs": 1240,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [
+    "fx_star"
+  ],
+  "maxRadiusFromCenterPx": 29.03,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 100,
+      "keyPose": "Antecipacao",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 120,
+      "keyPose": "Salto 1",
+      "bbox": [
+        8,
+        6,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 110,
+      "keyPose": "Alterna",
+      "bbox": [
+        8,
+        10,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 140,
+      "keyPose": "Salto 2",
+      "bbox": [
+        10,
+        6,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 110,
+      "keyPose": "Pousa",
+      "bbox": [
+        8,
+        9,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 130,
+      "keyPose": "Salto 3",
+      "bbox": [
+        9,
+        7,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 120,
+      "keyPose": "Amortece",
+      "bbox": [
+        8,
+        10,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 130,
+      "keyPose": "Sorriso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 130,
+      "keyPose": "Acalma",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 150,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

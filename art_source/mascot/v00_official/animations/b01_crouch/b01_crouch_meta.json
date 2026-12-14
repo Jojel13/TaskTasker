@@ -1,0 +1,86 @@
+{
+  "id": "B01",
+  "slug": "b01_crouch",
+  "group": "B",
+  "batch": 1,
+  "title": "Agachar",
+  "description": "Compressao elastica preservando volume lateral da barriga, baseada no agachamento historico U5 do V00.",
+  "loop": false,
+  "priority": 3,
+  "category": "temporary",
+  "frameCount": 6,
+  "totalDurationMs": 1020,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [],
+  "maxRadiusFromCenterPx": 26.5,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 140,
+      "keyPose": "Em pe",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 120,
+      "keyPose": "Descendo",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 260,
+      "keyPose": "Agachado",
+      "bbox": [
+        10,
+        11,
+        54,
+        61
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 220,
+      "keyPose": "Mantem",
+      "bbox": [
+        10,
+        11,
+        54,
+        61
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 130,
+      "keyPose": "Subindo",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 150,
+      "keyPose": "Recupera",
+      "bbox": [
+        10,
+        8,
+        54,
+        60
+      ]
+    }
+  ]
+}

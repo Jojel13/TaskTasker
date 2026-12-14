@@ -1,0 +1,130 @@
+{
+  "id": "B02",
+  "slug": "b02_jump_small",
+  "group": "B",
+  "batch": 1,
+  "title": "Salto Pequeno",
+  "description": "Pulo alegre e compacto com antecipacao, impulso, fase aerea segura no Dashboard, aterrissagem squash e recuperacao.",
+  "loop": false,
+  "priority": 5,
+  "category": "temporary",
+  "frameCount": 10,
+  "totalDurationMs": 1160,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [],
+  "maxRadiusFromCenterPx": 30.37,
+  "dashboardCircleSafe": false,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 110,
+      "keyPose": "Base",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 120,
+      "keyPose": "Antecipacao",
+      "bbox": [
+        10,
+        11,
+        54,
+        61
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 85,
+      "keyPose": "Impulso",
+      "bbox": [
+        8,
+        6,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 130,
+      "keyPose": "Apice",
+      "bbox": [
+        9,
+        4,
+        55,
+        59
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 130,
+      "keyPose": "Hang-time",
+      "bbox": [
+        9,
+        3,
+        55,
+        59
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 95,
+      "keyPose": "Descida",
+      "bbox": [
+        8,
+        6,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 75,
+      "keyPose": "Contato",
+      "bbox": [
+        7,
+        8,
+        57,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 130,
+      "keyPose": "Squash",
+      "bbox": [
+        10,
+        11,
+        54,
+        61
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 120,
+      "keyPose": "Rebote",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 165,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

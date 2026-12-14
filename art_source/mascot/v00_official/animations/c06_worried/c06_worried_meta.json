@@ -1,0 +1,110 @@
+{
+  "id": "C06",
+  "slug": "c06_worried",
+  "group": "C",
+  "batch": 2,
+  "title": "Preocupacao Empatica",
+  "description": "Expressao solidaria para tarefas criticas atrasadas: bracos recolhidos a frente, leve suspiro e gotinha sutil (sem punicao).",
+  "loop": false,
+  "priority": 4,
+  "category": "temporary",
+  "frameCount": 8,
+  "totalDurationMs": 1540,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [
+    "fx_sweat"
+  ],
+  "maxRadiusFromCenterPx": 26.95,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 140,
+      "keyPose": "Base",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 170,
+      "keyPose": "Recolhe",
+      "bbox": [
+        14,
+        10,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 260,
+      "keyPose": "Preocupado",
+      "bbox": [
+        14,
+        11,
+        52,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 260,
+      "keyPose": "Gota",
+      "bbox": [
+        14,
+        11,
+        52,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 210,
+      "keyPose": "Olha",
+      "bbox": [
+        13,
+        10,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 180,
+      "keyPose": "Respira",
+      "bbox": [
+        14,
+        10,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 150,
+      "keyPose": "Encoraja",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 170,
+      "keyPose": "Apoio",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

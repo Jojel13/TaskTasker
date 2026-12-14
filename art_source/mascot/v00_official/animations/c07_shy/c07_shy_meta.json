@@ -1,0 +1,110 @@
+{
+  "id": "C07",
+  "slug": "c07_shy",
+  "group": "C",
+  "batch": 2,
+  "title": "Vergonha / Timidez",
+  "description": "Bochechas bem rosadas, maos cobrindo as bochechas, olhar baixinho brilhante e balanco timido lateral.",
+  "loop": false,
+  "priority": 4,
+  "category": "temporary",
+  "frameCount": 8,
+  "totalDurationMs": 1580,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [
+    "fx_heart"
+  ],
+  "maxRadiusFromCenterPx": 26.77,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 140,
+      "keyPose": "Base",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 160,
+      "keyPose": "Corando",
+      "bbox": [
+        14,
+        9,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 220,
+      "keyPose": "Balanca esq.",
+      "bbox": [
+        10,
+        10,
+        52,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 240,
+      "keyPose": "Sorri timido",
+      "bbox": [
+        10,
+        10,
+        52,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 240,
+      "keyPose": "Balanca dir.",
+      "bbox": [
+        12,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 220,
+      "keyPose": "Acolhe",
+      "bbox": [
+        11,
+        10,
+        53,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 170,
+      "keyPose": "Solta",
+      "bbox": [
+        14,
+        9,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 190,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

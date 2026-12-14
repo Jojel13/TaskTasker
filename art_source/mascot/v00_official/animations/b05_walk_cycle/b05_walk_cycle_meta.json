@@ -1,0 +1,108 @@
+{
+  "id": "B05",
+  "slug": "b05_walk_cycle",
+  "group": "B",
+  "batch": 4,
+  "title": "Caminhar (Ciclo Completo)",
+  "description": "Ciclo de caminhada gingada com passo alternado dos pes, balanco oposto dos bracos e leve oscilacao vertical da cabeca.",
+  "loop": true,
+  "priority": 4,
+  "category": "persistent",
+  "frameCount": 8,
+  "totalDurationMs": 1040,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [],
+  "maxRadiusFromCenterPx": 26.62,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 135,
+      "keyPose": "Passo esq.",
+      "bbox": [
+        8,
+        9,
+        49,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 125,
+      "keyPose": "Passagem 1",
+      "bbox": [
+        10,
+        8,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 130,
+      "keyPose": "Impulso 1",
+      "bbox": [
+        14,
+        10,
+        55,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 135,
+      "keyPose": "Passo dir.",
+      "bbox": [
+        15,
+        9,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 135,
+      "keyPose": "Apoio dir.",
+      "bbox": [
+        15,
+        9,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 125,
+      "keyPose": "Passagem 2",
+      "bbox": [
+        10,
+        8,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 130,
+      "keyPose": "Impulso 2",
+      "bbox": [
+        9,
+        10,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 125,
+      "keyPose": "Ciclo",
+      "bbox": [
+        8,
+        9,
+        49,
+        60
+      ]
+    }
+  ]
+}

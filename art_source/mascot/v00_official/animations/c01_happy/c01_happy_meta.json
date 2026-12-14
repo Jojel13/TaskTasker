@@ -1,0 +1,110 @@
+{
+  "id": "C01",
+  "slug": "c01_happy",
+  "group": "C",
+  "batch": 1,
+  "title": "Felicidade",
+  "description": "Sorriso aberto caloroso com brilho V00-E, olhos em arco alegre, pulinho leve e coracao flutuante.",
+  "loop": false,
+  "priority": 5,
+  "category": "temporary",
+  "frameCount": 8,
+  "totalDurationMs": 1260,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [
+    "fx_heart"
+  ],
+  "maxRadiusFromCenterPx": 27.9,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 130,
+      "keyPose": "Brilho",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 120,
+      "keyPose": "Prepara",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 140,
+      "keyPose": "Sobe alegre",
+      "bbox": [
+        8,
+        7,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 240,
+      "keyPose": "Apice feliz",
+      "bbox": [
+        9,
+        6,
+        55,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 150,
+      "keyPose": "Pousa",
+      "bbox": [
+        8,
+        8,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 160,
+      "keyPose": "Sorriso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 150,
+      "keyPose": "Acalma",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 170,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

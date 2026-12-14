@@ -1,0 +1,110 @@
+{
+  "id": "C04",
+  "slug": "c04_curious",
+  "group": "C",
+  "batch": 1,
+  "title": "Curiosidade",
+  "description": "Inclinacao atenta da cabeca, mao direita no queixo, olhos brilhantes curiosos e simbolo '?' flutuante.",
+  "loop": false,
+  "priority": 4,
+  "category": "temporary",
+  "frameCount": 8,
+  "totalDurationMs": 1520,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [
+    "fx_question"
+  ],
+  "maxRadiusFromCenterPx": 27.32,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 140,
+      "keyPose": "Base",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 150,
+      "keyPose": "Aproxima mao",
+      "bbox": [
+        10,
+        9,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 260,
+      "keyPose": "Inclina esq.",
+      "bbox": [
+        10,
+        8,
+        52,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 260,
+      "keyPose": "Observa",
+      "bbox": [
+        10,
+        8,
+        52,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 220,
+      "keyPose": "Olha dir.",
+      "bbox": [
+        10,
+        9,
+        52,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 190,
+      "keyPose": "Reflete",
+      "bbox": [
+        10,
+        9,
+        52,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 140,
+      "keyPose": "Volta",
+      "bbox": [
+        10,
+        9,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 160,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

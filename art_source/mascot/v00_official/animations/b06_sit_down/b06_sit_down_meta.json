@@ -1,0 +1,108 @@
+{
+  "id": "B06",
+  "slug": "b06_sit_down",
+  "group": "B",
+  "batch": 2,
+  "title": "Sentar",
+  "description": "Transicao suave da postura em pe para sentado no chao com pes abertos lateralmente e patinhas dianteiras apoiadas.",
+  "loop": false,
+  "priority": 4,
+  "category": "transition",
+  "frameCount": 8,
+  "totalDurationMs": 1140,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [],
+  "maxRadiusFromCenterPx": 27.5,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 130,
+      "keyPose": "Em pe",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 120,
+      "keyPose": "Dobra",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 110,
+      "keyPose": "Desce",
+      "bbox": [
+        14,
+        11,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 120,
+      "keyPose": "Abre pes",
+      "bbox": [
+        14,
+        12,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 150,
+      "keyPose": "Assenta",
+      "bbox": [
+        14,
+        14,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 150,
+      "keyPose": "Acomoda",
+      "bbox": [
+        14,
+        13,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 180,
+      "keyPose": "Respira",
+      "bbox": [
+        14,
+        13,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 180,
+      "keyPose": "Sentado",
+      "bbox": [
+        14,
+        13,
+        50,
+        61
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1674 @@
+[
+  {
+    "id": "C01",
+    "slug": "c01_happy",
+    "group": "C",
+    "batch": 1,
+    "title": "Felicidade",
+    "description": "Sorriso aberto caloroso com brilho V00-E, olhos em arco alegre, pulinho leve e coracao flutuante.",
+    "loop": false,
+    "priority": 5,
+    "category": "temporary",
+    "frameCount": 8,
+    "totalDurationMs": 1260,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [
+      "fx_heart"
+    ],
+    "maxRadiusFromCenterPx": 27.9,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 130,
+        "keyPose": "Brilho",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 120,
+        "keyPose": "Prepara",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 140,
+        "keyPose": "Sobe alegre",
+        "bbox": [
+          8,
+          7,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 240,
+        "keyPose": "Apice feliz",
+        "bbox": [
+          9,
+          6,
+          55,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 150,
+        "keyPose": "Pousa",
+        "bbox": [
+          8,
+          8,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 160,
+        "keyPose": "Sorriso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 150,
+        "keyPose": "Acalma",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 170,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C02",
+    "slug": "c02_excited",
+    "group": "C",
+    "batch": 2,
+    "title": "Empolgacao",
+    "description": "Alta energia com olhos estrelados, saltinhos alternados, bracos erguidos ritmicamente e estrelas cintilantes.",
+    "loop": false,
+    "priority": 6,
+    "category": "temporary",
+    "frameCount": 10,
+    "totalDurationMs": 1240,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [
+      "fx_star"
+    ],
+    "maxRadiusFromCenterPx": 29.03,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 100,
+        "keyPose": "Antecipacao",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 120,
+        "keyPose": "Salto 1",
+        "bbox": [
+          8,
+          6,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 110,
+        "keyPose": "Alterna",
+        "bbox": [
+          8,
+          10,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 140,
+        "keyPose": "Salto 2",
+        "bbox": [
+          10,
+          6,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 110,
+        "keyPose": "Pousa",
+        "bbox": [
+          8,
+          9,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 130,
+        "keyPose": "Salto 3",
+        "bbox": [
+          9,
+          7,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 120,
+        "keyPose": "Amortece",
+        "bbox": [
+          8,
+          10,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 130,
+        "keyPose": "Sorriso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 130,
+        "keyPose": "Acalma",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 150,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C03",
+    "slug": "c03_surprised",
+    "group": "C",
+    "batch": 2,
+    "title": "Surpresa",
+    "description": "Susto simpatico instantaneo com pulo curto de recuo, olhos bem abertos arredondados, boquinha em 'o' e bracos abertos.",
+    "loop": false,
+    "priority": 5,
+    "category": "temporary",
+    "frameCount": 8,
+    "totalDurationMs": 1140,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [
+      "fx_exclaim"
+    ],
+    "maxRadiusFromCenterPx": 27.58,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 100,
+        "keyPose": "Base",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 140,
+        "keyPose": "Recuo!",
+        "bbox": [
+          7,
+          6,
+          57,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 180,
+        "keyPose": "Arregala",
+        "bbox": [
+          8,
+          6,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 150,
+        "keyPose": "Pousa",
+        "bbox": [
+          7,
+          11,
+          57,
+          61
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 180,
+        "keyPose": "Processa",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 110,
+        "keyPose": "Pisca",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 130,
+        "keyPose": "Alivio",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 150,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C04",
+    "slug": "c04_curious",
+    "group": "C",
+    "batch": 1,
+    "title": "Curiosidade",
+    "description": "Inclinacao atenta da cabeca, mao direita no queixo, olhos brilhantes curiosos e simbolo '?' flutuante.",
+    "loop": false,
+    "priority": 4,
+    "category": "temporary",
+    "frameCount": 8,
+    "totalDurationMs": 1520,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [
+      "fx_question"
+    ],
+    "maxRadiusFromCenterPx": 27.32,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 140,
+        "keyPose": "Base",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 150,
+        "keyPose": "Aproxima mao",
+        "bbox": [
+          10,
+          9,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 260,
+        "keyPose": "Inclina esq.",
+        "bbox": [
+          10,
+          8,
+          52,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 260,
+        "keyPose": "Observa",
+        "bbox": [
+          10,
+          8,
+          52,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 220,
+        "keyPose": "Olha dir.",
+        "bbox": [
+          10,
+          9,
+          52,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 190,
+        "keyPose": "Reflete",
+        "bbox": [
+          10,
+          9,
+          52,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 140,
+        "keyPose": "Volta",
+        "bbox": [
+          10,
+          9,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 160,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C05",
+    "slug": "c05_confused",
+    "group": "C",
+    "batch": 2,
+    "title": "Confusao",
+    "description": "Olhos assimetricos, boca ondulada, cabeca balancando de um lado ao outro com mao na bochecha e '?' flutuante.",
+    "loop": false,
+    "priority": 4,
+    "category": "temporary",
+    "frameCount": 10,
+    "totalDurationMs": 1680,
+    "usesV00eSparkle": false,
+    "accessories": [],
+    "effects": [
+      "fx_question"
+    ],
+    "maxRadiusFromCenterPx": 27.32,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 130,
+        "keyPose": "Base",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 170,
+        "keyPose": "Confuso esq.",
+        "bbox": [
+          11,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 220,
+        "keyPose": "Inclina",
+        "bbox": [
+          11,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 180,
+        "keyPose": "Gota",
+        "bbox": [
+          11,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 200,
+        "keyPose": "Confuso dir.",
+        "bbox": [
+          10,
+          9,
+          52,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 220,
+        "keyPose": "Pensa",
+        "bbox": [
+          10,
+          10,
+          52,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 140,
+        "keyPose": "Pisca",
+        "bbox": [
+          10,
+          9,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 140,
+        "keyPose": "Entende",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 140,
+        "keyPose": "Acalma",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 140,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C06",
+    "slug": "c06_worried",
+    "group": "C",
+    "batch": 2,
+    "title": "Preocupacao Empatica",
+    "description": "Expressao solidaria para tarefas criticas atrasadas: bracos recolhidos a frente, leve suspiro e gotinha sutil (sem punicao).",
+    "loop": false,
+    "priority": 4,
+    "category": "temporary",
+    "frameCount": 8,
+    "totalDurationMs": 1540,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [
+      "fx_sweat"
+    ],
+    "maxRadiusFromCenterPx": 26.95,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 140,
+        "keyPose": "Base",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 170,
+        "keyPose": "Recolhe",
+        "bbox": [
+          14,
+          10,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 260,
+        "keyPose": "Preocupado",
+        "bbox": [
+          14,
+          11,
+          52,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 260,
+        "keyPose": "Gota",
+        "bbox": [
+          14,
+          11,
+          52,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 210,
+        "keyPose": "Olha",
+        "bbox": [
+          13,
+          10,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 180,
+        "keyPose": "Respira",
+        "bbox": [
+          14,
+          10,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 150,
+        "keyPose": "Encoraja",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 170,
+        "keyPose": "Apoio",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C07",
+    "slug": "c07_shy",
+    "group": "C",
+    "batch": 2,
+    "title": "Vergonha / Timidez",
+    "description": "Bochechas bem rosadas, maos cobrindo as bochechas, olhar baixinho brilhante e balanco timido lateral.",
+    "loop": false,
+    "priority": 4,
+    "category": "temporary",
+    "frameCount": 8,
+    "totalDurationMs": 1580,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [
+      "fx_heart"
+    ],
+    "maxRadiusFromCenterPx": 26.77,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 140,
+        "keyPose": "Base",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 160,
+        "keyPose": "Corando",
+        "bbox": [
+          14,
+          9,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 220,
+        "keyPose": "Balanca esq.",
+        "bbox": [
+          10,
+          10,
+          52,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 240,
+        "keyPose": "Sorri timido",
+        "bbox": [
+          10,
+          10,
+          52,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 240,
+        "keyPose": "Balanca dir.",
+        "bbox": [
+          12,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 220,
+        "keyPose": "Acolhe",
+        "bbox": [
+          11,
+          10,
+          53,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 170,
+        "keyPose": "Solta",
+        "bbox": [
+          14,
+          9,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 190,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C08",
+    "slug": "c08_determined",
+    "group": "C",
+    "batch": 2,
+    "title": "Determinacao",
+    "description": "Postura firme de foco, sobrancelhas determinadas, punho erguido em incentivo e brilho de confianca.",
+    "loop": false,
+    "priority": 5,
+    "category": "temporary",
+    "frameCount": 8,
+    "totalDurationMs": 1340,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [
+      "fx_star"
+    ],
+    "maxRadiusFromCenterPx": 27.32,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 130,
+        "keyPose": "Base",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 130,
+        "keyPose": "Firma base",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 150,
+        "keyPose": "Prepara",
+        "bbox": [
+          10,
+          11,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 240,
+        "keyPose": "Punho alto!",
+        "bbox": [
+          10,
+          8,
+          55,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 240,
+        "keyPose": "Mantem foco",
+        "bbox": [
+          10,
+          8,
+          55,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 150,
+        "keyPose": "Desce",
+        "bbox": [
+          10,
+          9,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 140,
+        "keyPose": "Confiante",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 160,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "D01",
+    "slug": "d01_sleepy",
+    "group": "D",
+    "batch": 1,
+    "title": "Sonolencia (Pescando)",
+    "description": "Palpebras pesadas, cabeca pendendo lentamente para frente em dois cochilos curtos com pequeno sobressalto fofo.",
+    "loop": false,
+    "priority": 3,
+    "category": "temporary",
+    "frameCount": 10,
+    "totalDurationMs": 1980,
+    "usesV00eSparkle": false,
+    "accessories": [],
+    "effects": [
+      "fx_zzz"
+    ],
+    "maxRadiusFromCenterPx": 25.93,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 220,
+        "keyPose": "Pesado",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 220,
+        "keyPose": "Inclina",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 280,
+        "keyPose": "Pescando",
+        "bbox": [
+          14,
+          12,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 280,
+        "keyPose": "Quase dorme",
+        "bbox": [
+          14,
+          12,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 140,
+        "keyPose": "Acorda susto!",
+        "bbox": [
+          10,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 160,
+        "keyPose": "Pisca",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 200,
+        "keyPose": "Pesado 2",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 240,
+        "keyPose": "Pescando 2",
+        "bbox": [
+          14,
+          12,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 120,
+        "keyPose": "Volta",
+        "bbox": [
+          10,
+          10,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 120,
+        "keyPose": "Sonolento",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "D02",
+    "slug": "d02_falling_asleep",
+    "group": "D",
+    "batch": 1,
+    "title": "Adormecer",
+    "description": "Transicao completa de repouso -> bocejo -> sentar-se confortavelmente -> recolher os bracos -> cair no sono com Zzz.",
+    "loop": false,
+    "priority": 4,
+    "category": "transition",
+    "frameCount": 10,
+    "totalDurationMs": 1880,
+    "usesV00eSparkle": false,
+    "accessories": [],
+    "effects": [
+      "fx_zzz"
+    ],
+    "maxRadiusFromCenterPx": 27.72,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 180,
+        "keyPose": "Sonolento",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 240,
+        "keyPose": "Boceja",
+        "bbox": [
+          11,
+          8,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 160,
+        "keyPose": "Abaixa",
+        "bbox": [
+          14,
+          10,
+          50,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 160,
+        "keyPose": "Senta",
+        "bbox": [
+          14,
+          12,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 170,
+        "keyPose": "Acomoda",
+        "bbox": [
+          14,
+          13,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 190,
+        "keyPose": "Fecha olhos",
+        "bbox": [
+          14,
+          14,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 200,
+        "keyPose": "Dorme Z",
+        "bbox": [
+          14,
+          15,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 200,
+        "keyPose": "Zzz sobe",
+        "bbox": [
+          14,
+          10,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 190,
+        "keyPose": "Zzz alto",
+        "bbox": [
+          14,
+          10,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 190,
+        "keyPose": "Sono estavel",
+        "bbox": [
+          14,
+          15,
+          50,
+          61
+        ]
+      }
+    ]
+  },
+  {
+    "id": "D03",
+    "slug": "d03_sleep_seated",
+    "group": "D",
+    "batch": 1,
+    "title": "Dormir Sentado",
+    "description": "Ciclo sereno de sono sentado com respiracao visivel na barriga, cabeca pendendo no ritmo do ar e particulas Zzz.",
+    "loop": true,
+    "priority": 2,
+    "category": "persistent",
+    "frameCount": 8,
+    "totalDurationMs": 2240,
+    "usesV00eSparkle": false,
+    "accessories": [],
+    "effects": [
+      "fx_zzz"
+    ],
+    "maxRadiusFromCenterPx": 27.72,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 280,
+        "keyPose": "Repouso",
+        "bbox": [
+          14,
+          15,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 260,
+        "keyPose": "Inspira",
+        "bbox": [
+          14,
+          14,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 300,
+        "keyPose": "Barriga cheia",
+        "bbox": [
+          14,
+          10,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 320,
+        "keyPose": "Mantem ar",
+        "bbox": [
+          14,
+          10,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 260,
+        "keyPose": "Expira",
+        "bbox": [
+          14,
+          10,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 260,
+        "keyPose": "Relaxa",
+        "bbox": [
+          14,
+          10,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 280,
+        "keyPose": "Pausa",
+        "bbox": [
+          14,
+          15,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 280,
+        "keyPose": "Ciclo",
+        "bbox": [
+          14,
+          15,
+          50,
+          61
+        ]
+      }
+    ]
+  },
+  {
+    "id": "D04",
+    "slug": "d04_sleep_lying",
+    "group": "D",
+    "batch": 4,
+    "title": "Dormir Deitado",
+    "description": "Postura inteiramente deitada e encolhida apoiando a cabeca V00-B sobre a patinha, com respiracao lenta nas costas e Zzz.",
+    "loop": true,
+    "priority": 2,
+    "category": "persistent",
+    "frameCount": 8,
+    "totalDurationMs": 2400,
+    "usesV00eSparkle": false,
+    "accessories": [],
+    "effects": [
+      "fx_zzz"
+    ],
+    "maxRadiusFromCenterPx": 29.13,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 300,
+        "keyPose": "Deitado",
+        "bbox": [
+          10,
+          24,
+          52,
+          62
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 280,
+        "keyPose": "Inspira",
+        "bbox": [
+          10,
+          24,
+          53,
+          62
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 320,
+        "keyPose": "Costas sobem",
+        "bbox": [
+          10,
+          18,
+          53,
+          62
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 340,
+        "keyPose": "Mantem",
+        "bbox": [
+          10,
+          18,
+          53,
+          62
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 280,
+        "keyPose": "Expira",
+        "bbox": [
+          10,
+          17,
+          52,
+          62
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 280,
+        "keyPose": "Sereno",
+        "bbox": [
+          10,
+          17,
+          52,
+          62
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 300,
+        "keyPose": "Sorri dormindo",
+        "bbox": [
+          10,
+          24,
+          52,
+          62
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 300,
+        "keyPose": "Ciclo",
+        "bbox": [
+          10,
+          24,
+          52,
+          62
+        ]
+      }
+    ]
+  },
+  {
+    "id": "D05",
+    "slug": "d05_dreaming",
+    "group": "D",
+    "batch": 4,
+    "title": "Sonhar",
+    "description": "Sapinho deitado sonhando tranquilamente com nuvem de sonho animada (estrelinhas) e sorriso feliz adormecido.",
+    "loop": true,
+    "priority": 2,
+    "category": "persistent",
+    "frameCount": 10,
+    "totalDurationMs": 2520,
+    "usesV00eSparkle": false,
+    "accessories": [],
+    "effects": [
+      "fx_dream_bubble"
+    ],
+    "maxRadiusFromCenterPx": 29.13,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 260,
+        "keyPose": "Dorme",
+        "bbox": [
+          10,
+          10,
+          52,
+          62
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 240,
+        "keyPose": "Nuvem surge",
+        "bbox": [
+          10,
+          10,
+          53,
+          62
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 280,
+        "keyPose": "Sonho bom!",
+        "bbox": [
+          10,
+          9,
+          53,
+          62
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 280,
+        "keyPose": "Sorri dormindo",
+        "bbox": [
+          10,
+          9,
+          53,
+          62
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 240,
+        "keyPose": "Respira",
+        "bbox": [
+          10,
+          10,
+          52,
+          62
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 240,
+        "keyPose": "Pausa",
+        "bbox": [
+          10,
+          10,
+          52,
+          62
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 240,
+        "keyPose": "Pulsa sonho",
+        "bbox": [
+          10,
+          9,
+          53,
+          62
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 260,
+        "keyPose": "Alegre",
+        "bbox": [
+          10,
+          9,
+          53,
+          62
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 240,
+        "keyPose": "Acalma",
+        "bbox": [
+          10,
+          10,
+          52,
+          62
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 240,
+        "keyPose": "Ciclo",
+        "bbox": [
+          10,
+          10,
+          52,
+          62
+        ]
+      }
+    ]
+  },
+  {
+    "id": "D06",
+    "slug": "d06_wake_up",
+    "group": "D",
+    "batch": 1,
+    "title": "Despertar",
+    "description": "Transicao de sono sentado -> abrir olhos devagar -> espreguicar -> levantar-se -> sorriso brilhante pronto para o dia.",
+    "loop": false,
+    "priority": 5,
+    "category": "transition",
+    "frameCount": 10,
+    "totalDurationMs": 1620,
+    "usesV00eSparkle": true,
+    "accessories": [],
+    "effects": [
+      "fx_star"
+    ],
+    "maxRadiusFromCenterPx": 27.5,
+    "dashboardCircleSafe": true,
+    "frames": [
+      {
+        "index": 0,
+        "durationMs": 220,
+        "keyPose": "Dormindo",
+        "bbox": [
+          14,
+          15,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 1,
+        "durationMs": 170,
+        "keyPose": "Abre olhos",
+        "bbox": [
+          14,
+          14,
+          50,
+          61
+        ]
+      },
+      {
+        "index": 2,
+        "durationMs": 220,
+        "keyPose": "Boceja",
+        "bbox": [
+          8,
+          12,
+          56,
+          61
+        ]
+      },
+      {
+        "index": 3,
+        "durationMs": 180,
+        "keyPose": "Espreguica",
+        "bbox": [
+          10,
+          11,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "durationMs": 140,
+        "keyPose": "Levanta",
+        "bbox": [
+          7,
+          10,
+          57,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "durationMs": 160,
+        "keyPose": "Energia!",
+        "bbox": [
+          8,
+          7,
+          56,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "durationMs": 140,
+        "keyPose": "Assenta",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "durationMs": 100,
+        "keyPose": "Pisca",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "durationMs": 140,
+        "keyPose": "Pronto",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "durationMs": 150,
+        "keyPose": "Repouso",
+        "bbox": [
+          10,
+          9,
+          54,
+          60
+        ]
+      }
+    ]
+  }
+]

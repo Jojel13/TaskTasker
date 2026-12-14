@@ -1,0 +1,132 @@
+{
+  "id": "D01",
+  "slug": "d01_sleepy",
+  "group": "D",
+  "batch": 1,
+  "title": "Sonolencia (Pescando)",
+  "description": "Palpebras pesadas, cabeca pendendo lentamente para frente em dois cochilos curtos com pequeno sobressalto fofo.",
+  "loop": false,
+  "priority": 3,
+  "category": "temporary",
+  "frameCount": 10,
+  "totalDurationMs": 1980,
+  "usesV00eSparkle": false,
+  "accessories": [],
+  "effects": [
+    "fx_zzz"
+  ],
+  "maxRadiusFromCenterPx": 25.93,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 220,
+      "keyPose": "Pesado",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 220,
+      "keyPose": "Inclina",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 280,
+      "keyPose": "Pescando",
+      "bbox": [
+        14,
+        12,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 280,
+      "keyPose": "Quase dorme",
+      "bbox": [
+        14,
+        12,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 140,
+      "keyPose": "Acorda susto!",
+      "bbox": [
+        10,
+        8,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 160,
+      "keyPose": "Pisca",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 200,
+      "keyPose": "Pesado 2",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 240,
+      "keyPose": "Pescando 2",
+      "bbox": [
+        14,
+        12,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 120,
+      "keyPose": "Volta",
+      "bbox": [
+        10,
+        10,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 120,
+      "keyPose": "Sonolento",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

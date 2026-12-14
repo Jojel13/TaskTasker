@@ -1,0 +1,132 @@
+{
+  "id": "E02",
+  "slug": "e02_read_book",
+  "group": "E",
+  "batch": 3,
+  "title": "Ler um Livro",
+  "description": "Olhos acompanham as paginas da esquerda para a direita, seguido de virada de pagina animada e sorriso de descoberta.",
+  "loop": true,
+  "priority": 3,
+  "category": "persistent",
+  "frameCount": 10,
+  "totalDurationMs": 2060,
+  "usesV00eSparkle": true,
+  "accessories": [
+    "acc_book"
+  ],
+  "effects": [],
+  "maxRadiusFromCenterPx": 27.5,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 240,
+      "keyPose": "Pag. esq.",
+      "bbox": [
+        13,
+        11,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 220,
+      "keyPose": "Le linha",
+      "bbox": [
+        13,
+        11,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 220,
+      "keyPose": "Centro",
+      "bbox": [
+        14,
+        11,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 240,
+      "keyPose": "Pag. dir.",
+      "bbox": [
+        14,
+        11,
+        51,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 170,
+      "keyPose": "Vira pag. 1",
+      "bbox": [
+        14,
+        11,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 170,
+      "keyPose": "Vira pag. 2",
+      "bbox": [
+        14,
+        11,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 220,
+      "keyPose": "Interessado",
+      "bbox": [
+        13,
+        11,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 220,
+      "keyPose": "Continua",
+      "bbox": [
+        14,
+        11,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 120,
+      "keyPose": "Pisca",
+      "bbox": [
+        14,
+        11,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 240,
+      "keyPose": "Ciclo",
+      "bbox": [
+        13,
+        11,
+        50,
+        60
+      ]
+    }
+  ]
+}

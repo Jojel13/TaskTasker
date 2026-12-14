@@ -1,0 +1,110 @@
+{
+  "id": "D03",
+  "slug": "d03_sleep_seated",
+  "group": "D",
+  "batch": 1,
+  "title": "Dormir Sentado",
+  "description": "Ciclo sereno de sono sentado com respiracao visivel na barriga, cabeca pendendo no ritmo do ar e particulas Zzz.",
+  "loop": true,
+  "priority": 2,
+  "category": "persistent",
+  "frameCount": 8,
+  "totalDurationMs": 2240,
+  "usesV00eSparkle": false,
+  "accessories": [],
+  "effects": [
+    "fx_zzz"
+  ],
+  "maxRadiusFromCenterPx": 27.72,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 280,
+      "keyPose": "Repouso",
+      "bbox": [
+        14,
+        15,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 260,
+      "keyPose": "Inspira",
+      "bbox": [
+        14,
+        14,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 300,
+      "keyPose": "Barriga cheia",
+      "bbox": [
+        14,
+        10,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 320,
+      "keyPose": "Mantem ar",
+      "bbox": [
+        14,
+        10,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 260,
+      "keyPose": "Expira",
+      "bbox": [
+        14,
+        10,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 260,
+      "keyPose": "Relaxa",
+      "bbox": [
+        14,
+        10,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 280,
+      "keyPose": "Pausa",
+      "bbox": [
+        14,
+        15,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 280,
+      "keyPose": "Ciclo",
+      "bbox": [
+        14,
+        15,
+        50,
+        61
+      ]
+    }
+  ]
+}

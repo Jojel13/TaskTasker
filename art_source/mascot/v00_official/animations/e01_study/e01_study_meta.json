@@ -1,0 +1,135 @@
+{
+  "id": "E01",
+  "slug": "e01_study",
+  "group": "E",
+  "batch": 3,
+  "title": "Estudar (Livro + Lapis)",
+  "description": "Sapinho sentado estudando: consulta livro aberto, faz anotacoes com lapis e acende lampada de compreensao.",
+  "loop": true,
+  "priority": 3,
+  "category": "persistent",
+  "frameCount": 10,
+  "totalDurationMs": 1980,
+  "usesV00eSparkle": true,
+  "accessories": [
+    "acc_book",
+    "acc_pencil"
+  ],
+  "effects": [
+    "fx_idea"
+  ],
+  "maxRadiusFromCenterPx": 28.71,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 220,
+      "keyPose": "Leitura",
+      "bbox": [
+        14,
+        11,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 180,
+      "keyPose": "Anota 1",
+      "bbox": [
+        13,
+        11,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 180,
+      "keyPose": "Anota 2",
+      "bbox": [
+        14,
+        11,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 200,
+      "keyPose": "Confere",
+      "bbox": [
+        14,
+        11,
+        51,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 220,
+      "keyPose": "Pensa",
+      "bbox": [
+        14,
+        11,
+        52,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 240,
+      "keyPose": "Entendeu!",
+      "bbox": [
+        14,
+        9,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 240,
+      "keyPose": "Brilho ideia",
+      "bbox": [
+        14,
+        8,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 170,
+      "keyPose": "Vira pag.",
+      "bbox": [
+        14,
+        11,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 170,
+      "keyPose": "Anota 3",
+      "bbox": [
+        14,
+        11,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 160,
+      "keyPose": "Pisca",
+      "bbox": [
+        14,
+        11,
+        50,
+        60
+      ]
+    }
+  ]
+}

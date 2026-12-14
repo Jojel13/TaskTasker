@@ -1,0 +1,132 @@
+{
+  "id": "E06",
+  "slug": "e06_computer",
+  "group": "E",
+  "batch": 3,
+  "title": "Trabalhar no Computador",
+  "description": "Digitacao ritmica alternando as duas patinhas no notebook com tela iluminada animada e olhar focado.",
+  "loop": true,
+  "priority": 3,
+  "category": "persistent",
+  "frameCount": 10,
+  "totalDurationMs": 1520,
+  "usesV00eSparkle": true,
+  "accessories": [
+    "acc_laptop"
+  ],
+  "effects": [],
+  "maxRadiusFromCenterPx": 27.5,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 140,
+      "keyPose": "Digita 1",
+      "bbox": [
+        13,
+        11,
+        51,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 140,
+      "keyPose": "Digita 2",
+      "bbox": [
+        13,
+        11,
+        51,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 150,
+      "keyPose": "Olha esq.",
+      "bbox": [
+        13,
+        11,
+        51,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 150,
+      "keyPose": "Inspira",
+      "bbox": [
+        13,
+        11,
+        51,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 150,
+      "keyPose": "Olha dir.",
+      "bbox": [
+        13,
+        11,
+        51,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 140,
+      "keyPose": "Digita 3",
+      "bbox": [
+        13,
+        11,
+        51,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 210,
+      "keyPose": "Compilou!",
+      "bbox": [
+        13,
+        11,
+        51,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 140,
+      "keyPose": "Digita 4",
+      "bbox": [
+        13,
+        11,
+        51,
+        60
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 130,
+      "keyPose": "Pisca",
+      "bbox": [
+        13,
+        11,
+        51,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 170,
+      "keyPose": "Ciclo",
+      "bbox": [
+        13,
+        11,
+        51,
+        60
+      ]
+    }
+  ]
+}

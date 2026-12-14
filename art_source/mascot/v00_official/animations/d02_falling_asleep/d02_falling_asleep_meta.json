@@ -1,0 +1,132 @@
+{
+  "id": "D02",
+  "slug": "d02_falling_asleep",
+  "group": "D",
+  "batch": 1,
+  "title": "Adormecer",
+  "description": "Transicao completa de repouso -> bocejo -> sentar-se confortavelmente -> recolher os bracos -> cair no sono com Zzz.",
+  "loop": false,
+  "priority": 4,
+  "category": "transition",
+  "frameCount": 10,
+  "totalDurationMs": 1880,
+  "usesV00eSparkle": false,
+  "accessories": [],
+  "effects": [
+    "fx_zzz"
+  ],
+  "maxRadiusFromCenterPx": 27.72,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 180,
+      "keyPose": "Sonolento",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 240,
+      "keyPose": "Boceja",
+      "bbox": [
+        11,
+        8,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 160,
+      "keyPose": "Abaixa",
+      "bbox": [
+        14,
+        10,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 160,
+      "keyPose": "Senta",
+      "bbox": [
+        14,
+        12,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 170,
+      "keyPose": "Acomoda",
+      "bbox": [
+        14,
+        13,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 190,
+      "keyPose": "Fecha olhos",
+      "bbox": [
+        14,
+        14,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 200,
+      "keyPose": "Dorme Z",
+      "bbox": [
+        14,
+        15,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 200,
+      "keyPose": "Zzz sobe",
+      "bbox": [
+        14,
+        10,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 190,
+      "keyPose": "Zzz alto",
+      "bbox": [
+        14,
+        10,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 190,
+      "keyPose": "Sono estavel",
+      "bbox": [
+        14,
+        15,
+        50,
+        61
+      ]
+    }
+  ]
+}

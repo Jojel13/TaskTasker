@@ -1,0 +1,133 @@
+{
+  "id": "E04",
+  "slug": "e04_think",
+  "group": "E",
+  "batch": 3,
+  "title": "Pensar (Eureka!)",
+  "description": "Mao no queixo, olhar para cima ponderando com '?' ate acender a lampada dourada de ideia com sorriso brilhante.",
+  "loop": false,
+  "priority": 4,
+  "category": "temporary",
+  "frameCount": 10,
+  "totalDurationMs": 1860,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [
+    "fx_question",
+    "fx_idea"
+  ],
+  "maxRadiusFromCenterPx": 28.71,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 140,
+      "keyPose": "Base",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 180,
+      "keyPose": "Mao queixo",
+      "bbox": [
+        10,
+        9,
+        52,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 260,
+      "keyPose": "Reflete ?",
+      "bbox": [
+        10,
+        9,
+        52,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 240,
+      "keyPose": "Pondera",
+      "bbox": [
+        10,
+        9,
+        52,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 200,
+      "keyPose": "Quase la",
+      "bbox": [
+        10,
+        9,
+        52,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 180,
+      "keyPose": "Eureka!",
+      "bbox": [
+        10,
+        7,
+        55,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 220,
+      "keyPose": "Comemora",
+      "bbox": [
+        8,
+        7,
+        55,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 160,
+      "keyPose": "Pousa",
+      "bbox": [
+        10,
+        9,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 140,
+      "keyPose": "Pronto",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 140,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

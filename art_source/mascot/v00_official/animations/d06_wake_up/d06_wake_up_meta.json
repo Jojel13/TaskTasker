@@ -1,0 +1,132 @@
+{
+  "id": "D06",
+  "slug": "d06_wake_up",
+  "group": "D",
+  "batch": 1,
+  "title": "Despertar",
+  "description": "Transicao de sono sentado -> abrir olhos devagar -> espreguicar -> levantar-se -> sorriso brilhante pronto para o dia.",
+  "loop": false,
+  "priority": 5,
+  "category": "transition",
+  "frameCount": 10,
+  "totalDurationMs": 1620,
+  "usesV00eSparkle": true,
+  "accessories": [],
+  "effects": [
+    "fx_star"
+  ],
+  "maxRadiusFromCenterPx": 27.5,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 220,
+      "keyPose": "Dormindo",
+      "bbox": [
+        14,
+        15,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 170,
+      "keyPose": "Abre olhos",
+      "bbox": [
+        14,
+        14,
+        50,
+        61
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 220,
+      "keyPose": "Boceja",
+      "bbox": [
+        8,
+        12,
+        56,
+        61
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 180,
+      "keyPose": "Espreguica",
+      "bbox": [
+        10,
+        11,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 140,
+      "keyPose": "Levanta",
+      "bbox": [
+        7,
+        10,
+        57,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 160,
+      "keyPose": "Energia!",
+      "bbox": [
+        8,
+        7,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 140,
+      "keyPose": "Assenta",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 100,
+      "keyPose": "Pisca",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 140,
+      "keyPose": "Pronto",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 150,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

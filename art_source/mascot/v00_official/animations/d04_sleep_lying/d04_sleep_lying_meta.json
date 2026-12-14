@@ -1,0 +1,110 @@
+{
+  "id": "D04",
+  "slug": "d04_sleep_lying",
+  "group": "D",
+  "batch": 4,
+  "title": "Dormir Deitado",
+  "description": "Postura inteiramente deitada e encolhida apoiando a cabeca V00-B sobre a patinha, com respiracao lenta nas costas e Zzz.",
+  "loop": true,
+  "priority": 2,
+  "category": "persistent",
+  "frameCount": 8,
+  "totalDurationMs": 2400,
+  "usesV00eSparkle": false,
+  "accessories": [],
+  "effects": [
+    "fx_zzz"
+  ],
+  "maxRadiusFromCenterPx": 29.13,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 300,
+      "keyPose": "Deitado",
+      "bbox": [
+        10,
+        24,
+        52,
+        62
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 280,
+      "keyPose": "Inspira",
+      "bbox": [
+        10,
+        24,
+        53,
+        62
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 320,
+      "keyPose": "Costas sobem",
+      "bbox": [
+        10,
+        18,
+        53,
+        62
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 340,
+      "keyPose": "Mantem",
+      "bbox": [
+        10,
+        18,
+        53,
+        62
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 280,
+      "keyPose": "Expira",
+      "bbox": [
+        10,
+        17,
+        52,
+        62
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 280,
+      "keyPose": "Sereno",
+      "bbox": [
+        10,
+        17,
+        52,
+        62
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 300,
+      "keyPose": "Sorri dormindo",
+      "bbox": [
+        10,
+        24,
+        52,
+        62
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 300,
+      "keyPose": "Ciclo",
+      "bbox": [
+        10,
+        24,
+        52,
+        62
+      ]
+    }
+  ]
+}

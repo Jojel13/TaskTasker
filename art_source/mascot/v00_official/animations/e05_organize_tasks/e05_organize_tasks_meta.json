@@ -1,0 +1,135 @@
+{
+  "id": "E05",
+  "slug": "e05_organize_tasks",
+  "group": "E",
+  "batch": 3,
+  "title": "Organizar Tarefas (Prancheta)",
+  "description": "Segurando prancheta de madeira com checklist, marcando itens em verde com o lapis e acenando positivamente.",
+  "loop": false,
+  "priority": 4,
+  "category": "temporary",
+  "frameCount": 10,
+  "totalDurationMs": 1780,
+  "usesV00eSparkle": true,
+  "accessories": [
+    "acc_clipboard",
+    "acc_pencil"
+  ],
+  "effects": [
+    "fx_star"
+  ],
+  "maxRadiusFromCenterPx": 26.24,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 170,
+      "keyPose": "Lista 0/3",
+      "bbox": [
+        14,
+        9,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 170,
+      "keyPose": "Marca 1",
+      "bbox": [
+        14,
+        10,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 160,
+      "keyPose": "Confere",
+      "bbox": [
+        14,
+        9,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 170,
+      "keyPose": "Marca 2",
+      "bbox": [
+        14,
+        10,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 160,
+      "keyPose": "Avanca",
+      "bbox": [
+        14,
+        9,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 180,
+      "keyPose": "Marca 3!",
+      "bbox": [
+        14,
+        10,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 220,
+      "keyPose": "Tudo pronto",
+      "bbox": [
+        14,
+        8,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 220,
+      "keyPose": "Brilha!",
+      "bbox": [
+        14,
+        9,
+        55,
+        60
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 170,
+      "keyPose": "Guarda",
+      "bbox": [
+        14,
+        9,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 160,
+      "keyPose": "Repouso",
+      "bbox": [
+        10,
+        9,
+        54,
+        60
+      ]
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "id": "D05",
+  "slug": "d05_dreaming",
+  "group": "D",
+  "batch": 4,
+  "title": "Sonhar",
+  "description": "Sapinho deitado sonhando tranquilamente com nuvem de sonho animada (estrelinhas) e sorriso feliz adormecido.",
+  "loop": true,
+  "priority": 2,
+  "category": "persistent",
+  "frameCount": 10,
+  "totalDurationMs": 2520,
+  "usesV00eSparkle": false,
+  "accessories": [],
+  "effects": [
+    "fx_dream_bubble"
+  ],
+  "maxRadiusFromCenterPx": 29.13,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 260,
+      "keyPose": "Dorme",
+      "bbox": [
+        10,
+        10,
+        52,
+        62
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 240,
+      "keyPose": "Nuvem surge",
+      "bbox": [
+        10,
+        10,
+        53,
+        62
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 280,
+      "keyPose": "Sonho bom!",
+      "bbox": [
+        10,
+        9,
+        53,
+        62
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 280,
+      "keyPose": "Sorri dormindo",
+      "bbox": [
+        10,
+        9,
+        53,
+        62
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 240,
+      "keyPose": "Respira",
+      "bbox": [
+        10,
+        10,
+        52,
+        62
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 240,
+      "keyPose": "Pausa",
+      "bbox": [
+        10,
+        10,
+        52,
+        62
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 240,
+      "keyPose": "Pulsa sonho",
+      "bbox": [
+        10,
+        9,
+        53,
+        62
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 260,
+      "keyPose": "Alegre",
+      "bbox": [
+        10,
+        9,
+        53,
+        62
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 240,
+      "keyPose": "Acalma",
+      "bbox": [
+        10,
+        10,
+        52,
+        62
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 240,
+      "keyPose": "Ciclo",
+      "bbox": [
+        10,
+        10,
+        52,
+        62
+      ]
+    }
+  ]
+}

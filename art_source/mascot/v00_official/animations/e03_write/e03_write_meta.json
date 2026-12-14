@@ -1,0 +1,135 @@
+{
+  "id": "E03",
+  "slug": "e03_write",
+  "group": "E",
+  "batch": 3,
+  "title": "Escrever (Papel + Lapis)",
+  "description": "Patinha direita escrevendo com lapis amarelo sobre folha creme com novas linhas surgindo progressivamente.",
+  "loop": true,
+  "priority": 3,
+  "category": "persistent",
+  "frameCount": 10,
+  "totalDurationMs": 1620,
+  "usesV00eSparkle": true,
+  "accessories": [
+    "acc_paper",
+    "acc_pencil"
+  ],
+  "effects": [
+    "fx_star"
+  ],
+  "maxRadiusFromCenterPx": 27.5,
+  "dashboardCircleSafe": true,
+  "frames": [
+    {
+      "index": 0,
+      "durationMs": 150,
+      "keyPose": "Linha 1",
+      "bbox": [
+        14,
+        11,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 1,
+      "durationMs": 150,
+      "keyPose": "Traco",
+      "bbox": [
+        14,
+        11,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 2,
+      "durationMs": 150,
+      "keyPose": "Linha 2",
+      "bbox": [
+        14,
+        11,
+        51,
+        60
+      ]
+    },
+    {
+      "index": 3,
+      "durationMs": 150,
+      "keyPose": "Traco",
+      "bbox": [
+        14,
+        11,
+        51,
+        60
+      ]
+    },
+    {
+      "index": 4,
+      "durationMs": 150,
+      "keyPose": "Linha 3",
+      "bbox": [
+        14,
+        11,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 5,
+      "durationMs": 150,
+      "keyPose": "Traco",
+      "bbox": [
+        14,
+        11,
+        51,
+        60
+      ]
+    },
+    {
+      "index": 6,
+      "durationMs": 170,
+      "keyPose": "Linha 4",
+      "bbox": [
+        14,
+        11,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 7,
+      "durationMs": 240,
+      "keyPose": "Concluiu!",
+      "bbox": [
+        14,
+        10,
+        56,
+        60
+      ]
+    },
+    {
+      "index": 8,
+      "durationMs": 160,
+      "keyPose": "Revisa",
+      "bbox": [
+        14,
+        11,
+        50,
+        60
+      ]
+    },
+    {
+      "index": 9,
+      "durationMs": 150,
+      "keyPose": "Nova folha",
+      "bbox": [
+        14,
+        11,
+        50,
+        60
+      ]
+    }
+  ]
+}

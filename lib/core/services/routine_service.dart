@@ -1091,6 +1091,7 @@ class RoutineService {
       task.habitId ??= HabitIdGenerator.generate();
       task.cadenceAnchor ??= _clock();
       task.isRecurrenceActive = true;
+      task.recurrenceEndDate = null;
 
       final existingHabit = await _isar.blueHabits
           .filter()
@@ -1154,10 +1155,11 @@ class RoutineService {
       task.isRecurrenceActive = true;
     }
 
-    // Ao voltar para branco, limpar data agendada e frequência
-    if (next == TaskColor.standard) {
+    // Ao voltar para branco (ou entrar em azul), limpar data agendada/prazo residual
+    if (next == TaskColor.standard || next == TaskColor.blue) {
       task.scheduledDate = null;
-      if (task.hasAlarm) {
+      task.dueDate = null;
+      if (next == TaskColor.standard && task.hasAlarm) {
         await AlarmService.cancelAlarm(task.id);
         task.alarmTime = null;
         task.alarmRepeat = false;

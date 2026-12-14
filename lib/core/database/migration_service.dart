@@ -19,7 +19,7 @@ import '../utils/habit_id.dart';
 class MigrationService {
   MigrationService._();
 
-  static const int currentSchemaVersion = 4;
+  static const int currentSchemaVersion = 5;
   static const Uuid _uuid = Uuid();
 
   /// Hook opcional para testes definirem diretório de backup pré-migração.
@@ -42,6 +42,9 @@ class MigrationService {
       }
       if (profile.schemaVersion < 4) {
         await _migrateToV4(isar);
+      }
+      if (profile.schemaVersion < 5) {
+        await _migrateToV5(isar);
       }
 
       // R-07: reler profile dentro do writeTxn para não sobrescrever campos alterados durante a migração
@@ -161,6 +164,17 @@ class MigrationService {
     final habitsToPut = <BlueHabit>[];
     final tasksToUpdate = <Task>[];
 
+    final allTasks = await isar.tasks.where().findAll();
+    final latestAnyColorByHabitId = <String, Task>{};
+    for (final t in allTasks) {
+      final hid = t.habitId?.trim();
+      if (hid == null || hid.isEmpty) continue;
+      final cur = latestAnyColorByHabitId[hid];
+      if (cur == null || t.id > cur.id) {
+        latestAnyColorByHabitId[hid] = t;
+      }
+    }
+
     for (final entry in groups.entries) {
       final group = entry.value;
       group.sort((a, b) => a.id.compareTo(b.id));
@@ -176,6 +190,7 @@ class MigrationService {
           .findFirst();
 
       final latest = group.last;
+      final latestAny = latestAnyColorByHabitId[habitId] ?? latest;
 
       if (existingHabit == null) {
         DivisionType targetDivision = DivisionType.morning;
@@ -187,7 +202,12 @@ class MigrationService {
           targetDivision = parentDay.division;
         }
 
-        final isActive = group.any((t) => t.isRecurrenceActive);
+        // O estado ativo deve refletir a ocorrência MAIS RECENTE desse habitId
+        // (e não group.any), evitando ressuscitar hábitos encerrados ou convertidos em 1.0.0.
+        final isActive = latestAny.color == TaskColor.blue &&
+            latestAny.isRecurrenceActive &&
+            latestAny.recurrenceEndDate == null &&
+            !latestAny.isWeekendTask;
         final habit = BlueHabit()
           ..habitId = habitId
           ..text = latest.text.trim()
@@ -345,5 +365,47 @@ class MigrationService {
       'MigrationService v4: ${tasksToUpdate.length} tasks migradas com rootId/datas, '
       '${routinesToUpdate.length} rotinas atualizadas.',
     );
+  }
+
+  /// v5: saneia BlueHabits que tenham sido reativados indevidamente pela v3 (`group.any`)
+  /// quando a ocorrência mais recente daquele `habitId` já havia sido encerrada,
+  /// convertida para outra cor (ex.: vermelha em 1.0.0) ou movida ao fim de semana.
+  static Future<void> _migrateToV5(Isar isar) async {
+    final activeHabits = await isar.blueHabits.filter().isActiveEqualTo(true).findAll();
+    if (activeHabits.isEmpty) return;
+
+    final allTasks = await isar.tasks.where().findAll();
+    final latestByHabitId = <String, Task>{};
+    for (final t in allTasks) {
+      final hid = t.habitId?.trim();
+      if (hid == null || hid.isEmpty) continue;
+      final cur = latestByHabitId[hid];
+      if (cur == null || t.id > cur.id) {
+        latestByHabitId[hid] = t;
+      }
+    }
+
+    final toDeactivate = <BlueHabit>[];
+    for (final habit in activeHabits) {
+      final latest = latestByHabitId[habit.habitId];
+      if (latest == null) continue;
+      final shouldBeActive = latest.color == TaskColor.blue &&
+          latest.isRecurrenceActive &&
+          latest.recurrenceEndDate == null &&
+          !latest.isWeekendTask;
+      if (!shouldBeActive) {
+        habit.isActive = false;
+        habit.recurrenceEndDate ??= latest.recurrenceEndDate ?? latest.createdAt;
+        habit.updatedAt = DateTime.now();
+        toDeactivate.add(habit);
+      }
+    }
+
+    if (toDeactivate.isNotEmpty) {
+      await isar.writeTxn(() async {
+        await isar.blueHabits.putAll(toDeactivate);
+      });
+    }
+    debugPrint('MigrationService v5: ${toDeactivate.length} BlueHabits encerrados/convertidos saneados.');
   }
 }

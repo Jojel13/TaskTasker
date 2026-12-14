@@ -51,11 +51,41 @@ class AlarmReconciler {
     int countPlanning = 0;
     int countEvening = 0;
 
-    // ── 1. Descobrir rotina de hoje e seu estado de ciclo de vida ──────────
-    final todayRoutine = await isar.routines
-        .filter()
-        .dateBetween(today, today.add(const Duration(hours: 23, minutes: 59)))
-        .findFirst();
+    // ── 1. Descobrir rotina de hoje e snapshots históricos superados ───────
+    final allRoutines = await isar.routines.where().sortByDateDesc().findAll();
+    final Id? latestRoutineId = allRoutines.isNotEmpty ? allRoutines.first.id : null;
+    final latestRoutineTaskIds = <Id>{};
+    final supersededRoutineTaskIds = <Id>{};
+
+    Routine? todayRoutine;
+    final todayEnd = today.add(const Duration(hours: 23, minutes: 59));
+    final todayRoutineTaskIds = <int>{};
+    final todayRoutineHabitIds = <String>{};
+
+    for (final r in allRoutines) {
+      final isToday = !r.date.isBefore(today) && !r.date.isAfter(todayEnd);
+      if (todayRoutine == null && isToday) {
+        todayRoutine = r;
+      }
+      final isSuperseded = latestRoutineId != null && r.id != latestRoutineId;
+      await r.days.load();
+      for (final day in r.days) {
+        await day.tasks.load();
+        for (final t in day.tasks) {
+          if (!isSuperseded) {
+            latestRoutineTaskIds.add(t.id);
+          } else if (!latestRoutineTaskIds.contains(t.id)) {
+            supersededRoutineTaskIds.add(t.id);
+          }
+          if (todayRoutine != null && r.id == todayRoutine.id) {
+            todayRoutineTaskIds.add(t.id);
+            if (t.color == TaskColor.blue && t.habitId != null) {
+              todayRoutineHabitIds.add(t.habitId!);
+            }
+          }
+        }
+      }
+    }
 
     final bool todayRoutineStarted = todayRoutine != null &&
         todayRoutine.lifecycleState == RoutineLifecycleState.started;
@@ -64,25 +94,10 @@ class AlarmReconciler {
             todayRoutine.lifecycleState == RoutineLifecycleState.started ||
             todayRoutine.lifecycleState == RoutineLifecycleState.closed);
 
-    final todayRoutineTaskIds = <int>{};
-    final todayRoutineHabitIds = <String>{};
-    if (todayRoutine != null) {
-      await todayRoutine.days.load();
-      for (final day in todayRoutine.days) {
-        await day.tasks.load();
-        for (final t in day.tasks) {
-          todayRoutineTaskIds.add(t.id);
-          if (t.color == TaskColor.blue && t.habitId != null) {
-            todayRoutineHabitIds.add(t.habitId!);
-          }
-        }
-      }
-    }
-
     // ── 2. Tarefas Vermelhas e Alarmes Independentes (TT-01 / TT-06) ───────
     // Sempre ativos independentemente de existir rotina iniciada hoje.
-    // Deduplicados por rootId (mantendo a cópia mais recente) e excluindo
-    // qualquer obrigação lógica que já possua cópia concluída (R-11).
+    // Exclui snapshots congelados de rotinas anteriores à latestRoutine (clones pré-v4),
+    // deduplica por rootId e exclui qualquer obrigação que já possua cópia concluída (R-11).
     final completedNonBlue = await isar.tasks
         .filter()
         .statusEqualTo(TaskStatus.completed)
@@ -103,6 +118,7 @@ class AlarmReconciler {
     final latestByRoot = <String, Task>{};
     final independentTasks = <Task>[];
     for (final t in allActiveTasks) {
+      if (supersededRoutineTaskIds.contains(t.id)) continue;
       final isRedOrIndep = t.color == TaskColor.red || t.alarmIndependent;
       if (!isRedOrIndep) continue;
       if (t.color == TaskColor.blue) continue;

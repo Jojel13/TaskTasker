@@ -170,14 +170,27 @@ final radarProvider = StreamProvider<List<RadarTaskInfo>>((ref) {
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
 
-      // Mapeia taskId -> (divisionName, routineId) para dar contexto sem depender da última rotina
+      // Mapeia taskId -> (divisionName, routineId) e identifica snapshots históricos
+      // de rotinas anteriores à rotina mais recente (latestRoutine).
+      // Rotinas antigas são snapshots congelados: qualquer tarefa vermelha/amarela que
+      // continuava pendente foi propagada para latestRoutine; as que não estão lá foram
+      // concluídas ou removidas depois (evita ressuscitar clones pré-v4 com rootIds distintos).
       final taskContext = <Id, ({String label, Id routineId, DateTime routineDate})>{};
       final routines = await isar.routines.where().sortByDateDesc().findAll();
+      final Id? latestRoutineId = routines.isNotEmpty ? routines.first.id : null;
+      final latestRoutineTaskIds = <Id>{};
+      final supersededRoutineTaskIds = <Id>{};
       for (final r in routines) {
+        final isSuperseded = latestRoutineId != null && r.id != latestRoutineId;
         await r.days.load();
         for (final day in r.days) {
           await day.tasks.load();
           for (final t in day.tasks) {
+            if (!isSuperseded) {
+              latestRoutineTaskIds.add(t.id);
+            } else if (!latestRoutineTaskIds.contains(t.id)) {
+              supersededRoutineTaskIds.add(t.id);
+            }
             taskContext.putIfAbsent(
               t.id,
               () => (label: day.customName, routineId: r.id, routineDate: r.date),
@@ -198,7 +211,7 @@ final radarProvider = StreamProvider<List<RadarTaskInfo>>((ref) {
         }
       }
 
-      // Consulta TODAS as tasks ativas não arquivadas independentemente de rotina existir
+      // Consulta tasks ativas não arquivadas (latestRoutine + tarefas independentes/inbox/weekend)
       final allActive = await isar.tasks
           .filter()
           .statusEqualTo(TaskStatus.active)
@@ -210,9 +223,15 @@ final radarProvider = StreamProvider<List<RadarTaskInfo>>((ref) {
       // Deduplica por rootId (mantém a cópia mais recente para evitar duplicatas entre rotinas)
       final byIdentity = <String, Task>{};
       for (final t in allActive) {
-        if (t.color != TaskColor.blue &&
-            t.rootId != null &&
-            completedRootIds.contains(t.rootId!)) {
+        // Hábitos azuis possuem tela própria ("Tasks Azuis") e ocorrências diárias independentes;
+        // nunca devem aparecer como cards avulsos/atrasados no Radar.
+        if (t.color == TaskColor.blue) {
+          continue;
+        }
+        if (supersededRoutineTaskIds.contains(t.id)) {
+          continue;
+        }
+        if (t.rootId != null && completedRootIds.contains(t.rootId!)) {
           continue;
         }
         final isRelevant = t.color == TaskColor.red ||

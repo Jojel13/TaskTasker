@@ -6,6 +6,7 @@ import '../../core/theme/theme_config.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../shared/models/enums.dart';
 import '../../shared/models/task.dart';
+import '../../shared/widgets/undo_snackbar.dart';
 import '../routine/task_tree_screen.dart';
 import '../routine/widgets/alarm_sheet.dart';
 import 'screens/blue_tasks_manager_screen.dart';
@@ -424,17 +425,18 @@ class _RadarActionCard extends ConsumerWidget {
                     final receipt = await service.completeTask(task.id);
                     if (receipt != null && context.mounted) {
                       ref.invalidate(radarProvider);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Tarefa "${task.text}" concluída!'),
-                          action: SnackBarAction(
-                            label: 'DESFAZER',
-                            onPressed: () async {
-                              await service.undoCompletion(receipt);
-                              ref.invalidate(radarProvider);
-                            },
-                          ),
-                        ),
+                      ref.invalidate(todayRoutineProvider);
+                      ref.invalidate(routineDaysProvider);
+                      showAutoDismissUndoSnackBar(
+                        context: context,
+                        theme: theme,
+                        message: 'Tarefa "${task.text}" concluída!',
+                        onUndo: () async {
+                          await service.undoCompletion(receipt);
+                          ref.invalidate(radarProvider);
+                          ref.invalidate(todayRoutineProvider);
+                          ref.invalidate(routineDaysProvider);
+                        },
                       );
                     }
                   },
@@ -512,8 +514,9 @@ class _RadarActionCard extends ConsumerWidget {
                             Text(
                               '· ⏰ ${DateFormat('HH:mm').format(task.alarmTime!)}',
                               style: theme.fontStyleMono(TextStyle(
-                                color: theme.secondary,
+                                color: theme.primary,
                                 fontSize: 11,
+                                fontWeight: FontWeight.w700,
                               )),
                             ),
                         ],
@@ -521,27 +524,75 @@ class _RadarActionCard extends ConsumerWidget {
                     ],
                   ),
                 ),
-                // Ações rápidas: Reagendar / Alarme e TaskTree
-                IconButton(
-                  tooltip: 'Reagendar / Alarme',
-                  icon: Icon(Icons.alarm_rounded, size: 18, color: theme.secondary),
+                // Ações rápidas com fundo e borda de alto contraste em temas claros e escuros
+                const SizedBox(width: 6),
+                _RadarQuickIconButton(
+                  tooltip: task.hasAlarm ? 'Editar Alarme' : 'Configurar Alarme',
+                  icon: task.hasAlarm ? Icons.alarm_on_rounded : Icons.alarm_rounded,
+                  iconColor: task.hasAlarm ? theme.primary : theme.textPrimary,
+                  backgroundColor: theme.surface.withValues(alpha: theme.isDark ? 0.88 : 0.94),
+                  borderColor: (task.hasAlarm ? theme.primary : theme.textSecondary)
+                      .withValues(alpha: 0.45),
                   onPressed: () => AlarmSheet.show(context, task),
-                  visualDensity: VisualDensity.compact,
                 ),
-                IconButton(
+                const SizedBox(width: 6),
+                _RadarQuickIconButton(
                   tooltip: 'Abrir Árvore / Editar',
-                  icon: Icon(Icons.account_tree_rounded, size: 18, color: theme.primary),
+                  icon: Icons.account_tree_rounded,
+                  iconColor: theme.primary,
+                  backgroundColor: theme.surface.withValues(alpha: theme.isDark ? 0.88 : 0.94),
+                  borderColor: theme.primary.withValues(alpha: 0.45),
                   onPressed: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => TaskTreeScreen(task: task)),
                     );
                   },
-                  visualDensity: VisualDensity.compact,
                 ),
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RadarQuickIconButton extends StatelessWidget {
+  final String tooltip;
+  final IconData icon;
+  final Color iconColor;
+  final Color backgroundColor;
+  final Color borderColor;
+  final VoidCallback onPressed;
+
+  const _RadarQuickIconButton({
+    required this.tooltip,
+    required this.icon,
+    required this.iconColor,
+    required this.backgroundColor,
+    required this.borderColor,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: backgroundColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(color: borderColor, width: 1.1),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: onPressed,
+          child: SizedBox(
+            width: 34,
+            height: 34,
+            child: Icon(icon, size: 18, color: iconColor),
+          ),
         ),
       ),
     );

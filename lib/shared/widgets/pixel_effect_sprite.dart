@@ -46,8 +46,9 @@ class _PixelEffectSpriteState extends ConsumerState<PixelEffectSprite>
   Future<void> _loadAssets() async {
     final cached = MascotAssetCache.instance.cachedSync;
     if (cached != null) {
+      // Não chamar _syncPlayback() sincronamente dentro de initState() (TickerMode depende de InheritedWidget);
+      // didChangeDependencies() roda imediatamente após initState() e inicia a animação com segurança.
       _bundle = cached;
-      _syncPlayback();
       return;
     }
     final loaded = await MascotAssetCache.instance.load();

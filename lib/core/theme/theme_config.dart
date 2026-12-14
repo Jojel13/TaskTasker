@@ -116,6 +116,42 @@ class AppThemeData {
     required this.connectLines,
   });
 
+  /// Resolve a fonte empacotada offline em `google_fonts/` garantindo que pesos extremos
+  /// (w100..w300, w800..w900) ou `FontStyle.italic` jamais busquem um `.ttf` inexistente
+  /// quando `GoogleFonts.config.allowRuntimeFetching = false`.
+  static TextStyle _bundledFont(
+    TextStyle Function({TextStyle? textStyle}) loader,
+    TextStyle base, {
+    bool regularAndBoldOnly = false,
+    bool regularOnly = false,
+  }) {
+    final rawWeight = base.fontWeight ?? FontWeight.w400;
+    final FontWeight resolvedWeight;
+    if (regularOnly) {
+      resolvedWeight = FontWeight.w400;
+    } else if (regularAndBoldOnly) {
+      resolvedWeight =
+          rawWeight.value >= FontWeight.w600.value ? FontWeight.w700 : FontWeight.w400;
+    } else if (rawWeight.value <= FontWeight.w400.value) {
+      resolvedWeight = FontWeight.w400;
+    } else if (rawWeight.value == FontWeight.w500.value) {
+      resolvedWeight = FontWeight.w500;
+    } else if (rawWeight.value == FontWeight.w600.value) {
+      resolvedWeight = FontWeight.w600;
+    } else {
+      resolvedWeight = FontWeight.w700;
+    }
+
+    final lookupBase = base.copyWith(
+      fontWeight: resolvedWeight,
+      fontStyle: FontStyle.normal,
+    );
+    final loaded = loader(textStyle: lookupBase);
+    return base.fontStyle == FontStyle.italic
+        ? loaded.copyWith(fontStyle: FontStyle.italic)
+        : loaded;
+  }
+
   factory AppThemeData.fromType(AppThemeType type) {
     switch (type) {
       // 1. Cyberpunk Dark (Original)
@@ -153,8 +189,8 @@ class AppThemeData {
           borderWidth: 1.0,
           useGlowBorder: true,
           glowShadow: (color, {intensity = 1.0}) => AppColors.glowShadow(color, intensity: intensity),
-          fontStyleBase: (base) => GoogleFonts.exo2(textStyle: base),
-          fontStyleMono: (base) => GoogleFonts.shareTechMono(textStyle: base),
+          fontStyleBase: (base) => _bundledFont(GoogleFonts.exo2, base),
+          fontStyleMono: (base) => _bundledFont(GoogleFonts.shareTechMono, base, regularOnly: true),
           particleShape: ParticleShape.circle,
           particleCount: 15,
           particleSpeed: 0.8,
@@ -206,8 +242,8 @@ class AppThemeData {
               spreadRadius: 1,
             ),
           ],
-          fontStyleBase: (base) => GoogleFonts.orbitron(textStyle: base),
-          fontStyleMono: (base) => GoogleFonts.shareTechMono(textStyle: base),
+          fontStyleBase: (base) => _bundledFont(GoogleFonts.orbitron, base),
+          fontStyleMono: (base) => _bundledFont(GoogleFonts.shareTechMono, base, regularOnly: true),
           particleShape: ParticleShape.star,
           particleCount: 22,
           particleSpeed: 0.9,
@@ -252,8 +288,8 @@ class AppThemeData {
           borderWidth: 1.5,
           useGlowBorder: false,
           glowShadow: (color, {intensity = 1.0}) => [],
-          fontStyleBase: (base) => GoogleFonts.shareTechMono(textStyle: base),
-          fontStyleMono: (base) => GoogleFonts.shareTechMono(textStyle: base),
+          fontStyleBase: (base) => _bundledFont(GoogleFonts.shareTechMono, base, regularOnly: true),
+          fontStyleMono: (base) => _bundledFont(GoogleFonts.shareTechMono, base, regularOnly: true),
           particleShape: ParticleShape.binary,
           particleCount: 30,
           particleSpeed: 1.8,
@@ -303,8 +339,8 @@ class AppThemeData {
               offset: const Offset(0, 4),
             ),
           ],
-          fontStyleBase: (base) => GoogleFonts.inter(textStyle: base),
-          fontStyleMono: (base) => GoogleFonts.inter(textStyle: base),
+          fontStyleBase: (base) => _bundledFont(GoogleFonts.inter, base),
+          fontStyleMono: (base) => _bundledFont(GoogleFonts.inter, base),
           particleShape: ParticleShape.organic,
           particleCount: 10,
           particleSpeed: 0.3,
@@ -354,8 +390,8 @@ class AppThemeData {
               offset: const Offset(0, 2),
             ),
           ],
-          fontStyleBase: (base) => GoogleFonts.lato(textStyle: base),
-          fontStyleMono: (base) => GoogleFonts.specialElite(textStyle: base),
+          fontStyleBase: (base) => _bundledFont(GoogleFonts.lato, base, regularAndBoldOnly: true),
+          fontStyleMono: (base) => _bundledFont(GoogleFonts.specialElite, base, regularOnly: true),
           particleShape: ParticleShape.organic,
           particleCount: 15,
           particleSpeed: 0.4,
@@ -404,8 +440,8 @@ class AppThemeData {
               blurRadius: 10 * intensity,
             ),
           ],
-          fontStyleBase: (base) => GoogleFonts.outfit(textStyle: base),
-          fontStyleMono: (base) => GoogleFonts.shareTechMono(textStyle: base),
+          fontStyleBase: (base) => _bundledFont(GoogleFonts.outfit, base),
+          fontStyleMono: (base) => _bundledFont(GoogleFonts.shareTechMono, base, regularOnly: true),
           particleShape: ParticleShape.bubble,
           particleCount: 18,
           particleSpeed: 0.6,
@@ -454,8 +490,8 @@ class AppThemeData {
               blurRadius: 8 * intensity,
             ),
           ],
-          fontStyleBase: (base) => GoogleFonts.firaCode(textStyle: base),
-          fontStyleMono: (base) => GoogleFonts.firaCode(textStyle: base),
+          fontStyleBase: (base) => _bundledFont(GoogleFonts.firaCode, base),
+          fontStyleMono: (base) => _bundledFont(GoogleFonts.firaCode, base),
           particleShape: ParticleShape.cross,
           particleCount: 16,
           particleSpeed: 0.5,
@@ -499,8 +535,8 @@ class AppThemeData {
           borderWidth: 1.5,
           useGlowBorder: false,
           glowShadow: (color, {intensity = 1.0}) => [],
-          fontStyleBase: (base) => GoogleFonts.robotoMono(textStyle: base),
-          fontStyleMono: (base) => GoogleFonts.robotoMono(textStyle: base),
+          fontStyleBase: (base) => _bundledFont(GoogleFonts.robotoMono, base),
+          fontStyleMono: (base) => _bundledFont(GoogleFonts.robotoMono, base),
           particleShape: ParticleShape.cross,
           particleCount: 15,
           particleSpeed: 0.7,
@@ -549,8 +585,8 @@ class AppThemeData {
               blurRadius: 6 * intensity,
             ),
           ],
-          fontStyleBase: (base) => GoogleFonts.cinzel(textStyle: base),
-          fontStyleMono: (base) => GoogleFonts.shareTechMono(textStyle: base),
+          fontStyleBase: (base) => _bundledFont(GoogleFonts.cinzel, base),
+          fontStyleMono: (base) => _bundledFont(GoogleFonts.shareTechMono, base, regularOnly: true),
           particleShape: ParticleShape.ember,
           particleCount: 20,
           particleSpeed: 1.2,
@@ -599,8 +635,8 @@ class AppThemeData {
               blurRadius: 10 * intensity,
             ),
           ],
-          fontStyleBase: (base) => GoogleFonts.quicksand(textStyle: base),
-          fontStyleMono: (base) => GoogleFonts.quicksand(textStyle: base),
+          fontStyleBase: (base) => _bundledFont(GoogleFonts.quicksand, base),
+          fontStyleMono: (base) => _bundledFont(GoogleFonts.quicksand, base),
           particleShape: ParticleShape.sakura,
           particleCount: 14,
           particleSpeed: 0.4,
@@ -649,8 +685,8 @@ class AppThemeData {
               blurRadius: 9 * intensity,
             ),
           ],
-          fontStyleBase: (base) => GoogleFonts.outfit(textStyle: base),
-          fontStyleMono: (base) => GoogleFonts.shareTechMono(textStyle: base),
+          fontStyleBase: (base) => _bundledFont(GoogleFonts.outfit, base),
+          fontStyleMono: (base) => _bundledFont(GoogleFonts.shareTechMono, base, regularOnly: true),
           particleShape: ParticleShape.bubble,
           particleCount: 16,
           particleSpeed: 0.5,
@@ -699,8 +735,8 @@ class AppThemeData {
               blurRadius: 8 * intensity,
             ),
           ],
-          fontStyleBase: (base) => GoogleFonts.nunito(textStyle: base),
-          fontStyleMono: (base) => GoogleFonts.shareTechMono(textStyle: base),
+          fontStyleBase: (base) => _bundledFont(GoogleFonts.nunito, base),
+          fontStyleMono: (base) => _bundledFont(GoogleFonts.shareTechMono, base, regularOnly: true),
           particleShape: ParticleShape.leaf,
           particleCount: 14,
           particleSpeed: 0.4,
@@ -716,6 +752,22 @@ class AppThemeData {
   AppThemeData toLight() {
     if (!isDark) return this;
 
+    Color darkenForLightSurface(Color c, {double maxLightness = 0.38, double maxLuminance = 0.30}) {
+      var hsl = HSLColor.fromColor(c);
+      if (hsl.saturation < 0.06) {
+        return hsl.withLightness(hsl.lightness > 0.30 ? 0.18 : hsl.lightness).toColor();
+      }
+      if (hsl.lightness > maxLightness) {
+        hsl = hsl.withLightness(maxLightness);
+      }
+      var out = hsl.toColor();
+      while (out.computeLuminance() > maxLuminance && hsl.lightness > 0.12) {
+        hsl = hsl.withLightness((hsl.lightness - 0.03).clamp(0.10, 1.0));
+        out = hsl.toColor();
+      }
+      return out;
+    }
+
     final hslBg = HSLColor.fromColor(background);
     final lightBg = hslBg.withLightness(0.95).toColor().withValues(alpha: background.a);
     final lightSurface = HSLColor.fromColor(surface).withLightness(0.98).toColor().withValues(alpha: surface.a);
@@ -726,10 +778,17 @@ class AppThemeData {
 
     final lightTextPrimary = HSLColor.fromColor(textPrimary).withLightness(0.12).toColor();
     final lightTextSecondary = HSLColor.fromColor(textSecondary).withLightness(0.35).toColor();
-    final lightTextMuted = HSLColor.fromColor(textMuted).withLightness(0.55).toColor();
+    final lightTextMuted = HSLColor.fromColor(textMuted).withLightness(0.50).toColor();
+
+    final lightPrimary = darkenForLightSurface(primary, maxLightness: 0.38);
+    final lightPrimaryDim = darkenForLightSurface(primaryDim, maxLightness: 0.30);
+    final lightSecondary = darkenForLightSurface(secondary, maxLightness: 0.36);
+    final lightSecondaryDim = darkenForLightSurface(secondaryDim, maxLightness: 0.28);
+    final lightAccent = darkenForLightSurface(accent, maxLightness: 0.36);
+    final lightAccentDim = darkenForLightSurface(accentDim, maxLightness: 0.28);
 
     final lightTaskBlue = HSLColor.fromColor(taskBlue).withLightness(0.40).toColor();
-    final lightTaskYellow = HSLColor.fromColor(taskYellow).withLightness(0.40).toColor();
+    final lightTaskYellow = HSLColor.fromColor(taskYellow).withLightness(0.38).toColor();
     final lightTaskRed = HSLColor.fromColor(taskRed).withLightness(0.40).toColor();
 
     return copyWith(
@@ -742,6 +801,12 @@ class AppThemeData {
       textPrimary: lightTextPrimary,
       textSecondary: lightTextSecondary,
       textMuted: lightTextMuted,
+      primary: lightPrimary,
+      primaryDim: lightPrimaryDim,
+      secondary: lightSecondary,
+      secondaryDim: lightSecondaryDim,
+      accent: lightAccent,
+      accentDim: lightAccentDim,
       taskStandard: lightTextPrimary,
       taskBlue: lightTaskBlue,
       taskYellow: lightTaskYellow,

@@ -75,9 +75,10 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
   Future<void> _loadAssets() async {
     final cached = MascotAssetCache.instance.cachedSync;
     if (cached != null) {
+      // Não chamar _syncTimer() sincronamente dentro de initState() (TickerMode depende de InheritedWidget);
+      // didChangeDependencies() roda imediatamente após initState() e inicia o timer com segurança.
       _bundle = cached;
       _activeMachine.attachAtlas(cached.atlas);
-      _syncTimer();
       return;
     }
     final loaded = await MascotAssetCache.instance.load();

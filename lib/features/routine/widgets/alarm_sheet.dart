@@ -54,11 +54,14 @@ class _AlarmSheetState extends ConsumerState<AlarmSheet> {
   late bool _fullScreen;
   bool _saving = false;
 
-  DateTime? get _currentAlarmTime => widget.task?.alarmTime ?? widget.habit!.alarmTime;
+  DateTime? get _currentAlarmTime =>
+      widget.task != null ? widget.task!.alarmTime : widget.habit?.alarmTime;
   bool get _hasAlarm => _currentAlarmTime != null;
-  String get _targetTitle => widget.task?.text ?? widget.habit!.text;
+  String get _targetTitle =>
+      widget.task != null ? widget.task!.text : (widget.habit?.text ?? '');
   TaskColor get _targetColor => widget.task?.color ?? TaskColor.blue;
-  DateTime? get _targetScheduledDate => widget.task?.scheduledDate;
+  DateTime? get _targetScheduledDate =>
+      widget.task?.dueDate ?? widget.task?.scheduledDate;
   bool get _isWeekendTask => widget.task?.isWeekendTask ?? false;
 
   @override
@@ -73,22 +76,36 @@ class _AlarmSheetState extends ConsumerState<AlarmSheet> {
       final nextHour = now.minute < 30 ? now.hour : (now.hour + 1) % 24;
       _selectedTime = TimeOfDay(hour: nextHour, minute: nextMin);
     }
-    _repeat = widget.task?.alarmRepeat ?? widget.habit!.alarmRepeat;
-    _fullScreen = widget.task?.alarmFullScreen ?? widget.habit!.alarmFullScreen;
+    _repeat = widget.task != null
+        ? widget.task!.alarmRepeat
+        : (widget.habit?.alarmRepeat ?? false);
+    _fullScreen = widget.task != null
+        ? widget.task!.alarmFullScreen
+        : (widget.habit?.alarmFullScreen ?? false);
   }
 
   Future<void> _pickTime(AppThemeData theme) async {
+    final onPrimary =
+        theme.primary.computeLuminance() > 0.5 ? Colors.black : Colors.white;
+    final baseScheme = theme.isDark
+        ? ColorScheme.dark(
+            primary: theme.primary,
+            onPrimary: onPrimary,
+            surface: theme.surface,
+            onSurface: theme.textPrimary,
+          )
+        : ColorScheme.light(
+            primary: theme.primary,
+            onPrimary: onPrimary,
+            surface: theme.surface,
+            onSurface: theme.textPrimary,
+          );
     final picked = await showTimePicker(
       context: context,
       initialTime: _selectedTime,
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: ColorScheme.dark(
-            primary: theme.primary,
-            onPrimary: theme.background,
-            surface: theme.surface,
-            onSurface: theme.textPrimary,
-          ),
+          colorScheme: baseScheme,
           timePickerTheme: TimePickerThemeData(
             backgroundColor: theme.surface,
             hourMinuteColor: theme.surfaceVariant,
@@ -164,10 +181,7 @@ class _AlarmSheetState extends ConsumerState<AlarmSheet> {
           repeat: _repeat,
           fullScreen: _fullScreen,
         );
-        ref.invalidate(blueHabitsProvider);
-        ref.invalidate(todayRoutineProvider);
-        ref.invalidate(routineDaysProvider);
-      } else {
+      } else if (widget.task != null) {
         await ref.read(routineServiceProvider).setAlarm(
           widget.task!,
           alarmDateTime,
@@ -175,6 +189,10 @@ class _AlarmSheetState extends ConsumerState<AlarmSheet> {
           fullScreen: _fullScreen,
         );
       }
+      ref.invalidate(blueHabitsProvider);
+      ref.invalidate(radarProvider);
+      ref.invalidate(todayRoutineProvider);
+      ref.invalidate(routineDaysProvider);
 
       if (mounted) {
         final messenger = ScaffoldMessenger.of(context);
@@ -209,12 +227,13 @@ class _AlarmSheetState extends ConsumerState<AlarmSheet> {
     HapticFeedback.selectionClick();
     if (widget.habit != null) {
       await ref.read(routineServiceProvider).clearHabitAlarm(widget.habit!.habitId);
-      ref.invalidate(blueHabitsProvider);
-      ref.invalidate(todayRoutineProvider);
-      ref.invalidate(routineDaysProvider);
-    } else {
+    } else if (widget.task != null) {
       await ref.read(routineServiceProvider).clearAlarm(widget.task!);
     }
+    ref.invalidate(blueHabitsProvider);
+    ref.invalidate(radarProvider);
+    ref.invalidate(todayRoutineProvider);
+    ref.invalidate(routineDaysProvider);
     if (mounted) Navigator.pop(context);
   }
 

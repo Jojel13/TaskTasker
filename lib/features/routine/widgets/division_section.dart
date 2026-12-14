@@ -7,6 +7,7 @@ import '../../../shared/models/routine.dart';
 import '../../../shared/models/routine_day.dart';
 import '../../../shared/models/task.dart';
 import '../../../shared/models/enums.dart';
+import '../../../shared/widgets/undo_snackbar.dart';
 import 'task_card.dart';
 import 'task_input_field.dart';
 
@@ -191,28 +192,18 @@ class DivisionSection extends ConsumerWidget {
           ref.invalidate(weekendTasksProvider);
           ref.invalidate(completedWeekendTasksProvider);
           if (receipt != null && context.mounted) {
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'Tarefa concluída (+${receipt.totalXpDelta} XP)',
-                    style: theme.fontStyleBase(TextStyle(color: theme.textPrimary)),
-                  ),
-                  backgroundColor: theme.surfaceVariant,
-                  duration: const Duration(seconds: 4),
-                  action: SnackBarAction(
-                    label: 'Desfazer',
-                    textColor: theme.accent,
-                    onPressed: () async {
-                      await svc.undoCompletion(receipt);
-                      ref.invalidate(routineDaysProvider(routine.id));
-                      ref.invalidate(weekendTasksProvider);
-                      ref.invalidate(completedWeekendTasksProvider);
-                    },
-                  ),
-                ),
-              );
+            showAutoDismissUndoSnackBar(
+              context: context,
+              theme: theme,
+              message: 'Tarefa concluída (+${receipt.totalXpDelta} XP)',
+              onUndo: () async {
+                await svc.undoCompletion(receipt);
+                ref.invalidate(routineDaysProvider(routine.id));
+                ref.invalidate(weekendTasksProvider);
+                ref.invalidate(completedWeekendTasksProvider);
+                ref.invalidate(radarProvider);
+              },
+            );
           }
         },
         onColorCycle: () async {

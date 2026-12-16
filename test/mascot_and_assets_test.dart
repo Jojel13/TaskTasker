@@ -13,8 +13,8 @@ import 'package:task_tasker/shared/widgets/sapo_mascot_widget.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('Validação de assets de pixel art e spritesheets', () {
-    test('Todos os assets runtime existem, decodificam em PNG RGBA e respeitam o atlas', () async {
+  group('Validação de assets de pixel art V00-B e spritesheets deduplicados', () {
+    test('Todos os assets runtime existem, decodificam em PNG RGBA e respeitam o atlas v2', () async {
       final atlasFile = File('assets/pixel_art/mascot/animations/mascot_atlas.json');
       final paletteFile = File('assets/pixel_art/mascot/palettes/sapo_palette.json');
       final effectsAtlasFile = File('assets/pixel_art/effects/effects_atlas.json');
@@ -26,13 +26,19 @@ void main() {
       final atlasJson = jsonDecode(atlasFile.readAsStringSync()) as Map<String, dynamic>;
       final atlas = MascotAtlas.fromJson(atlasJson);
 
+      expect(atlas.schemaVersion, 2);
+      expect(atlas.designVersion, 'V00-B');
+      expect(atlas.filterQuality, 'none');
       expect(atlas.frameWidth, 64);
       expect(atlas.frameHeight, 64);
-      expect(atlas.totalFrames, 40);
-      expect(atlas.sheetWidth, 512);
-      expect(atlas.sheetHeight, 320);
+      expect(atlas.states.length, greaterThanOrEqualTo(51));
+      expect(atlas.logicalFrameSlots, 445);
+      expect(atlas.totalFrames, lessThan(atlas.logicalFrameSlots)); // deduplicado!
+      expect(atlas.deduplicatedSavedFrames, greaterThan(100));
+      expect(atlas.allDashboardCircleSafe, isTrue);
+      expect(atlas.maxGlobalRadiusPx, lessThanOrEqualTo(29.45));
 
-      // Todos os 10 estados obrigatórios devem existir
+      // Todos os 10 estados legados obrigatórios continuam resolvendo perfeitamente
       const requiredStates = [
         'idle',
         'blink',
@@ -46,10 +52,19 @@ void main() {
         'focus',
       ];
       for (final stateName in requiredStates) {
-        final spec = atlas.states[stateName];
-        expect(spec, isNotNull, reason: 'Estado obrigatório ausente: $stateName');
+        expect(atlas.hasState(stateName), isTrue,
+            reason: 'Estado/alias obrigatório ausente: $stateName');
+        final spec = atlas.stateByName(stateName);
+        expect(spec, isNotNull);
         expect(spec!.frames, isNotEmpty);
-        expect(atlas.states.containsKey(spec.nextState), isTrue);
+        expect(atlas.hasState(spec.nextState), isTrue);
+      }
+
+      // Todas as 10 transições explícitas T01-T10 existem e apontam para estados válidos
+      expect(atlas.transitions.length, greaterThanOrEqualTo(10));
+      for (final entry in atlas.transitions.entries) {
+        expect(atlas.hasState(entry.value), isTrue,
+            reason: 'Transição inválida: ${entry.key} -> ${entry.value}');
       }
 
       // Durações variáveis entre quadros (não fixas em 1 único valor)
@@ -76,7 +91,6 @@ void main() {
 
       final rgba = await img.toByteData(format: ui.ImageByteFormat.rawRgba);
       expect(rgba, isNotNull);
-      // Canto (0,0) do primeiro quadro deve ser transparente (alpha == 0)
       expect(rgba!.getUint8(3), 0);
 
       // Validar efeitos 16x16
@@ -117,58 +131,69 @@ void main() {
     });
 
     test('Avança quadros do idle respeitando durações variáveis e executa microvariação natural', () {
-      final machine = MascotStateMachine(atlas: atlas, random: math.Random(42));
+      final machine = MascotStateMachine(
+        atlas: atlas,
+        random: math.Random(42),
+        nowProvider: () => DateTime(2026, 12, 16, 14, 0),
+      );
       expect(machine.state.stateName, 'idle');
       expect(machine.state.stepIndex, 0);
 
-      // Primeiro quadro de idle dura 920ms
-      machine.advanceBy(500);
+      // Primeiro quadro de a01_idle_breathe dura 340ms
+      machine.advanceBy(200);
       expect(machine.state.stepIndex, 0);
-      machine.advanceBy(420);
+      machine.advanceBy(140);
       expect(machine.state.stepIndex, 1);
 
-      // Avança ciclos suficientes para disparar blink ou curious_*
+      // Avança ciclos suficientes para disparar microações variadas
       final visitedStates = <String>{machine.state.stateName};
-      for (int i = 0; i < 40; i++) {
+      for (int i = 0; i < 60; i++) {
         machine.advanceBy(300);
         visitedStates.add(machine.state.stateName);
       }
       expect(visitedStates.length, greaterThan(1));
     });
 
-    test('Transita para sleep após inatividade prolongada e acorda via wake -> pet ao tocar', () {
-      final machine = MascotStateMachine(atlas: atlas, random: math.Random(7));
+    test('Transita para sleep após inatividade prolongada e acorda via transição -> pet ao tocar', () {
+      final machine = MascotStateMachine(
+        atlas: atlas,
+        random: math.Random(7),
+        nowProvider: () => DateTime(2026, 12, 16, 14, 0),
+      );
       // Avança além do limite de inatividade (48s)
       for (int i = 0; i < 120; i++) {
         machine.advanceBy(500);
       }
-      expect(machine.state.stateName, 'sleep');
+      expect(atlas.resolveStateName(machine.state.stateName), 'd03_sleep_seated');
 
-      // Tocar enquanto dorme inicia wake com pet na fila + partículas pixel_heart
+      // Carinho enquanto dorme inicia transição de despertar com pet na fila + partículas pixel_heart
       machine.triggerPet();
-      expect(machine.state.stateName, 'wake');
+      expect(
+        atlas.resolveStateName(machine.state.stateName),
+        anyOf('t06_sleep_to_wake', 'd06_wake_up'),
+      );
       expect(machine.state.queuedStateAfterCurrent, 'pet');
       expect(machine.state.activeParticles, isNotEmpty);
       expect(machine.state.activeParticles.first.effectName, 'pixel_heart');
 
-      // Ao terminar wake (~500ms), entra automaticamente em pet
-      machine.advanceBy(550);
-      expect(machine.state.stateName, 'pet');
-
-      // Ao terminar pet (~1005ms), retorna para idle
+      // Ao terminar transição de despertar (~1020ms), entra automaticamente em pet
       machine.advanceBy(1100);
-      expect(machine.state.stateName, 'idle');
+      expect(atlas.resolveStateName(machine.state.stateName), 'f01_pet_affection');
+
+      // Ao terminar pet (~1540ms), retorna para idle
+      machine.advanceBy(1700);
+      expect(atlas.resolveStateName(machine.state.stateName), 'a01_idle_breathe');
     });
 
     test('Prioridade e cooldown impedem interrupção de celebrate por eventos menores', () {
       final machine = MascotStateMachine(atlas: atlas, random: math.Random(3));
       machine.notifyCelebration(cycles: 2);
-      expect(machine.state.stateName, 'celebrate');
+      expect(atlas.resolveStateName(machine.state.stateName), 'f06_level_up');
 
-      // Blink (prioridade 1) e task_complete (prioridade 6) NÃO interrompem celebrate (prioridade 8)
+      // Blink (prioridade 1) e task_complete (prioridade 8) NÃO interrompem celebrate (prioridade 10)
       expect(machine.requestState('blink'), isFalse);
       expect(machine.requestState('task_complete'), isFalse);
-      expect(machine.state.stateName, 'celebrate');
+      expect(atlas.resolveStateName(machine.state.stateName), 'f06_level_up');
 
       // Re-disparar celebrate enquanto já está celebrando não reinicia o passo
       machine.advanceBy(150);
@@ -177,16 +202,26 @@ void main() {
       expect(machine.state.stepIndex, stepBefore);
     });
 
-    test('Estado forçado focus mantém loop e volta a idle ao desativar', () {
-      final machine = MascotStateMachine(atlas: atlas, random: math.Random(1));
+    test('Estado forçado focus mantém foco sem dormir e volta a idle ao desativar', () {
+      final machine = MascotStateMachine(
+        atlas: atlas,
+        random: math.Random(1),
+        nowProvider: () => DateTime(2026, 12, 16, 23, 30), // noite!
+      );
       machine.setForcedBaseState('focus');
-      expect(machine.state.stateName, 'focus');
+      expect(atlas.resolveStateName(machine.state.stateName), 'e07_focus_hachimaki');
 
-      machine.advanceBy(3000);
-      expect(machine.state.stateName, 'focus');
+      // Mesmo após 60s à noite, o mascote NUNCA dorme enquanto o usuário está em modo foco!
+      for (int i = 0; i < 60; i++) {
+        machine.advanceBy(1000);
+      }
+      expect(
+        MascotStateMachine.focusActivityStates,
+        contains(atlas.resolveStateName(machine.state.stateName)),
+      );
 
       machine.setForcedBaseState(null);
-      expect(machine.state.stateName, 'idle');
+      expect(atlas.resolveStateName(machine.state.stateName), 'a01_idle_breathe');
     });
   });
 
@@ -194,25 +229,20 @@ void main() {
     test('Permite reivindicar a celebração estritamente uma vez por nível alcançado', () {
       final guard = LevelUpCelebrationGuard();
 
-      // Transição genuína de nível 1 -> 2
       expect(guard.tryClaimLevelUp(previousLevel: 1, newLevel: 2), isTrue);
-      // Segunda instância de XpBar tentando celebrar o mesmo nível 2 é bloqueada
       expect(guard.tryClaimLevelUp(previousLevel: 1, newLevel: 2), isFalse);
-      // Mesmo nível ou nível inferior nunca dispara
       expect(guard.tryClaimLevelUp(previousLevel: 2, newLevel: 2), isFalse);
       expect(guard.tryClaimLevelUp(previousLevel: 3, newLevel: 2), isFalse);
-      // Próximo nível real (2 -> 3) dispara novamente uma única vez
       expect(guard.tryClaimLevelUp(previousLevel: 2, newLevel: 3), isTrue);
       expect(guard.tryClaimLevelUp(previousLevel: 2, newLevel: 3), isFalse);
 
-      // Reset (ex.: após restauração de backup) limpa a guarda
       guard.reset();
       expect(guard.tryClaimLevelUp(previousLevel: 1, newLevel: 2), isTrue);
     });
   });
 
-  group('SapoMascotWidget — renderização, rebuild-safety, reduce-motion e ciclo de vida', () {
-    testWidgets('Renderiza com RepaintBoundary, reage a toque e não reinicia quadro em rebuild', (
+  group('SapoMascotWidget — renderização, gestos, rebuild-safety, reduce-motion e ciclo de vida', () {
+    testWidgets('Renderiza com RepaintBoundary, reage a toque/segurar e não reinicia quadro em rebuild', (
       WidgetTester tester,
     ) async {
       final atlasRaw =
@@ -254,18 +284,22 @@ void main() {
       expect(find.byType(SapoMascotWidget), findsOneWidget);
       expect(find.byType(RepaintBoundary), findsWidgets);
 
-      // Avança para frame 1 e força um rebuild do widget pai
-      machine.advanceBy(950);
+      // Avança para frame 1 (após 340ms do frame 0 de a01_idle_breathe) e força rebuild do pai
+      machine.advanceBy(360);
       expect(machine.state.stepIndex, 1);
       outerSetState(() => rebuildCounter++);
       await tester.pump();
-      // Rebuild NÃO reinicia o quadro ativo!
       expect(machine.state.stepIndex, 1);
 
-      // Toque direto dispara estado pet
+      // Toque simples dispara reação lúdica (f03_tap_react)
       await tester.tap(find.byType(SapoMascotWidget));
       await tester.pump();
-      expect(machine.state.stateName, 'pet');
+      expect(atlas.resolveStateName(machine.state.stateName), 'f03_tap_react');
+
+      // Toque prolongado (long press) dispara carinho (f01_pet_affection / pet)
+      await tester.longPress(find.byType(SapoMascotWidget));
+      await tester.pump();
+      expect(atlas.resolveStateName(machine.state.stateName), 'f01_pet_affection');
 
       // Pausa limpa quando o app entra em background (paused)
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);

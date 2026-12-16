@@ -1,9 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:clipboard/clipboard.dart';
 import '../../core/providers/core_providers.dart';
 import '../../core/theme/theme_config.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../shared/mascot/mascot_settings.dart';
+import '../../shared/mascot/mascot_state_controller.dart';
 import '../../shared/models/user_profile.dart';
 import '../../shared/models/routine.dart';
 import '../../shared/models/routine_day.dart';
@@ -12,6 +15,7 @@ import '../../core/services/notification_service.dart';
 import '../../core/services/alarm_reconciler.dart';
 import '../../core/services/permission_service.dart';
 import '../analytics/analytics_provider.dart';
+import '../debug/mascot_debug_lab_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -952,6 +956,144 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 
                 const SizedBox(height: 32),
                 
+                // ── Configurações do Mascote Sapinho (Fase Artística 4) ──
+                _buildAccordion(
+                  theme: theme,
+                  title: 'Mascote Sapinho',
+                  icon: Icons.pets_rounded,
+                  children: [
+                    Consumer(
+                      builder: (context, ref, _) {
+                        final mascotSettings = ref.watch(mascotSettingsProvider);
+                        final ctrl = ref.read(mascotSettingsProvider.notifier);
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Modo de Animação',
+                              style: theme.fontStyleBase(TextStyle(
+                                color: theme.textSecondary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              )),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              children: [
+                                ChoiceChip(
+                                  label: const Text('Completo'),
+                                  selected: mascotSettings.motionMode ==
+                                      MascotMotionMode.full,
+                                  onSelected: (_) {
+                                    ctrl.setMotionMode(MascotMotionMode.full);
+                                    ref.read(mascotReduceMotionProvider.notifier).state = false;
+                                  },
+                                ),
+                                ChoiceChip(
+                                  label: const Text('Reduzido'),
+                                  selected: mascotSettings.motionMode ==
+                                      MascotMotionMode.reduced,
+                                  onSelected: (_) {
+                                    ctrl.setMotionMode(MascotMotionMode.reduced);
+                                    ref.read(mascotReduceMotionProvider.notifier).state = false;
+                                  },
+                                ),
+                                ChoiceChip(
+                                  label: const Text('Estático'),
+                                  selected: mascotSettings.motionMode ==
+                                      MascotMotionMode.staticOnly,
+                                  onSelected: (_) {
+                                    ctrl.setMotionMode(MascotMotionMode.staticOnly);
+                                    ref.read(mascotReduceMotionProvider.notifier).state = true;
+                                  },
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                'Interações por toque',
+                                style: theme.fontStyleBase(TextStyle(
+                                  color: theme.textPrimary,
+                                  fontSize: 13,
+                                )),
+                              ),
+                              subtitle: Text(
+                                'Toque, segurar ou deslizar sobre o sapinho',
+                                style: theme.fontStyleBase(TextStyle(
+                                  color: theme.textMuted,
+                                  fontSize: 11,
+                                )),
+                              ),
+                              value: mascotSettings.touchInteractionsEnabled,
+                              onChanged: ctrl.setTouchInteractionsEnabled,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Espontaneidade',
+                              style: theme.fontStyleBase(TextStyle(
+                                color: theme.textSecondary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              )),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              children: [
+                                ChoiceChip(
+                                  label: const Text('Calmo'),
+                                  selected: mascotSettings.spontaneity ==
+                                      MascotSpontaneityLevel.calm,
+                                  onSelected: (_) => ctrl.setSpontaneity(
+                                      MascotSpontaneityLevel.calm),
+                                ),
+                                ChoiceChip(
+                                  label: const Text('Equilibrado'),
+                                  selected: mascotSettings.spontaneity ==
+                                      MascotSpontaneityLevel.balanced,
+                                  onSelected: (_) => ctrl.setSpontaneity(
+                                      MascotSpontaneityLevel.balanced),
+                                ),
+                                ChoiceChip(
+                                  label: const Text('Animado'),
+                                  selected: mascotSettings.spontaneity ==
+                                      MascotSpontaneityLevel.lively,
+                                  onSelected: (_) => ctrl.setSpontaneity(
+                                      MascotSpontaneityLevel.lively),
+                                ),
+                              ],
+                            ),
+                            if (kDebugMode) ...[
+                              const SizedBox(height: 12),
+                              SizedBox(
+                                width: double.infinity,
+                                child: OutlinedButton.icon(
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            const MascotDebugLabScreen(),
+                                      ),
+                                    );
+                                  },
+                                  icon: const Icon(Icons.science_rounded, size: 18),
+                                  label: const Text('Abrir Laboratório de Animações (Debug)'),
+                                ),
+                              ),
+                            ],
+                          ],
+                        );
+                      },
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 20),
+
                 // Zona de Perigo
                 Container(
                   padding: const EdgeInsets.all(16),

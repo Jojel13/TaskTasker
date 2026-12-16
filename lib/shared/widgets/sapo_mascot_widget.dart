@@ -4,18 +4,21 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers/core_providers.dart';
 import '../mascot/mascot_atlas.dart';
+import '../mascot/mascot_settings.dart';
 import '../mascot/mascot_state_controller.dart';
 import 'pixel_effect_sprite.dart';
 
-/// Interactive pixel-art Frog Mascot ("Sapinho") widget powered by a single
-/// cached spritesheet (`sapo_mascot_sheet.png`) + variable-duration atlas JSON.
+/// Interactive pixel-art Frog Mascot ("Sapinho V00-B") widget powered by a single
+/// cached deduplicated spritesheet (`sapo_mascot_sheet.png`) + variable-duration atlas JSON.
 ///
 /// Key guarantees:
 /// - Nearest-neighbor crisp pixel rendering (`FilterQuality.none`, zero blur/fade ghosting).
 /// - Wrapped in `RepaintBoundary` to isolate repaints from the rest of the screen.
 /// - Rebuilds NEVER reset the active animation frame (state lives in `MascotStateMachine`).
+/// - Natural interactions: tap (playful bounce/wave/curious), long-press (affectionate pet),
+///   horizontal stroke/swipe inside bounds (petting without conflicting with vertical scroll).
 /// - Automatically pauses playback timers when offscreen (`TickerMode`), when the app is
-///   not `AppLifecycleState.resumed`, or when reduce-motion is enabled.
+///   not `AppLifecycleState.resumed`, or when static/reduce-motion mode is enabled.
 /// - Strictly read-only / decoupled from Isar business logic.
 class SapoMascotWidget extends ConsumerStatefulWidget {
   final double size;
@@ -28,8 +31,21 @@ class SapoMascotWidget extends ConsumerStatefulWidget {
   /// not overwrite the global companion's state.
   final String? forcedState;
 
-  /// Optional override for tests to inject a deterministic [MascotStateMachine].
+  /// When true, entering/exiting [forcedState] plays the registered semantic transition
+  /// (e.g. `t03_idle_to_focus` / `t04_focus_to_idle`).
+  final bool useTransitions;
+
+  /// Playback speed multiplier (defaults to `1.0`; adjustable in Debug Lab).
+  final double playbackSpeed;
+
+  /// External pause control (used by Debug Lab).
+  final bool paused;
+
+  /// Optional override for tests or Debug Lab to inject a deterministic [MascotStateMachine].
   final MascotStateMachine? controllerOverride;
+
+  /// Optional callback fired after any user interaction (e.g. to refresh Dashboard speech).
+  final VoidCallback? onInteracted;
 
   const SapoMascotWidget({
     super.key,
@@ -38,7 +54,11 @@ class SapoMascotWidget extends ConsumerStatefulWidget {
     this.showBorder = true,
     this.interactive = true,
     this.forcedState,
+    this.useTransitions = false,
+    this.playbackSpeed = 1.0,
+    this.paused = false,
     this.controllerOverride,
+    this.onInteracted,
   });
 
   @override
@@ -51,6 +71,7 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
   MascotStateMachine? _localMachine;
   Timer? _tickTimer;
   AppLifecycleState _lifecycleState = AppLifecycleState.resumed;
+  double _swipeAccumulatedDx = 0.0;
 
   bool get _usesLocalMachine =>
       widget.controllerOverride != null || widget.forcedState != null;
@@ -67,7 +88,10 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
     WidgetsBinding.instance.addObserver(this);
     if (widget.controllerOverride == null && widget.forcedState != null) {
       _localMachine = MascotStateMachine()
-        ..setForcedBaseState(widget.forcedState);
+        ..setForcedBaseState(
+          widget.forcedState,
+          useTransition: widget.useTransitions,
+        );
     }
     _loadAssets();
   }
@@ -75,8 +99,6 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
   Future<void> _loadAssets() async {
     final cached = MascotAssetCache.instance.cachedSync;
     if (cached != null) {
-      // Não chamar _syncTimer() sincronamente dentro de initState() (TickerMode depende de InheritedWidget);
-      // didChangeDependencies() roda imediatamente após initState() e inicia o timer com segurança.
       _bundle = cached;
       _activeMachine.attachAtlas(cached.atlas);
       return;
@@ -100,14 +122,22 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
         if (_bundle != null) {
           _localMachine!.attachAtlas(_bundle!.atlas);
         }
-        _localMachine!.setForcedBaseState(widget.forcedState);
+        _localMachine!.setForcedBaseState(
+          widget.forcedState,
+          useTransition: widget.useTransitions,
+        );
       } else {
         _localMachine?.dispose();
         _localMachine = null;
         if (_bundle != null) {
-          ref.read(mascotStateMachineProvider.notifier).attachAtlas(_bundle!.atlas);
+          ref
+              .read(mascotStateMachineProvider.notifier)
+              .attachAtlas(_bundle!.atlas);
         }
       }
+      _syncTimer();
+    } else if (oldWidget.paused != widget.paused ||
+        oldWidget.playbackSpeed != widget.playbackSpeed) {
       _syncTimer();
     }
   }
@@ -126,6 +156,7 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
 
   bool _canAnimate(bool reduceMotion) {
     if (!mounted || _bundle == null) return false;
+    if (widget.paused) return false;
     if (reduceMotion) return false;
     if (_lifecycleState != AppLifecycleState.resumed) return false;
     if (!TickerMode.valuesOf(context).enabled) return false;
@@ -137,19 +168,21 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
     _tickTimer?.cancel();
     _tickTimer = null;
     if (!mounted) return;
-    final reduceMotion = ref.read(mascotReduceMotionProvider);
+    final reduceMotion = _isStaticMode();
     if (!_canAnimate(reduceMotion)) return;
 
     final machine = _activeMachine;
     if (_bundle != null) {
       machine.attachAtlas(_bundle!.atlas);
     }
-    final waitMs = machine.currentFrameRemainingMs;
-    _tickTimer = Timer(Duration(milliseconds: waitMs), () {
+    final rawWaitMs = machine.currentFrameRemainingMs;
+    final speed = widget.playbackSpeed.clamp(0.1, 4.0);
+    final scaledWaitMs = (rawWaitMs / speed).round().clamp(16, 5000);
+
+    _tickTimer = Timer(Duration(milliseconds: scaledWaitMs), () {
       if (!mounted) return;
-      final stillAllowed = _canAnimate(ref.read(mascotReduceMotionProvider));
-      if (!stillAllowed) return;
-      machine.advanceBy(waitMs);
+      if (!_canAnimate(_isStaticMode())) return;
+      machine.advanceBy(rawWaitMs);
       if (_usesLocalMachine && mounted) {
         setState(() {});
       }
@@ -157,9 +190,45 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
     });
   }
 
+  bool _isStaticMode() {
+    final legacyReduce = ref.read(mascotReduceMotionProvider);
+    final settings = ref.read(mascotSettingsProvider);
+    return legacyReduce || settings.isStatic;
+  }
+
+  bool _interactionsAllowed() {
+    if (!widget.interactive) return false;
+    return ref.read(mascotSettingsProvider).touchInteractionsEnabled;
+  }
+
   void _handleTap() {
-    if (!widget.interactive) return;
+    if (!_interactionsAllowed()) return;
+    _activeMachine.triggerTap();
+    _afterInteraction();
+  }
+
+  void _handleLongPress() {
+    if (!_interactionsAllowed()) return;
     _activeMachine.triggerPet();
+    _afterInteraction();
+  }
+
+  void _handleHorizontalDragStart(DragStartDetails details) {
+    _swipeAccumulatedDx = 0.0;
+  }
+
+  void _handleHorizontalDragUpdate(DragUpdateDetails details) {
+    if (!_interactionsAllowed()) return;
+    _swipeAccumulatedDx += details.delta.dx.abs();
+    if (_swipeAccumulatedDx >= 24.0) {
+      _swipeAccumulatedDx = 0.0;
+      _activeMachine.triggerSwipePet();
+      _afterInteraction();
+    }
+  }
+
+  void _afterInteraction() {
+    widget.onInteracted?.call();
     if (_usesLocalMachine && mounted) {
       setState(() {});
     }
@@ -174,10 +243,34 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
     super.dispose();
   }
 
+  bool _isExcitedState(String name) {
+    return name == 'pet' ||
+        name == 'celebrate' ||
+        name == 'task_complete' ||
+        name == 'f01_pet_affection' ||
+        name == 'f02_wave' ||
+        name == 'f03_tap_react' ||
+        name == 'f04_task_complete' ||
+        name == 'f05_dance' ||
+        name == 'f06_level_up' ||
+        name == 'c01_happy' ||
+        name == 'c02_excited';
+  }
+
+  bool _isSleepingState(String name) {
+    return name == 'sleep' ||
+        name == 'd03_sleep_seated' ||
+        name == 'd04_sleep_lying' ||
+        name == 'd05_dreaming';
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = ref.watch(currentThemeProvider);
-    final reduceMotion = ref.watch(mascotReduceMotionProvider);
+    final legacyReduce = ref.watch(mascotReduceMotionProvider);
+    final mascotSettings = ref.watch(mascotSettingsProvider);
+    final reduceMotion = legacyReduce || mascotSettings.isStatic;
+
     final playbackState = _usesLocalMachine
         ? _activeMachine.currentPlayback
         : ref.watch(mascotStateMachineProvider);
@@ -202,10 +295,8 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
       frameSpec = spec.frames[idx];
     }
 
-    final bool isExcited = playbackState.stateName == 'pet' ||
-        playbackState.stateName == 'celebrate' ||
-        playbackState.stateName == 'task_complete';
-    final bool isSleeping = playbackState.stateName == 'sleep';
+    final bool isExcited = _isExcitedState(playbackState.stateName);
+    final bool isSleeping = _isSleepingState(playbackState.stateName);
 
     final Widget spriteCanvas = (bundle != null && frameSpec != null)
         ? CustomPaint(
@@ -238,7 +329,7 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
               ),
               child: ClipOval(
                 child: Padding(
-                  padding: EdgeInsets.all(widget.size * 0.04),
+                  padding: EdgeInsets.all(widget.size * 0.03),
                   child: spriteCanvas,
                 ),
               ),
@@ -250,16 +341,21 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
     );
 
     final double particleSize = (widget.size * 0.22).clamp(14.0, 26.0);
+    final bool canInteract =
+        widget.interactive && mascotSettings.touchInteractionsEnabled;
 
     return GestureDetector(
-      onTap: widget.interactive ? _handleTap : null,
+      onTap: canInteract ? _handleTap : null,
+      onLongPress: canInteract ? _handleLongPress : null,
+      // Horizontal-only drag gesture prevents any conflict with vertical scrolling!
+      onHorizontalDragStart: canInteract ? _handleHorizontalDragStart : null,
+      onHorizontalDragUpdate: canInteract ? _handleHorizontalDragUpdate : null,
       behavior: HitTestBehavior.opaque,
       child: Stack(
         alignment: Alignment.center,
         clipBehavior: Clip.none,
         children: [
           sapo,
-          // Gentle pixel-art Zzz indicator while Sapinho is calmly sleeping
           if (isSleeping && !reduceMotion && !widget.isHeader)
             Positioned(
               top: -particleSize * 0.25,
@@ -272,7 +368,6 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
                 ),
               ),
             ),
-          // Pixel-art floating particles (hearts on pet, stars on task/celebrate)
           if (!reduceMotion && playbackState.activeParticles.isNotEmpty)
             ...playbackState.activeParticles.map(
               (p) => Positioned(

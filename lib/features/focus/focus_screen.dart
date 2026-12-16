@@ -400,15 +400,18 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
       child: Row(
         children: [
           SapoMascotWidget(
-            size: 44,
+            size: 48,
             isHeader: true,
             showBorder: false,
             forcedState: _isRunning ? 'focus' : null,
+            useTransitions: true,
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Silencie notificações externas para se concentrar no que importa.',
+              _isRunning
+                  ? 'Hora de focar! O sapinho está concentrado com você.'
+                  : 'Silencie notificações externas para se concentrar no que importa.',
               style: theme.fontStyleBase(TextStyle(
                 color: theme.textSecondary,
                 fontSize: 12,

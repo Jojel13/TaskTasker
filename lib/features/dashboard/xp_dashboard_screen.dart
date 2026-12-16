@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -5,37 +6,51 @@ import '../../core/theme/theme_config.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/providers/core_providers.dart';
 import '../../core/services/xp_service.dart';
+import '../../shared/mascot/mascot_settings.dart';
+import '../../shared/mascot/mascot_speech_engine.dart';
 import '../../shared/mascot/mascot_state_controller.dart';
+import '../../shared/models/enums.dart';
+import '../../shared/models/routine_day.dart';
 import '../../shared/widgets/sapo_mascot_widget.dart';
+import '../debug/mascot_debug_lab_screen.dart';
 import 'package:flutter_heatmap_calendar/flutter_heatmap_calendar.dart';
 
 class XpDashboardScreen extends ConsumerWidget {
   const XpDashboardScreen({super.key});
 
-  String _getMascotName(int level) {
-    if (level <= 2)  return 'Sapo Iniciante';
-    if (level <= 5)  return 'Sapo Treinado';
-    if (level <= 9)  return 'Sapo Dedicado';
-    if (level <= 14) return 'Sapo Expert';
-    if (level <= 19) return 'Sapo Mestre';
-    if (level <= 29) return 'Sapo Lendário';
-    return 'Sapo Imortal';
-  }
-
-  String _getMascotSpeech(int level, int streak) {
-    if (streak >= 15) return 'Incrível! Você é uma máquina com $streak dias de foco consecutivo!';
-    if (streak >= 7) return 'Excelente ritmo! $streak dias seguidos, continue assim!';
-    if (streak > 0) return 'O sapinho aprova o seu empenho! Mantendo o streak de $streak dias!';
-    if (level <= 2) return 'Olá, novato! Vamos começar a organizar a sua rotina diária hoje?';
-    if (level <= 5) return 'Você está progredindo muito bem! Que tal criarmos novas tarefas no Radar?';
-    return 'Rumo à maestria! Otimize o seu dia para ganhar mais XP!';
-  }
+  String _getMascotName(int level) => MascotSpeechEngine.titleForLevel(level);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = ref.watch(currentThemeProvider);
     final profile = ref.watch(userProfileProvider).valueOrNull;
     if (profile == null) return Scaffold(backgroundColor: theme.background);
+
+    final mascotPlayback = ref.watch(mascotStateMachineProvider);
+    final todayRoutine = ref.watch(todayRoutineProvider).valueOrNull;
+    final todayDays = todayRoutine != null
+        ? ref.watch(routineDaysProvider(todayRoutine.id)).valueOrNull
+        : null;
+    final todayTasks = todayDays?.todayTasks ?? const [];
+    final completedToday =
+        todayTasks.where((t) => t.status == TaskStatus.completed).length;
+    final radarTasks = ref.watch(radarProvider).valueOrNull ?? const [];
+    final now = DateTime.now();
+    final overdueCriticalCount =
+        radarTasks.where((info) => info.isCriticalOverdue).length;
+
+    final speech = MascotSpeechEngine.pickMessage(
+      MascotSpeechContext(
+        level: profile.currentLevel,
+        streakDays: profile.streakDays,
+        completedToday: completedToday,
+        totalToday: todayTasks.length,
+        overdueCriticalCount: overdueCriticalCount,
+        hourOfDay: now.hour,
+        currentStateName: mascotPlayback.stateName,
+        variationSeed: mascotPlayback.interactionCount + now.day,
+      ),
+    );
 
     final totalXp = profile.totalXP;
     final level = profile.currentLevel;
@@ -56,13 +71,27 @@ class XpDashboardScreen extends ConsumerWidget {
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
+          if (kDebugMode)
+            IconButton(
+              tooltip: 'Laboratório de Animações (Debug)',
+              icon: Icon(Icons.science_rounded, color: theme.accent, size: 20),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const MascotDebugLabScreen(),
+                  ),
+                );
+              },
+            ),
           Consumer(
             builder: (context, ref, _) {
-              final reduced = ref.watch(mascotReduceMotionProvider);
+              final reduced = ref.watch(mascotSettingsProvider).isStatic ||
+                  ref.watch(mascotReduceMotionProvider);
               return IconButton(
                 tooltip: reduced
                     ? 'Ativar animações do mascote'
-                    : 'Reduzir animações do mascote',
+                    : 'Deixar mascote estático',
                 icon: Icon(
                   reduced
                       ? Icons.motion_photos_off_rounded
@@ -71,7 +100,9 @@ class XpDashboardScreen extends ConsumerWidget {
                   size: 20,
                 ),
                 onPressed: () {
-                  ref.read(mascotReduceMotionProvider.notifier).state = !reduced;
+                  ref.read(mascotSettingsProvider.notifier).toggleStaticQuick();
+                  ref.read(mascotReduceMotionProvider.notifier).state =
+                      !reduced;
                 },
               );
             },
@@ -103,7 +134,7 @@ class XpDashboardScreen extends ConsumerWidget {
                   boxShadow: theme.useGlowBorder ? theme.glowShadow(theme.accent, intensity: 0.15) : null,
                 ),
                 child: Text(
-                  _getMascotSpeech(level, profile.streakDays),
+                  speech,
                   textAlign: TextAlign.center,
                   style: theme.fontStyleBase(TextStyle(
                     color: theme.textPrimary,
@@ -112,6 +143,14 @@ class XpDashboardScreen extends ConsumerWidget {
                     fontWeight: FontWeight.w600,
                   )),
                 ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Toque · Segure · Deslize no sapinho',
+                style: theme.fontStyleBase(TextStyle(
+                  color: theme.textMuted,
+                  fontSize: 10,
+                )),
               ),
               const SizedBox(height: 16),
               Text(_getMascotName(level), style: theme.fontStyleBase(AppTextStyles.titleLarge).copyWith(color: theme.textPrimary)),

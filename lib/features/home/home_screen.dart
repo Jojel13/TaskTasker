@@ -14,6 +14,7 @@ import 'settings_screen.dart';
 import '../dashboard/xp_dashboard_screen.dart';
 import '../analytics/analytics_screen.dart';
 import '../weekly_summary/weekly_summary_screen.dart';
+import '../../shared/mascot/mascot_state_controller.dart';
 import '../../shared/widgets/pixel_effect_sprite.dart';
 import '../../shared/widgets/xp_bar.dart';
 
@@ -25,6 +26,11 @@ class HomeScreen extends ConsumerWidget {
     final routinesAsync = ref.watch(allRoutinesProvider);
     final profile = ref.watch(userProfileProvider).valueOrNull;
     final theme = ref.watch(currentThemeProvider);
+
+    // Saudação única por sessão (idempotente: nunca repete em rebuilds ou navegação)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(mascotStateMachineProvider.notifier).notifyAppOpened();
+    });
 
     return SafeArea(
       child: Column(children: [
@@ -502,6 +508,7 @@ class _QuickCaptureInboxBarState extends ConsumerState<_QuickCaptureInboxBar> {
     _ctrl.clear();
     await ref.read(routineServiceProvider).addInboxTask(text);
     ref.invalidate(inboxTasksProvider);
+    ref.read(mascotStateMachineProvider.notifier).notifyTaskCreated();
     if (mounted && !_expanded) {
       setState(() => _expanded = true);
     }

@@ -1,0 +1,34 @@
+GIMP Palette
+Name: TaskTasker Sapinho V00-B Official
+Columns: 8
+# Curated pixel-art palette for TaskTasker Sapo Mascot
+  0   0   0	OutlineBlack
+ 17  44   5	NavelDeepGreen
+ 63  98  48	ShadeDeep
+ 67 106  49	ShadeMid
+ 74 118  54	ShadeSoft
+ 88 129  69	BellyShadow
+ 95 141  74	SkinDark
+127 182 102	SkinBasePistachio
+174 233 147	BellyPistachio
+191 239 168	SkinHighlight
+196 246 174	BellyHighlight
+255 255 255	ScleraWhite
+  0   0   0	GroundShadow
+128  24  42	MouthInterior
+242  92 118	TonguePink
+244 142 162	CheekBlush
+214 236 214	EyelidShade
+224  58  72	AccentRed
+152  32  46	AccentRedDark
+248 206  72	AccentGold
+196 144  36	AccentGoldDark
+ 86 162 232	AccentBlue
+ 44  96 158	AccentBlueDark
+248 242 222	PaperCream
+166 112  68	WoodBase
+114  72  40	WoodDark
+146 162 178	LaptopLight
+ 82  96 112	LaptopDark
+132 234 198	LaptopScreen
+176 122 236	AccentPurple

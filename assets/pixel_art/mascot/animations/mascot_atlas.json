@@ -1,473 +1,5702 @@
 {
-  "schemaVersion": 1,
-  "characterId": "sapo_mascot",
+  "schemaVersion": 2,
+  "characterId": "sapinho_v00_b_official",
+  "designVersion": "V00-B",
+  "filterQuality": "none",
   "spritesheet": "assets/pixel_art/mascot/spritesheets/sapo_mascot_sheet.png",
-  "sheetWidth": 512,
-  "sheetHeight": 320,
+  "sheetWidth": 1024,
+  "sheetHeight": 1152,
   "frameWidth": 64,
   "frameHeight": 64,
-  "columns": 8,
-  "rows": 5,
-  "totalFrames": 40,
+  "columns": 16,
+  "rows": 18,
+  "totalFrames": 287,
+  "logicalFrameSlots": 445,
+  "deduplicatedSavedFrames": 158,
+  "decodedRgbaBytes": 4718592,
+  "pngFileBytes": 99854,
+  "dashboardSafeRadiusPx": 29.44,
+  "maxGlobalRadiusPx": 29.44,
+  "allDashboardCircleSafe": true,
   "anchor": {
     "x": 32,
-    "y": 55
+    "y": 58
   },
-  "layers": [
-    "shadow",
-    "body",
-    "arms",
-    "face",
-    "accessories_fx"
-  ],
-  "exportBackend": "libresprite-cli-v1.3",
-  "esp32Compatibility": {
-    "targetDisplay": "240x320",
-    "colorFormat": "RGB565_ALPHA",
-    "nativeSpriteSize": [
-      64,
-      64
-    ],
-    "paletteColors": 28
+  "groundY": 58,
+  "aliases": {
+    "idle": "a01_idle_breathe",
+    "blink": "a02_blink_single",
+    "curious_look": "a04_look_around",
+    "curious_scratch": "a05_scratch_belly",
+    "sleep": "d03_sleep_seated",
+    "wake": "d06_wake_up",
+    "pet": "f01_pet_affection",
+    "task_complete": "f04_task_complete",
+    "celebrate": "f06_level_up",
+    "focus": "e07_focus_hachimaki"
+  },
+  "transitions": {
+    "idle->seated": "t01_stand_to_sit",
+    "seated->idle": "t02_sit_to_stand",
+    "idle->focus": "t03_idle_to_focus",
+    "focus->idle": "t04_focus_to_idle",
+    "idle->sleep": "t05_idle_to_sleep",
+    "sleep->wake": "t06_sleep_to_wake",
+    "idle->jump": "t07_idle_to_jump",
+    "land->idle": "t08_land_to_idle",
+    "idle->interact": "t09_idle_to_interact",
+    "celebrate->idle": "t10_celebrate_to_idle"
   },
   "states": {
-    "idle": {
+    "a01_idle_breathe": {
+      "id": "A01",
+      "group": "A",
+      "batch": 1,
+      "title": "Repouso Natural (Respiracao)",
+      "category": "persistent",
       "fromFrame": 0,
-      "toFrame": 3,
+      "toFrame": 0,
       "loop": true,
       "priority": 0,
       "cooldownMs": 0,
-      "nextState": "idle",
+      "nextState": "a01_idle_breathe",
       "defaultCycles": 1,
-      "totalDurationMs": 2070,
+      "totalDurationMs": 2180,
+      "usesV00eSparkle": false,
+      "accessories": [],
+      "effects": [],
+      "maxRadiusFromCenterPx": 26.5,
+      "dashboardCircleSafe": true,
       "frames": [
         {
           "index": 0,
+          "step": 0,
           "x": 0,
           "y": 0,
           "w": 64,
           "h": 64,
-          "durationMs": 920
+          "durationMs": 340,
+          "keyPose": "Repouso"
         },
         {
           "index": 1,
+          "step": 1,
           "x": 64,
           "y": 0,
           "w": 64,
           "h": 64,
-          "durationMs": 230
+          "durationMs": 240,
+          "keyPose": "Inicia insp."
         },
         {
           "index": 2,
+          "step": 2,
           "x": 128,
           "y": 0,
           "w": 64,
           "h": 64,
-          "durationMs": 680
+          "durationMs": 260,
+          "keyPose": ""
         },
         {
           "index": 3,
+          "step": 3,
           "x": 192,
           "y": 0,
           "w": 64,
           "h": 64,
-          "durationMs": 240
-        }
-      ]
-    },
-    "blink": {
-      "fromFrame": 4,
-      "toFrame": 6,
-      "loop": false,
-      "priority": 1,
-      "cooldownMs": 2200,
-      "nextState": "idle",
-      "defaultCycles": 1,
-      "totalDurationMs": 235,
-      "frames": [
+          "durationMs": 340,
+          "keyPose": "Apice insp."
+        },
+        {
+          "index": 1,
+          "step": 4,
+          "x": 64,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Expira"
+        },
+        {
+          "index": 0,
+          "step": 5,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": ""
+        },
         {
           "index": 4,
+          "step": 6,
           "x": 256,
           "y": 0,
           "w": 64,
           "h": 64,
-          "durationMs": 55
+          "durationMs": 260,
+          "keyPose": "Relaxa"
+        },
+        {
+          "index": 0,
+          "step": 7,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 260,
+          "keyPose": "Retorno"
+        }
+      ]
+    },
+    "a02_blink_single": {
+      "id": "A02",
+      "group": "A",
+      "batch": 1,
+      "title": "Piscada Simples",
+      "category": "micro",
+      "fromFrame": 0,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 1,
+      "cooldownMs": 1500,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 480,
+      "usesV00eSparkle": false,
+      "accessories": [],
+      "effects": [],
+      "maxRadiusFromCenterPx": 25.93,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Aberto"
         },
         {
           "index": 5,
+          "step": 1,
           "x": 320,
           "y": 0,
           "w": 64,
           "h": 64,
-          "durationMs": 115
+          "durationMs": 75,
+          "keyPose": "Meia palpebra"
         },
         {
           "index": 6,
+          "step": 2,
           "x": 384,
           "y": 0,
           "w": 64,
           "h": 64,
-          "durationMs": 65
+          "durationMs": 115,
+          "keyPose": "Fechado"
+        },
+        {
+          "index": 0,
+          "step": 3,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Retorno"
         }
       ]
     },
-    "curious_look": {
-      "fromFrame": 7,
-      "toFrame": 10,
+    "a03_blink_double": {
+      "id": "A03",
+      "group": "A",
+      "batch": 1,
+      "title": "Piscada Dupla",
+      "category": "micro",
+      "fromFrame": 0,
+      "toFrame": 0,
       "loop": false,
-      "priority": 2,
-      "cooldownMs": 4500,
-      "nextState": "idle",
+      "priority": 1,
+      "cooldownMs": 3500,
+      "nextState": "a01_idle_breathe",
       "defaultCycles": 1,
-      "totalDurationMs": 1490,
+      "totalDurationMs": 790,
+      "usesV00eSparkle": false,
+      "accessories": [],
+      "effects": [],
+      "maxRadiusFromCenterPx": 25.93,
+      "dashboardCircleSafe": true,
       "frames": [
         {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 100,
+          "keyPose": "Aberto"
+        },
+        {
+          "index": 5,
+          "step": 1,
+          "x": 320,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 65,
+          "keyPose": ""
+        },
+        {
           "index": 7,
+          "step": 2,
           "x": 448,
           "y": 0,
           "w": 64,
           "h": 64,
-          "durationMs": 100
+          "durationMs": 85,
+          "keyPose": "Piscada 1"
+        },
+        {
+          "index": 0,
+          "step": 3,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Abre"
+        },
+        {
+          "index": 5,
+          "step": 4,
+          "x": 320,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 65,
+          "keyPose": ""
+        },
+        {
+          "index": 6,
+          "step": 5,
+          "x": 384,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 115,
+          "keyPose": "Piscada 2"
+        },
+        {
+          "index": 0,
+          "step": 6,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 230,
+          "keyPose": "Retorno"
+        }
+      ]
+    },
+    "a04_look_around": {
+      "id": "A04",
+      "group": "A",
+      "batch": 1,
+      "title": "Olhar para os Lados",
+      "category": "micro",
+      "fromFrame": 0,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 2,
+      "cooldownMs": 5000,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1980,
+      "usesV00eSparkle": false,
+      "accessories": [],
+      "effects": [],
+      "maxRadiusFromCenterPx": 25.93,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Centro"
         },
         {
           "index": 8,
-          "x": 0,
-          "y": 64,
+          "step": 1,
+          "x": 512,
+          "y": 0,
           "w": 64,
           "h": 64,
-          "durationMs": 640
+          "durationMs": 160,
+          "keyPose": "Olha esq."
         },
         {
           "index": 9,
-          "x": 64,
-          "y": 64,
+          "step": 2,
+          "x": 576,
+          "y": 0,
           "w": 64,
           "h": 64,
-          "durationMs": 110
+          "durationMs": 420,
+          "keyPose": "Mantem esq."
+        },
+        {
+          "index": 0,
+          "step": 3,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Centro"
         },
         {
           "index": 10,
-          "x": 128,
-          "y": 64,
+          "step": 4,
+          "x": 640,
+          "y": 0,
           "w": 64,
           "h": 64,
-          "durationMs": 640
+          "durationMs": 160,
+          "keyPose": "Olha dir."
+        },
+        {
+          "index": 11,
+          "step": 5,
+          "x": 704,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 400,
+          "keyPose": "Mantem dir."
+        },
+        {
+          "index": 10,
+          "step": 6,
+          "x": 640,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": ""
+        },
+        {
+          "index": 5,
+          "step": 7,
+          "x": 320,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 75,
+          "keyPose": "Pisca"
+        },
+        {
+          "index": 7,
+          "step": 8,
+          "x": 448,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 95,
+          "keyPose": ""
+        },
+        {
+          "index": 0,
+          "step": 9,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Retorno"
         }
       ]
     },
-    "curious_scratch": {
-      "fromFrame": 11,
-      "toFrame": 14,
+    "a05_scratch_belly": {
+      "id": "A05",
+      "group": "A",
+      "batch": 1,
+      "title": "Cocar a Barriga",
+      "category": "micro",
+      "fromFrame": 0,
+      "toFrame": 0,
       "loop": false,
-      "priority": 2,
-      "cooldownMs": 6000,
-      "nextState": "idle",
+      "priority": 3,
+      "cooldownMs": 14000,
+      "nextState": "a01_idle_breathe",
       "defaultCycles": 1,
-      "totalDurationMs": 665,
+      "totalDurationMs": 1460,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [],
+      "maxRadiusFromCenterPx": 25.93,
+      "dashboardCircleSafe": true,
       "frames": [
         {
-          "index": 11,
-          "x": 192,
-          "y": 64,
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
           "w": 64,
           "h": 64,
-          "durationMs": 145
+          "durationMs": 160,
+          "keyPose": "Repouso"
         },
         {
           "index": 12,
-          "x": 256,
-          "y": 64,
+          "step": 1,
+          "x": 768,
+          "y": 0,
           "w": 64,
           "h": 64,
-          "durationMs": 145
+          "durationMs": 120,
+          "keyPose": "Levanta mao"
         },
         {
           "index": 13,
-          "x": 320,
-          "y": 64,
+          "step": 2,
+          "x": 832,
+          "y": 0,
           "w": 64,
           "h": 64,
-          "durationMs": 145
+          "durationMs": 140,
+          "keyPose": "Coca baixo"
         },
         {
           "index": 14,
-          "x": 384,
-          "y": 64,
+          "step": 3,
+          "x": 896,
+          "y": 0,
           "w": 64,
           "h": 64,
-          "durationMs": 230
-        }
-      ]
-    },
-    "sleep": {
-      "fromFrame": 15,
-      "toFrame": 17,
-      "loop": true,
-      "priority": 3,
-      "cooldownMs": 0,
-      "nextState": "sleep",
-      "defaultCycles": 1,
-      "totalDurationMs": 2590,
-      "frames": [
+          "durationMs": 130,
+          "keyPose": "Coca alto"
+        },
+        {
+          "index": 13,
+          "step": 4,
+          "x": 832,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Coca baixo"
+        },
+        {
+          "index": 14,
+          "step": 5,
+          "x": 896,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Coca alto"
+        },
         {
           "index": 15,
-          "x": 448,
-          "y": 64,
+          "step": 6,
+          "x": 960,
+          "y": 0,
           "w": 64,
           "h": 64,
-          "durationMs": 1150
+          "durationMs": 150,
+          "keyPose": "Satisfeito"
         },
         {
           "index": 16,
+          "step": 7,
           "x": 0,
-          "y": 128,
+          "y": 64,
           "w": 64,
           "h": 64,
-          "durationMs": 460
+          "durationMs": 150,
+          "keyPose": ""
         },
         {
           "index": 17,
+          "step": 8,
           "x": 64,
-          "y": 128,
+          "y": 64,
           "w": 64,
           "h": 64,
-          "durationMs": 980
+          "durationMs": 140,
+          "keyPose": "Solta"
+        },
+        {
+          "index": 0,
+          "step": 9,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 200,
+          "keyPose": "Retorno"
         }
       ]
     },
-    "wake": {
-      "fromFrame": 18,
-      "toFrame": 20,
+    "a06_yawn": {
+      "id": "A06",
+      "group": "A",
+      "batch": 2,
+      "title": "Bocejar",
+      "category": "temporary",
+      "fromFrame": 0,
+      "toFrame": 0,
       "loop": false,
-      "priority": 4,
-      "cooldownMs": 1000,
-      "nextState": "idle",
+      "priority": 3,
+      "cooldownMs": 22000,
+      "nextState": "a01_idle_breathe",
       "defaultCycles": 1,
-      "totalDurationMs": 500,
+      "totalDurationMs": 1920,
+      "usesV00eSparkle": false,
+      "accessories": [],
+      "effects": [],
+      "maxRadiusFromCenterPx": 26.66,
+      "dashboardCircleSafe": true,
       "frames": [
         {
-          "index": 18,
-          "x": 128,
-          "y": 128,
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
           "w": 64,
           "h": 64,
-          "durationMs": 115
+          "durationMs": 160,
+          "keyPose": "Repouso"
+        },
+        {
+          "index": 18,
+          "step": 1,
+          "x": 128,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Inicia"
         },
         {
           "index": 19,
+          "step": 2,
           "x": 192,
-          "y": 128,
+          "y": 64,
           "w": 64,
           "h": 64,
-          "durationMs": 240
+          "durationMs": 220,
+          "keyPose": "Abre boca"
         },
         {
           "index": 20,
+          "step": 3,
           "x": 256,
-          "y": 128,
+          "y": 64,
           "w": 64,
           "h": 64,
-          "durationMs": 145
-        }
-      ]
-    },
-    "pet": {
-      "fromFrame": 21,
-      "toFrame": 25,
-      "loop": false,
-      "priority": 7,
-      "cooldownMs": 400,
-      "nextState": "idle",
-      "defaultCycles": 1,
-      "totalDurationMs": 1005,
-      "frames": [
+          "durationMs": 380,
+          "keyPose": "Apice bocejo"
+        },
         {
           "index": 21,
+          "step": 4,
           "x": 320,
-          "y": 128,
+          "y": 64,
           "w": 64,
           "h": 64,
-          "durationMs": 85
+          "durationMs": 240,
+          "keyPose": "Mantem"
         },
         {
           "index": 22,
+          "step": 5,
           "x": 384,
-          "y": 128,
+          "y": 64,
           "w": 64,
           "h": 64,
-          "durationMs": 145
+          "durationMs": 170,
+          "keyPose": "Fecha"
         },
         {
           "index": 23,
+          "step": 6,
+          "x": 448,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Suspiro"
+        },
+        {
+          "index": 24,
+          "step": 7,
+          "x": 512,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Sonolento"
+        },
+        {
+          "index": 7,
+          "step": 8,
+          "x": 448,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 100,
+          "keyPose": "Pisca"
+        },
+        {
+          "index": 0,
+          "step": 9,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Retorno"
+        }
+      ]
+    },
+    "a07_stretch_arms": {
+      "id": "A07",
+      "group": "A",
+      "batch": 2,
+      "title": "Espreguicar-se",
+      "category": "temporary",
+      "fromFrame": 0,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 3,
+      "cooldownMs": 26000,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1840,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [],
+      "maxRadiusFromCenterPx": 26.66,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Repouso"
+        },
+        {
+          "index": 25,
+          "step": 1,
+          "x": 576,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Antecipacao"
+        },
+        {
+          "index": 26,
+          "step": 2,
+          "x": 640,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Sobe bracos"
+        },
+        {
+          "index": 27,
+          "step": 3,
+          "x": 704,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 260,
+          "keyPose": "Alongando"
+        },
+        {
+          "index": 28,
+          "step": 4,
+          "x": 768,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 340,
+          "keyPose": "Apice stretch"
+        },
+        {
+          "index": 29,
+          "step": 5,
+          "x": 832,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Solta"
+        },
+        {
+          "index": 30,
+          "step": 6,
+          "x": 896,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Abre bracos"
+        },
+        {
+          "index": 31,
+          "step": 7,
+          "x": 960,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Relaxa"
+        },
+        {
+          "index": 5,
+          "step": 8,
+          "x": 320,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 110,
+          "keyPose": ""
+        },
+        {
+          "index": 0,
+          "step": 9,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Retorno"
+        }
+      ]
+    },
+    "b01_crouch": {
+      "id": "B01",
+      "group": "B",
+      "batch": 1,
+      "title": "Agachar",
+      "category": "temporary",
+      "fromFrame": 0,
+      "toFrame": 36,
+      "loop": false,
+      "priority": 3,
+      "cooldownMs": 4000,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1020,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [],
+      "maxRadiusFromCenterPx": 26.5,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Em pe"
+        },
+        {
+          "index": 32,
+          "step": 1,
+          "x": 0,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Descendo"
+        },
+        {
+          "index": 33,
+          "step": 2,
+          "x": 64,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 260,
+          "keyPose": "Agachado"
+        },
+        {
+          "index": 34,
+          "step": 3,
+          "x": 128,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Mantem"
+        },
+        {
+          "index": 35,
+          "step": 4,
+          "x": 192,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Subindo"
+        },
+        {
+          "index": 36,
+          "step": 5,
+          "x": 256,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Recupera"
+        }
+      ]
+    },
+    "b02_jump_small": {
+      "id": "B02",
+      "group": "B",
+      "batch": 1,
+      "title": "Salto Pequeno",
+      "category": "temporary",
+      "fromFrame": 0,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 5,
+      "cooldownMs": 1200,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1160,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [],
+      "maxRadiusFromCenterPx": 29.44,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 110,
+          "keyPose": "Base"
+        },
+        {
+          "index": 37,
+          "step": 1,
+          "x": 320,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Antecipacao"
+        },
+        {
+          "index": 38,
+          "step": 2,
+          "x": 384,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 85,
+          "keyPose": "Impulso"
+        },
+        {
+          "index": 39,
+          "step": 3,
           "x": 448,
           "y": 128,
           "w": 64,
           "h": 64,
-          "durationMs": 260
+          "durationMs": 130,
+          "keyPose": "Apice"
         },
         {
-          "index": 24,
-          "x": 0,
-          "y": 192,
+          "index": 40,
+          "step": 4,
+          "x": 512,
+          "y": 128,
           "w": 64,
           "h": 64,
-          "durationMs": 95
+          "durationMs": 130,
+          "keyPose": "Hang-time"
         },
         {
-          "index": 25,
-          "x": 64,
-          "y": 192,
+          "index": 41,
+          "step": 5,
+          "x": 576,
+          "y": 128,
           "w": 64,
           "h": 64,
-          "durationMs": 420
-        }
-      ]
-    },
-    "task_complete": {
-      "fromFrame": 26,
-      "toFrame": 29,
-      "loop": false,
-      "priority": 6,
-      "cooldownMs": 500,
-      "nextState": "idle",
-      "defaultCycles": 1,
-      "totalDurationMs": 660,
-      "frames": [
-        {
-          "index": 26,
-          "x": 128,
-          "y": 192,
-          "w": 64,
-          "h": 64,
-          "durationMs": 75
+          "durationMs": 95,
+          "keyPose": "Descida"
         },
         {
-          "index": 27,
-          "x": 192,
-          "y": 192,
+          "index": 42,
+          "step": 6,
+          "x": 640,
+          "y": 128,
           "w": 64,
           "h": 64,
-          "durationMs": 165
-        },
-        {
-          "index": 28,
-          "x": 256,
-          "y": 192,
-          "w": 64,
-          "h": 64,
-          "durationMs": 300
-        },
-        {
-          "index": 29,
-          "x": 320,
-          "y": 192,
-          "w": 64,
-          "h": 64,
-          "durationMs": 120
-        }
-      ]
-    },
-    "celebrate": {
-      "fromFrame": 30,
-      "toFrame": 35,
-      "loop": false,
-      "priority": 8,
-      "cooldownMs": 800,
-      "nextState": "idle",
-      "defaultCycles": 2,
-      "totalDurationMs": 805,
-      "frames": [
-        {
-          "index": 30,
-          "x": 384,
-          "y": 192,
-          "w": 64,
-          "h": 64,
-          "durationMs": 95
-        },
-        {
-          "index": 31,
-          "x": 448,
-          "y": 192,
-          "w": 64,
-          "h": 64,
-          "durationMs": 110
-        },
-        {
-          "index": 32,
-          "x": 0,
-          "y": 256,
-          "w": 64,
-          "h": 64,
-          "durationMs": 185
-        },
-        {
-          "index": 33,
-          "x": 64,
-          "y": 256,
-          "w": 64,
-          "h": 64,
-          "durationMs": 185
-        },
-        {
-          "index": 34,
-          "x": 128,
-          "y": 256,
-          "w": 64,
-          "h": 64,
-          "durationMs": 105
-        },
-        {
-          "index": 35,
-          "x": 192,
-          "y": 256,
-          "w": 64,
-          "h": 64,
-          "durationMs": 125
-        }
-      ]
-    },
-    "focus": {
-      "fromFrame": 36,
-      "toFrame": 39,
-      "loop": true,
-      "priority": 5,
-      "cooldownMs": 0,
-      "nextState": "focus",
-      "defaultCycles": 1,
-      "totalDurationMs": 2240,
-      "frames": [
-        {
-          "index": 36,
-          "x": 256,
-          "y": 256,
-          "w": 64,
-          "h": 64,
-          "durationMs": 960
+          "durationMs": 75,
+          "keyPose": "Contato"
         },
         {
           "index": 37,
+          "step": 7,
+          "x": 320,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Squash"
+        },
+        {
+          "index": 43,
+          "step": 8,
+          "x": 704,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Rebote"
+        },
+        {
+          "index": 0,
+          "step": 9,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 165,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "b03_jump_high": {
+      "id": "B03",
+      "group": "B",
+      "batch": 4,
+      "title": "Salto Alto",
+      "category": "temporary",
+      "fromFrame": 0,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 6,
+      "cooldownMs": 4000,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1460,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [
+        "fx_star"
+      ],
+      "maxRadiusFromCenterPx": 29.44,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 100,
+          "keyPose": "Base"
+        },
+        {
+          "index": 44,
+          "step": 1,
+          "x": 768,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 110,
+          "keyPose": "Prepara"
+        },
+        {
+          "index": 45,
+          "step": 2,
+          "x": 832,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Squash max"
+        },
+        {
+          "index": 46,
+          "step": 3,
+          "x": 896,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 80,
+          "keyPose": "Impulso"
+        },
+        {
+          "index": 47,
+          "step": 4,
+          "x": 960,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 95,
+          "keyPose": "Subida"
+        },
+        {
+          "index": 48,
+          "step": 5,
+          "x": 0,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Apice alto"
+        },
+        {
+          "index": 49,
+          "step": 6,
+          "x": 64,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Flutua"
+        },
+        {
+          "index": 50,
+          "step": 7,
+          "x": 128,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 95,
+          "keyPose": "Descida"
+        },
+        {
+          "index": 42,
+          "step": 8,
+          "x": 640,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 75,
+          "keyPose": "Toque"
+        },
+        {
+          "index": 51,
+          "step": 9,
+          "x": 192,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Impacto"
+        },
+        {
+          "index": 43,
+          "step": 10,
+          "x": 704,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 125,
+          "keyPose": "Rebote"
+        },
+        {
+          "index": 0,
+          "step": 11,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "b04_land_recover": {
+      "id": "B04",
+      "group": "B",
+      "batch": 2,
+      "title": "Aterrissar e Recuperar",
+      "category": "transition",
+      "fromFrame": 52,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 4,
+      "cooldownMs": 0,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 960,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [],
+      "maxRadiusFromCenterPx": 28.5,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 52,
+          "step": 0,
+          "x": 256,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 95,
+          "keyPose": "Queda"
+        },
+        {
+          "index": 42,
+          "step": 1,
+          "x": 640,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 75,
+          "keyPose": "Contato"
+        },
+        {
+          "index": 51,
+          "step": 2,
+          "x": 192,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Impacto max"
+        },
+        {
+          "index": 53,
+          "step": 3,
+          "x": 320,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Amortece"
+        },
+        {
+          "index": 31,
+          "step": 4,
+          "x": 960,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Sobe"
+        },
+        {
+          "index": 54,
+          "step": 5,
+          "x": 384,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Overshoot"
+        },
+        {
+          "index": 0,
+          "step": 6,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Assenta"
+        },
+        {
+          "index": 0,
+          "step": 7,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "b05_walk_cycle": {
+      "id": "B05",
+      "group": "B",
+      "batch": 4,
+      "title": "Caminhar (Ciclo Completo)",
+      "category": "persistent",
+      "fromFrame": 55,
+      "toFrame": 55,
+      "loop": true,
+      "priority": 4,
+      "cooldownMs": 0,
+      "nextState": "b05_walk_cycle",
+      "defaultCycles": 1,
+      "totalDurationMs": 1040,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [],
+      "maxRadiusFromCenterPx": 26.62,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 55,
+          "step": 0,
+          "x": 448,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 135,
+          "keyPose": "Passo esq."
+        },
+        {
+          "index": 56,
+          "step": 1,
+          "x": 512,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 125,
+          "keyPose": "Passagem 1"
+        },
+        {
+          "index": 57,
+          "step": 2,
+          "x": 576,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Impulso 1"
+        },
+        {
+          "index": 58,
+          "step": 3,
+          "x": 640,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 135,
+          "keyPose": "Passo dir."
+        },
+        {
+          "index": 59,
+          "step": 4,
+          "x": 704,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 135,
+          "keyPose": "Apoio dir."
+        },
+        {
+          "index": 60,
+          "step": 5,
+          "x": 768,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 125,
+          "keyPose": "Passagem 2"
+        },
+        {
+          "index": 61,
+          "step": 6,
+          "x": 832,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Impulso 2"
+        },
+        {
+          "index": 55,
+          "step": 7,
+          "x": 448,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 125,
+          "keyPose": "Ciclo"
+        }
+      ]
+    },
+    "b06_sit_down": {
+      "id": "B06",
+      "group": "B",
+      "batch": 2,
+      "title": "Sentar",
+      "category": "transition",
+      "fromFrame": 0,
+      "toFrame": 66,
+      "loop": false,
+      "priority": 4,
+      "cooldownMs": 0,
+      "nextState": "d03_sleep_seated",
+      "defaultCycles": 1,
+      "totalDurationMs": 1140,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [],
+      "maxRadiusFromCenterPx": 27.5,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Em pe"
+        },
+        {
+          "index": 32,
+          "step": 1,
+          "x": 0,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Dobra"
+        },
+        {
+          "index": 62,
+          "step": 2,
+          "x": 896,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 110,
+          "keyPose": "Desce"
+        },
+        {
+          "index": 63,
+          "step": 3,
+          "x": 960,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Abre pes"
+        },
+        {
+          "index": 64,
+          "step": 4,
+          "x": 0,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Assenta"
+        },
+        {
+          "index": 65,
+          "step": 5,
+          "x": 64,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Acomoda"
+        },
+        {
+          "index": 66,
+          "step": 6,
+          "x": 128,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Respira"
+        },
+        {
+          "index": 66,
+          "step": 7,
+          "x": 128,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Sentado"
+        }
+      ]
+    },
+    "b07_stand_up": {
+      "id": "B07",
+      "group": "B",
+      "batch": 2,
+      "title": "Levantar",
+      "category": "transition",
+      "fromFrame": 66,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 4,
+      "cooldownMs": 0,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1080,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [],
+      "maxRadiusFromCenterPx": 27.5,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 66,
+          "step": 0,
+          "x": 128,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Sentado"
+        },
+        {
+          "index": 67,
+          "step": 1,
+          "x": 192,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Apoia maos"
+        },
+        {
+          "index": 68,
+          "step": 2,
+          "x": 256,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Impulso"
+        },
+        {
+          "index": 32,
+          "step": 3,
+          "x": 0,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Recolhe pes"
+        },
+        {
+          "index": 69,
+          "step": 4,
           "x": 320,
           "y": 256,
           "w": 64,
           "h": 64,
-          "durationMs": 250
+          "durationMs": 130,
+          "keyPose": "Estica"
         },
         {
-          "index": 38,
+          "index": 0,
+          "step": 5,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Estabiliza"
+        },
+        {
+          "index": 5,
+          "step": 6,
+          "x": 320,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 100,
+          "keyPose": "Pisca"
+        },
+        {
+          "index": 0,
+          "step": 7,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Em pe"
+        }
+      ]
+    },
+    "c01_happy": {
+      "id": "C01",
+      "group": "C",
+      "batch": 1,
+      "title": "Felicidade",
+      "category": "temporary",
+      "fromFrame": 70,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 5,
+      "cooldownMs": 1200,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1260,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [
+        "fx_heart"
+      ],
+      "maxRadiusFromCenterPx": 27.9,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 70,
+          "step": 0,
           "x": 384,
           "y": 256,
           "w": 64,
           "h": 64,
-          "durationMs": 780
+          "durationMs": 130,
+          "keyPose": "Brilho"
         },
         {
-          "index": 39,
+          "index": 71,
+          "step": 1,
           "x": 448,
           "y": 256,
           "w": 64,
           "h": 64,
-          "durationMs": 250
+          "durationMs": 120,
+          "keyPose": "Prepara"
+        },
+        {
+          "index": 72,
+          "step": 2,
+          "x": 512,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Sobe alegre"
+        },
+        {
+          "index": 73,
+          "step": 3,
+          "x": 576,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Apice feliz"
+        },
+        {
+          "index": 74,
+          "step": 4,
+          "x": 640,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Pousa"
+        },
+        {
+          "index": 75,
+          "step": 5,
+          "x": 704,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Sorriso"
+        },
+        {
+          "index": 70,
+          "step": 6,
+          "x": 384,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Acalma"
+        },
+        {
+          "index": 0,
+          "step": 7,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "c02_excited": {
+      "id": "C02",
+      "group": "C",
+      "batch": 2,
+      "title": "Empolgacao",
+      "category": "temporary",
+      "fromFrame": 76,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 6,
+      "cooldownMs": 3000,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1240,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [
+        "fx_star"
+      ],
+      "maxRadiusFromCenterPx": 27.58,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 76,
+          "step": 0,
+          "x": 768,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 100,
+          "keyPose": "Antecipacao"
+        },
+        {
+          "index": 77,
+          "step": 1,
+          "x": 832,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Salto 1"
+        },
+        {
+          "index": 78,
+          "step": 2,
+          "x": 896,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 110,
+          "keyPose": "Alterna"
+        },
+        {
+          "index": 79,
+          "step": 3,
+          "x": 960,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Salto 2"
+        },
+        {
+          "index": 80,
+          "step": 4,
+          "x": 0,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "durationMs": 110,
+          "keyPose": "Pousa"
+        },
+        {
+          "index": 81,
+          "step": 5,
+          "x": 64,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Salto 3"
+        },
+        {
+          "index": 82,
+          "step": 6,
+          "x": 128,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Amortece"
+        },
+        {
+          "index": 83,
+          "step": 7,
+          "x": 192,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Sorriso"
+        },
+        {
+          "index": 70,
+          "step": 8,
+          "x": 384,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Acalma"
+        },
+        {
+          "index": 0,
+          "step": 9,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "c03_surprised": {
+      "id": "C03",
+      "group": "C",
+      "batch": 2,
+      "title": "Surpresa",
+      "category": "temporary",
+      "fromFrame": 0,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 5,
+      "cooldownMs": 1200,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1140,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [
+        "fx_exclaim"
+      ],
+      "maxRadiusFromCenterPx": 27.58,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 100,
+          "keyPose": "Base"
+        },
+        {
+          "index": 84,
+          "step": 1,
+          "x": 256,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Recuo!"
+        },
+        {
+          "index": 85,
+          "step": 2,
+          "x": 320,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Arregala"
+        },
+        {
+          "index": 86,
+          "step": 3,
+          "x": 384,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Pousa"
+        },
+        {
+          "index": 87,
+          "step": 4,
+          "x": 448,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Processa"
+        },
+        {
+          "index": 5,
+          "step": 5,
+          "x": 320,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 110,
+          "keyPose": "Pisca"
+        },
+        {
+          "index": 70,
+          "step": 6,
+          "x": 384,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Alivio"
+        },
+        {
+          "index": 0,
+          "step": 7,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "c04_curious": {
+      "id": "C04",
+      "group": "C",
+      "batch": 1,
+      "title": "Curiosidade",
+      "category": "temporary",
+      "fromFrame": 0,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 4,
+      "cooldownMs": 4000,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1520,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [
+        "fx_question"
+      ],
+      "maxRadiusFromCenterPx": 27.32,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Base"
+        },
+        {
+          "index": 88,
+          "step": 1,
+          "x": 512,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Aproxima mao"
+        },
+        {
+          "index": 89,
+          "step": 2,
+          "x": 576,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "durationMs": 260,
+          "keyPose": "Inclina esq."
+        },
+        {
+          "index": 90,
+          "step": 3,
+          "x": 640,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "durationMs": 260,
+          "keyPose": "Observa"
+        },
+        {
+          "index": 91,
+          "step": 4,
+          "x": 704,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Olha dir."
+        },
+        {
+          "index": 92,
+          "step": 5,
+          "x": 768,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "durationMs": 190,
+          "keyPose": "Reflete"
+        },
+        {
+          "index": 93,
+          "step": 6,
+          "x": 832,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Volta"
+        },
+        {
+          "index": 0,
+          "step": 7,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "c05_confused": {
+      "id": "C05",
+      "group": "C",
+      "batch": 2,
+      "title": "Confusao",
+      "category": "temporary",
+      "fromFrame": 0,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 4,
+      "cooldownMs": 5000,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1680,
+      "usesV00eSparkle": false,
+      "accessories": [],
+      "effects": [
+        "fx_question"
+      ],
+      "maxRadiusFromCenterPx": 27.32,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Base"
+        },
+        {
+          "index": 94,
+          "step": 1,
+          "x": 896,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Confuso esq."
+        },
+        {
+          "index": 95,
+          "step": 2,
+          "x": 960,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Inclina"
+        },
+        {
+          "index": 96,
+          "step": 3,
+          "x": 0,
+          "y": 384,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Gota"
+        },
+        {
+          "index": 97,
+          "step": 4,
+          "x": 64,
+          "y": 384,
+          "w": 64,
+          "h": 64,
+          "durationMs": 200,
+          "keyPose": "Confuso dir."
+        },
+        {
+          "index": 98,
+          "step": 5,
+          "x": 128,
+          "y": 384,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Pensa"
+        },
+        {
+          "index": 99,
+          "step": 6,
+          "x": 192,
+          "y": 384,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Pisca"
+        },
+        {
+          "index": 100,
+          "step": 7,
+          "x": 256,
+          "y": 384,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Entende"
+        },
+        {
+          "index": 0,
+          "step": 8,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Acalma"
+        },
+        {
+          "index": 0,
+          "step": 9,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "c06_worried": {
+      "id": "C06",
+      "group": "C",
+      "batch": 2,
+      "title": "Preocupacao Empatica",
+      "category": "temporary",
+      "fromFrame": 0,
+      "toFrame": 70,
+      "loop": false,
+      "priority": 4,
+      "cooldownMs": 180000,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1540,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [
+        "fx_sweat"
+      ],
+      "maxRadiusFromCenterPx": 26.95,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Base"
+        },
+        {
+          "index": 101,
+          "step": 1,
+          "x": 320,
+          "y": 384,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Recolhe"
+        },
+        {
+          "index": 102,
+          "step": 2,
+          "x": 384,
+          "y": 384,
+          "w": 64,
+          "h": 64,
+          "durationMs": 260,
+          "keyPose": "Preocupado"
+        },
+        {
+          "index": 103,
+          "step": 3,
+          "x": 448,
+          "y": 384,
+          "w": 64,
+          "h": 64,
+          "durationMs": 260,
+          "keyPose": "Gota"
+        },
+        {
+          "index": 104,
+          "step": 4,
+          "x": 512,
+          "y": 384,
+          "w": 64,
+          "h": 64,
+          "durationMs": 210,
+          "keyPose": "Olha"
+        },
+        {
+          "index": 105,
+          "step": 5,
+          "x": 576,
+          "y": 384,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Respira"
+        },
+        {
+          "index": 0,
+          "step": 6,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Encoraja"
+        },
+        {
+          "index": 70,
+          "step": 7,
+          "x": 384,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Apoio"
+        }
+      ]
+    },
+    "c07_shy": {
+      "id": "C07",
+      "group": "C",
+      "batch": 2,
+      "title": "Vergonha / Timidez",
+      "category": "temporary",
+      "fromFrame": 0,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 4,
+      "cooldownMs": 6000,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1580,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [
+        "fx_heart"
+      ],
+      "maxRadiusFromCenterPx": 26.77,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Base"
+        },
+        {
+          "index": 106,
+          "step": 1,
+          "x": 640,
+          "y": 384,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Corando"
+        },
+        {
+          "index": 107,
+          "step": 2,
+          "x": 704,
+          "y": 384,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Balanca esq."
+        },
+        {
+          "index": 108,
+          "step": 3,
+          "x": 768,
+          "y": 384,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Sorri timido"
+        },
+        {
+          "index": 109,
+          "step": 4,
+          "x": 832,
+          "y": 384,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Balanca dir."
+        },
+        {
+          "index": 110,
+          "step": 5,
+          "x": 896,
+          "y": 384,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Acolhe"
+        },
+        {
+          "index": 111,
+          "step": 6,
+          "x": 960,
+          "y": 384,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Solta"
+        },
+        {
+          "index": 0,
+          "step": 7,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 190,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "c08_determined": {
+      "id": "C08",
+      "group": "C",
+      "batch": 2,
+      "title": "Determinacao",
+      "category": "temporary",
+      "fromFrame": 0,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 5,
+      "cooldownMs": 5000,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1340,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [
+        "fx_star"
+      ],
+      "maxRadiusFromCenterPx": 27.32,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Base"
+        },
+        {
+          "index": 112,
+          "step": 1,
+          "x": 0,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Firma base"
+        },
+        {
+          "index": 113,
+          "step": 2,
+          "x": 64,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Prepara"
+        },
+        {
+          "index": 114,
+          "step": 3,
+          "x": 128,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Punho alto!"
+        },
+        {
+          "index": 115,
+          "step": 4,
+          "x": 192,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Mantem foco"
+        },
+        {
+          "index": 116,
+          "step": 5,
+          "x": 256,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Desce"
+        },
+        {
+          "index": 70,
+          "step": 6,
+          "x": 384,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Confiante"
+        },
+        {
+          "index": 0,
+          "step": 7,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "d01_sleepy": {
+      "id": "D01",
+      "group": "D",
+      "batch": 1,
+      "title": "Sonolencia (Pescando)",
+      "category": "temporary",
+      "fromFrame": 117,
+      "toFrame": 117,
+      "loop": false,
+      "priority": 3,
+      "cooldownMs": 12000,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1980,
+      "usesV00eSparkle": false,
+      "accessories": [],
+      "effects": [
+        "fx_zzz"
+      ],
+      "maxRadiusFromCenterPx": 25.93,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 117,
+          "step": 0,
+          "x": 320,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Pesado"
+        },
+        {
+          "index": 23,
+          "step": 1,
+          "x": 448,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Inclina"
+        },
+        {
+          "index": 118,
+          "step": 2,
+          "x": 384,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 280,
+          "keyPose": "Pescando"
+        },
+        {
+          "index": 119,
+          "step": 3,
+          "x": 448,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 280,
+          "keyPose": "Quase dorme"
+        },
+        {
+          "index": 120,
+          "step": 4,
+          "x": 512,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Acorda susto!"
+        },
+        {
+          "index": 5,
+          "step": 5,
+          "x": 320,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Pisca"
+        },
+        {
+          "index": 121,
+          "step": 6,
+          "x": 576,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 200,
+          "keyPose": "Pesado 2"
+        },
+        {
+          "index": 118,
+          "step": 7,
+          "x": 384,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Pescando 2"
+        },
+        {
+          "index": 122,
+          "step": 8,
+          "x": 640,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Volta"
+        },
+        {
+          "index": 117,
+          "step": 9,
+          "x": 320,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Sonolento"
+        }
+      ]
+    },
+    "d02_falling_asleep": {
+      "id": "D02",
+      "group": "D",
+      "batch": 1,
+      "title": "Adormecer",
+      "category": "transition",
+      "fromFrame": 117,
+      "toFrame": 127,
+      "loop": false,
+      "priority": 4,
+      "cooldownMs": 0,
+      "nextState": "d03_sleep_seated",
+      "defaultCycles": 1,
+      "totalDurationMs": 1880,
+      "usesV00eSparkle": false,
+      "accessories": [],
+      "effects": [
+        "fx_zzz"
+      ],
+      "maxRadiusFromCenterPx": 27.72,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 117,
+          "step": 0,
+          "x": 320,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Sonolento"
+        },
+        {
+          "index": 21,
+          "step": 1,
+          "x": 320,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Boceja"
+        },
+        {
+          "index": 123,
+          "step": 2,
+          "x": 704,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Abaixa"
+        },
+        {
+          "index": 124,
+          "step": 3,
+          "x": 768,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Senta"
+        },
+        {
+          "index": 125,
+          "step": 4,
+          "x": 832,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Acomoda"
+        },
+        {
+          "index": 126,
+          "step": 5,
+          "x": 896,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 190,
+          "keyPose": "Fecha olhos"
+        },
+        {
+          "index": 127,
+          "step": 6,
+          "x": 960,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 200,
+          "keyPose": "Dorme Z"
+        },
+        {
+          "index": 128,
+          "step": 7,
+          "x": 0,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 200,
+          "keyPose": "Zzz sobe"
+        },
+        {
+          "index": 129,
+          "step": 8,
+          "x": 64,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 190,
+          "keyPose": "Zzz alto"
+        },
+        {
+          "index": 127,
+          "step": 9,
+          "x": 960,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 190,
+          "keyPose": "Sono estavel"
+        }
+      ]
+    },
+    "d03_sleep_seated": {
+      "id": "D03",
+      "group": "D",
+      "batch": 1,
+      "title": "Dormir Sentado",
+      "category": "persistent",
+      "fromFrame": 127,
+      "toFrame": 127,
+      "loop": true,
+      "priority": 2,
+      "cooldownMs": 0,
+      "nextState": "d03_sleep_seated",
+      "defaultCycles": 1,
+      "totalDurationMs": 2240,
+      "usesV00eSparkle": false,
+      "accessories": [],
+      "effects": [
+        "fx_zzz"
+      ],
+      "maxRadiusFromCenterPx": 27.72,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 127,
+          "step": 0,
+          "x": 960,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 280,
+          "keyPose": "Repouso"
+        },
+        {
+          "index": 130,
+          "step": 1,
+          "x": 128,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 260,
+          "keyPose": "Inspira"
+        },
+        {
+          "index": 131,
+          "step": 2,
+          "x": 192,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 300,
+          "keyPose": "Barriga cheia"
+        },
+        {
+          "index": 131,
+          "step": 3,
+          "x": 192,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 320,
+          "keyPose": "Mantem ar"
+        },
+        {
+          "index": 129,
+          "step": 4,
+          "x": 64,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 260,
+          "keyPose": "Expira"
+        },
+        {
+          "index": 132,
+          "step": 5,
+          "x": 256,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 260,
+          "keyPose": "Relaxa"
+        },
+        {
+          "index": 133,
+          "step": 6,
+          "x": 320,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 280,
+          "keyPose": "Pausa"
+        },
+        {
+          "index": 127,
+          "step": 7,
+          "x": 960,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 280,
+          "keyPose": "Ciclo"
+        }
+      ]
+    },
+    "d04_sleep_lying": {
+      "id": "D04",
+      "group": "D",
+      "batch": 4,
+      "title": "Dormir Deitado",
+      "category": "persistent",
+      "fromFrame": 134,
+      "toFrame": 134,
+      "loop": true,
+      "priority": 2,
+      "cooldownMs": 0,
+      "nextState": "d04_sleep_lying",
+      "defaultCycles": 1,
+      "totalDurationMs": 2400,
+      "usesV00eSparkle": false,
+      "accessories": [],
+      "effects": [
+        "fx_zzz"
+      ],
+      "maxRadiusFromCenterPx": 29.13,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 134,
+          "step": 0,
+          "x": 384,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 300,
+          "keyPose": "Deitado"
+        },
+        {
+          "index": 135,
+          "step": 1,
+          "x": 448,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 280,
+          "keyPose": "Inspira"
+        },
+        {
+          "index": 136,
+          "step": 2,
+          "x": 512,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 320,
+          "keyPose": "Costas sobem"
+        },
+        {
+          "index": 136,
+          "step": 3,
+          "x": 512,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 340,
+          "keyPose": "Mantem"
+        },
+        {
+          "index": 137,
+          "step": 4,
+          "x": 576,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 280,
+          "keyPose": "Expira"
+        },
+        {
+          "index": 137,
+          "step": 5,
+          "x": 576,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 280,
+          "keyPose": "Sereno"
+        },
+        {
+          "index": 138,
+          "step": 6,
+          "x": 640,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 300,
+          "keyPose": "Sorri dormindo"
+        },
+        {
+          "index": 134,
+          "step": 7,
+          "x": 384,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 300,
+          "keyPose": "Ciclo"
+        }
+      ]
+    },
+    "d05_dreaming": {
+      "id": "D05",
+      "group": "D",
+      "batch": 4,
+      "title": "Sonhar",
+      "category": "persistent",
+      "fromFrame": 139,
+      "toFrame": 142,
+      "loop": true,
+      "priority": 2,
+      "cooldownMs": 0,
+      "nextState": "d05_dreaming",
+      "defaultCycles": 1,
+      "totalDurationMs": 2520,
+      "usesV00eSparkle": false,
+      "accessories": [],
+      "effects": [
+        "fx_dream_bubble"
+      ],
+      "maxRadiusFromCenterPx": 29.13,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 139,
+          "step": 0,
+          "x": 704,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 260,
+          "keyPose": "Dorme"
+        },
+        {
+          "index": 140,
+          "step": 1,
+          "x": 768,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Nuvem surge"
+        },
+        {
+          "index": 141,
+          "step": 2,
+          "x": 832,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 280,
+          "keyPose": "Sonho bom!"
+        },
+        {
+          "index": 141,
+          "step": 3,
+          "x": 832,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 280,
+          "keyPose": "Sorri dormindo"
+        },
+        {
+          "index": 139,
+          "step": 4,
+          "x": 704,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Respira"
+        },
+        {
+          "index": 142,
+          "step": 5,
+          "x": 896,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Pausa"
+        },
+        {
+          "index": 143,
+          "step": 6,
+          "x": 960,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Pulsa sonho"
+        },
+        {
+          "index": 144,
+          "step": 7,
+          "x": 0,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 260,
+          "keyPose": "Alegre"
+        },
+        {
+          "index": 139,
+          "step": 8,
+          "x": 704,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Acalma"
+        },
+        {
+          "index": 142,
+          "step": 9,
+          "x": 896,
+          "y": 512,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Ciclo"
+        }
+      ]
+    },
+    "d06_wake_up": {
+      "id": "D06",
+      "group": "D",
+      "batch": 1,
+      "title": "Despertar",
+      "category": "transition",
+      "fromFrame": 145,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 5,
+      "cooldownMs": 0,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1620,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [
+        "fx_star"
+      ],
+      "maxRadiusFromCenterPx": 27.5,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 145,
+          "step": 0,
+          "x": 64,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Dormindo"
+        },
+        {
+          "index": 146,
+          "step": 1,
+          "x": 128,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Abre olhos"
+        },
+        {
+          "index": 147,
+          "step": 2,
+          "x": 192,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Boceja"
+        },
+        {
+          "index": 148,
+          "step": 3,
+          "x": 256,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Espreguica"
+        },
+        {
+          "index": 149,
+          "step": 4,
+          "x": 320,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Levanta"
+        },
+        {
+          "index": 150,
+          "step": 5,
+          "x": 384,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Energia!"
+        },
+        {
+          "index": 151,
+          "step": 6,
+          "x": 448,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Assenta"
+        },
+        {
+          "index": 5,
+          "step": 7,
+          "x": 320,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 100,
+          "keyPose": "Pisca"
+        },
+        {
+          "index": 70,
+          "step": 8,
+          "x": 384,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Pronto"
+        },
+        {
+          "index": 0,
+          "step": 9,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "e01_study": {
+      "id": "E01",
+      "group": "E",
+      "batch": 3,
+      "title": "Estudar (Livro + Lapis)",
+      "category": "persistent",
+      "fromFrame": 152,
+      "toFrame": 161,
+      "loop": true,
+      "priority": 3,
+      "cooldownMs": 0,
+      "nextState": "e01_study",
+      "defaultCycles": 1,
+      "totalDurationMs": 1980,
+      "usesV00eSparkle": true,
+      "accessories": [
+        "acc_book",
+        "acc_pencil"
+      ],
+      "effects": [
+        "fx_idea"
+      ],
+      "maxRadiusFromCenterPx": 28.71,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 152,
+          "step": 0,
+          "x": 512,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Leitura"
+        },
+        {
+          "index": 153,
+          "step": 1,
+          "x": 576,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Anota 1"
+        },
+        {
+          "index": 154,
+          "step": 2,
+          "x": 640,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Anota 2"
+        },
+        {
+          "index": 155,
+          "step": 3,
+          "x": 704,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 200,
+          "keyPose": "Confere"
+        },
+        {
+          "index": 156,
+          "step": 4,
+          "x": 768,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Pensa"
+        },
+        {
+          "index": 157,
+          "step": 5,
+          "x": 832,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Entendeu!"
+        },
+        {
+          "index": 158,
+          "step": 6,
+          "x": 896,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Brilho ideia"
+        },
+        {
+          "index": 159,
+          "step": 7,
+          "x": 960,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Vira pag."
+        },
+        {
+          "index": 160,
+          "step": 8,
+          "x": 0,
+          "y": 640,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Anota 3"
+        },
+        {
+          "index": 161,
+          "step": 9,
+          "x": 64,
+          "y": 640,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Pisca"
+        }
+      ]
+    },
+    "e02_read_book": {
+      "id": "E02",
+      "group": "E",
+      "batch": 3,
+      "title": "Ler um Livro",
+      "category": "persistent",
+      "fromFrame": 162,
+      "toFrame": 162,
+      "loop": true,
+      "priority": 3,
+      "cooldownMs": 0,
+      "nextState": "e02_read_book",
+      "defaultCycles": 1,
+      "totalDurationMs": 2060,
+      "usesV00eSparkle": true,
+      "accessories": [
+        "acc_book"
+      ],
+      "effects": [],
+      "maxRadiusFromCenterPx": 27.5,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 162,
+          "step": 0,
+          "x": 128,
+          "y": 640,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Pag. esq."
+        },
+        {
+          "index": 163,
+          "step": 1,
+          "x": 192,
+          "y": 640,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Le linha"
+        },
+        {
+          "index": 164,
+          "step": 2,
+          "x": 256,
+          "y": 640,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Centro"
+        },
+        {
+          "index": 165,
+          "step": 3,
+          "x": 320,
+          "y": 640,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Pag. dir."
+        },
+        {
+          "index": 166,
+          "step": 4,
+          "x": 384,
+          "y": 640,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Vira pag. 1"
+        },
+        {
+          "index": 167,
+          "step": 5,
+          "x": 448,
+          "y": 640,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Vira pag. 2"
+        },
+        {
+          "index": 168,
+          "step": 6,
+          "x": 512,
+          "y": 640,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Interessado"
+        },
+        {
+          "index": 164,
+          "step": 7,
+          "x": 256,
+          "y": 640,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Continua"
+        },
+        {
+          "index": 169,
+          "step": 8,
+          "x": 576,
+          "y": 640,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Pisca"
+        },
+        {
+          "index": 162,
+          "step": 9,
+          "x": 128,
+          "y": 640,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Ciclo"
+        }
+      ]
+    },
+    "e03_write": {
+      "id": "E03",
+      "group": "E",
+      "batch": 3,
+      "title": "Escrever (Papel + Lapis)",
+      "category": "persistent",
+      "fromFrame": 170,
+      "toFrame": 179,
+      "loop": true,
+      "priority": 3,
+      "cooldownMs": 0,
+      "nextState": "e03_write",
+      "defaultCycles": 1,
+      "totalDurationMs": 1620,
+      "usesV00eSparkle": true,
+      "accessories": [
+        "acc_paper",
+        "acc_pencil"
+      ],
+      "effects": [
+        "fx_star"
+      ],
+      "maxRadiusFromCenterPx": 27.5,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 170,
+          "step": 0,
+          "x": 640,
+          "y": 640,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Linha 1"
+        },
+        {
+          "index": 171,
+          "step": 1,
+          "x": 704,
+          "y": 640,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Traco"
+        },
+        {
+          "index": 172,
+          "step": 2,
+          "x": 768,
+          "y": 640,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Linha 2"
+        },
+        {
+          "index": 173,
+          "step": 3,
+          "x": 832,
+          "y": 640,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Traco"
+        },
+        {
+          "index": 174,
+          "step": 4,
+          "x": 896,
+          "y": 640,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Linha 3"
+        },
+        {
+          "index": 175,
+          "step": 5,
+          "x": 960,
+          "y": 640,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Traco"
+        },
+        {
+          "index": 176,
+          "step": 6,
+          "x": 0,
+          "y": 704,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Linha 4"
+        },
+        {
+          "index": 177,
+          "step": 7,
+          "x": 64,
+          "y": 704,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Concluiu!"
+        },
+        {
+          "index": 178,
+          "step": 8,
+          "x": 128,
+          "y": 704,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Revisa"
+        },
+        {
+          "index": 179,
+          "step": 9,
+          "x": 192,
+          "y": 704,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Nova folha"
+        }
+      ]
+    },
+    "e04_think": {
+      "id": "E04",
+      "group": "E",
+      "batch": 3,
+      "title": "Pensar (Eureka!)",
+      "category": "temporary",
+      "fromFrame": 0,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 4,
+      "cooldownMs": 0,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1860,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [
+        "fx_question",
+        "fx_idea"
+      ],
+      "maxRadiusFromCenterPx": 28.71,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Base"
+        },
+        {
+          "index": 180,
+          "step": 1,
+          "x": 256,
+          "y": 704,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Mao queixo"
+        },
+        {
+          "index": 181,
+          "step": 2,
+          "x": 320,
+          "y": 704,
+          "w": 64,
+          "h": 64,
+          "durationMs": 260,
+          "keyPose": "Reflete ?"
+        },
+        {
+          "index": 182,
+          "step": 3,
+          "x": 384,
+          "y": 704,
+          "w": 64,
+          "h": 64,
+          "durationMs": 240,
+          "keyPose": "Pondera"
+        },
+        {
+          "index": 183,
+          "step": 4,
+          "x": 448,
+          "y": 704,
+          "w": 64,
+          "h": 64,
+          "durationMs": 200,
+          "keyPose": "Quase la"
+        },
+        {
+          "index": 184,
+          "step": 5,
+          "x": 512,
+          "y": 704,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Eureka!"
+        },
+        {
+          "index": 185,
+          "step": 6,
+          "x": 576,
+          "y": 704,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Comemora"
+        },
+        {
+          "index": 186,
+          "step": 7,
+          "x": 640,
+          "y": 704,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Pousa"
+        },
+        {
+          "index": 70,
+          "step": 8,
+          "x": 384,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Pronto"
+        },
+        {
+          "index": 0,
+          "step": 9,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "e05_organize_tasks": {
+      "id": "E05",
+      "group": "E",
+      "batch": 3,
+      "title": "Organizar Tarefas (Prancheta)",
+      "category": "temporary",
+      "fromFrame": 187,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 4,
+      "cooldownMs": 0,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1780,
+      "usesV00eSparkle": true,
+      "accessories": [
+        "acc_clipboard",
+        "acc_pencil"
+      ],
+      "effects": [
+        "fx_star"
+      ],
+      "maxRadiusFromCenterPx": 26.24,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 187,
+          "step": 0,
+          "x": 704,
+          "y": 704,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Lista 0/3"
+        },
+        {
+          "index": 188,
+          "step": 1,
+          "x": 768,
+          "y": 704,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Marca 1"
+        },
+        {
+          "index": 189,
+          "step": 2,
+          "x": 832,
+          "y": 704,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Confere"
+        },
+        {
+          "index": 190,
+          "step": 3,
+          "x": 896,
+          "y": 704,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Marca 2"
+        },
+        {
+          "index": 191,
+          "step": 4,
+          "x": 960,
+          "y": 704,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Avanca"
+        },
+        {
+          "index": 192,
+          "step": 5,
+          "x": 0,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Marca 3!"
+        },
+        {
+          "index": 193,
+          "step": 6,
+          "x": 64,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Tudo pronto"
+        },
+        {
+          "index": 194,
+          "step": 7,
+          "x": 128,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Brilha!"
+        },
+        {
+          "index": 195,
+          "step": 8,
+          "x": 192,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Guarda"
+        },
+        {
+          "index": 0,
+          "step": 9,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "e06_computer": {
+      "id": "E06",
+      "group": "E",
+      "batch": 3,
+      "title": "Trabalhar no Computador",
+      "category": "persistent",
+      "fromFrame": 196,
+      "toFrame": 204,
+      "loop": true,
+      "priority": 3,
+      "cooldownMs": 0,
+      "nextState": "e06_computer",
+      "defaultCycles": 1,
+      "totalDurationMs": 1520,
+      "usesV00eSparkle": true,
+      "accessories": [
+        "acc_laptop"
+      ],
+      "effects": [],
+      "maxRadiusFromCenterPx": 27.5,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 196,
+          "step": 0,
+          "x": 256,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Digita 1"
+        },
+        {
+          "index": 197,
+          "step": 1,
+          "x": 320,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Digita 2"
+        },
+        {
+          "index": 198,
+          "step": 2,
+          "x": 384,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Olha esq."
+        },
+        {
+          "index": 199,
+          "step": 3,
+          "x": 448,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Inspira"
+        },
+        {
+          "index": 200,
+          "step": 4,
+          "x": 512,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Olha dir."
+        },
+        {
+          "index": 201,
+          "step": 5,
+          "x": 576,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Digita 3"
+        },
+        {
+          "index": 202,
+          "step": 6,
+          "x": 640,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 210,
+          "keyPose": "Compilou!"
+        },
+        {
+          "index": 197,
+          "step": 7,
+          "x": 320,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Digita 4"
+        },
+        {
+          "index": 203,
+          "step": 8,
+          "x": 704,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Pisca"
+        },
+        {
+          "index": 204,
+          "step": 9,
+          "x": 768,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Ciclo"
+        }
+      ]
+    },
+    "e07_focus_hachimaki": {
+      "id": "E07",
+      "group": "E",
+      "batch": 1,
+      "title": "Concentracao (Hachimaki)",
+      "category": "persistent",
+      "fromFrame": 205,
+      "toFrame": 205,
+      "loop": true,
+      "priority": 3,
+      "cooldownMs": 0,
+      "nextState": "e07_focus_hachimaki",
+      "defaultCycles": 1,
+      "totalDurationMs": 1820,
+      "usesV00eSparkle": false,
+      "accessories": [
+        "acc_hachimaki"
+      ],
+      "effects": [],
+      "maxRadiusFromCenterPx": 28.71,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 205,
+          "step": 0,
+          "x": 832,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 200,
+          "keyPose": "Base foco"
+        },
+        {
+          "index": 206,
+          "step": 1,
+          "x": 896,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 190,
+          "keyPose": "Inspira"
+        },
+        {
+          "index": 207,
+          "step": 2,
+          "x": 960,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 200,
+          "keyPose": "Fita vento"
+        },
+        {
+          "index": 208,
+          "step": 3,
+          "x": 0,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Apice foco"
+        },
+        {
+          "index": 209,
+          "step": 4,
+          "x": 64,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 190,
+          "keyPose": "Expira"
+        },
+        {
+          "index": 210,
+          "step": 5,
+          "x": 128,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 190,
+          "keyPose": "Firme"
+        },
+        {
+          "index": 211,
+          "step": 6,
+          "x": 192,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 110,
+          "keyPose": "Pisca"
+        },
+        {
+          "index": 209,
+          "step": 7,
+          "x": 64,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Retoma"
+        },
+        {
+          "index": 212,
+          "step": 8,
+          "x": 256,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Fita vento"
+        },
+        {
+          "index": 205,
+          "step": 9,
+          "x": 832,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Ciclo"
+        }
+      ]
+    },
+    "f01_pet_affection": {
+      "id": "F01",
+      "group": "F",
+      "batch": 1,
+      "title": "Receber Carinho",
+      "category": "temporary",
+      "fromFrame": 213,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 7,
+      "cooldownMs": 900,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1540,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [
+        "fx_heart"
+      ],
+      "maxRadiusFromCenterPx": 28.15,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 213,
+          "step": 0,
+          "x": 320,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 110,
+          "keyPose": "Toque"
+        },
+        {
+          "index": 214,
+          "step": 1,
+          "x": 384,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Acolhe"
+        },
+        {
+          "index": 215,
+          "step": 2,
+          "x": 448,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 190,
+          "keyPose": "Balanca esq."
+        },
+        {
+          "index": 216,
+          "step": 3,
+          "x": 512,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Alegre"
+        },
+        {
+          "index": 217,
+          "step": 4,
+          "x": 576,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 190,
+          "keyPose": "Balanca dir."
+        },
+        {
+          "index": 218,
+          "step": 5,
+          "x": 640,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Coracoes"
+        },
+        {
+          "index": 75,
+          "step": 6,
+          "x": 704,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Sorriso"
+        },
+        {
+          "index": 213,
+          "step": 7,
+          "x": 320,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Acalma"
+        },
+        {
+          "index": 5,
+          "step": 8,
+          "x": 320,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 100,
+          "keyPose": "Pisca"
+        },
+        {
+          "index": 0,
+          "step": 9,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "f02_wave": {
+      "id": "F02",
+      "group": "F",
+      "batch": 2,
+      "title": "Acenar (Boas-vindas)",
+      "category": "temporary",
+      "fromFrame": 70,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 6,
+      "cooldownMs": 1500,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1460,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [
+        "fx_star"
+      ],
+      "maxRadiusFromCenterPx": 25.93,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 70,
+          "step": 0,
+          "x": 384,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Base"
+        },
+        {
+          "index": 219,
+          "step": 1,
+          "x": 704,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Ergue mao"
+        },
+        {
+          "index": 220,
+          "step": 2,
+          "x": 768,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Aceno 1"
+        },
+        {
+          "index": 221,
+          "step": 3,
+          "x": 832,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Aceno 2"
+        },
+        {
+          "index": 220,
+          "step": 4,
+          "x": 768,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Aceno 3"
+        },
+        {
+          "index": 222,
+          "step": 5,
+          "x": 896,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Aceno 4"
+        },
+        {
+          "index": 223,
+          "step": 6,
+          "x": 960,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Sorriso"
+        },
+        {
+          "index": 224,
+          "step": 7,
+          "x": 0,
+          "y": 896,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Abaixa"
+        },
+        {
+          "index": 225,
+          "step": 8,
+          "x": 64,
+          "y": 896,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Solta"
+        },
+        {
+          "index": 0,
+          "step": 9,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "f03_tap_react": {
+      "id": "F03",
+      "group": "F",
+      "batch": 1,
+      "title": "Reagir ao Toque (Boing)",
+      "category": "temporary",
+      "fromFrame": 86,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 6,
+      "cooldownMs": 500,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1020,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [
+        "fx_star"
+      ],
+      "maxRadiusFromCenterPx": 27.58,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 86,
+          "step": 0,
+          "x": 384,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "durationMs": 100,
+          "keyPose": "Boing!"
+        },
+        {
+          "index": 226,
+          "step": 1,
+          "x": 128,
+          "y": 896,
+          "w": 64,
+          "h": 64,
+          "durationMs": 95,
+          "keyPose": "Impulso"
+        },
+        {
+          "index": 227,
+          "step": 2,
+          "x": 192,
+          "y": 896,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Risadinha"
+        },
+        {
+          "index": 228,
+          "step": 3,
+          "x": 256,
+          "y": 896,
+          "w": 64,
+          "h": 64,
+          "durationMs": 95,
+          "keyPose": "Desce"
+        },
+        {
+          "index": 229,
+          "step": 4,
+          "x": 320,
+          "y": 896,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Amortece"
+        },
+        {
+          "index": 230,
+          "step": 5,
+          "x": 384,
+          "y": 896,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Sorriso"
+        },
+        {
+          "index": 70,
+          "step": 6,
+          "x": 384,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Acalma"
+        },
+        {
+          "index": 0,
+          "step": 7,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "f04_task_complete": {
+      "id": "F04",
+      "group": "F",
+      "batch": 1,
+      "title": "Comemorar Tarefa Concluida",
+      "category": "temporary",
+      "fromFrame": 70,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 8,
+      "cooldownMs": 800,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1560,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [
+        "fx_star"
+      ],
+      "maxRadiusFromCenterPx": 28.5,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 70,
+          "step": 0,
+          "x": 384,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 100,
+          "keyPose": "Base"
+        },
+        {
+          "index": 231,
+          "step": 1,
+          "x": 448,
+          "y": 896,
+          "w": 64,
+          "h": 64,
+          "durationMs": 115,
+          "keyPose": "Antecipacao"
+        },
+        {
+          "index": 38,
+          "step": 2,
+          "x": 384,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 85,
+          "keyPose": "Impulso"
+        },
+        {
+          "index": 232,
+          "step": 3,
+          "x": 512,
+          "y": 896,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Salto!"
+        },
+        {
+          "index": 233,
+          "step": 4,
+          "x": 576,
+          "y": 896,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Apice + estrelas"
+        },
+        {
+          "index": 234,
+          "step": 5,
+          "x": 640,
+          "y": 896,
+          "w": 64,
+          "h": 64,
+          "durationMs": 100,
+          "keyPose": "Descida"
+        },
+        {
+          "index": 235,
+          "step": 6,
+          "x": 704,
+          "y": 896,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Pousa"
+        },
+        {
+          "index": 236,
+          "step": 7,
+          "x": 768,
+          "y": 896,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Orgulhoso"
+        },
+        {
+          "index": 237,
+          "step": 8,
+          "x": 832,
+          "y": 896,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Mantem"
+        },
+        {
+          "index": 151,
+          "step": 9,
+          "x": 448,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Relaxa"
+        },
+        {
+          "index": 70,
+          "step": 10,
+          "x": 384,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Sorriso"
+        },
+        {
+          "index": 0,
+          "step": 11,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "f05_dance": {
+      "id": "F05",
+      "group": "F",
+      "batch": 4,
+      "title": "Dancar (Ritmo Alegre)",
+      "category": "temporary",
+      "fromFrame": 238,
+      "toFrame": 249,
+      "loop": true,
+      "priority": 7,
+      "cooldownMs": 2000,
+      "nextState": "f05_dance",
+      "defaultCycles": 1,
+      "totalDurationMs": 1560,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [
+        "fx_star",
+        "fx_confetti"
+      ],
+      "maxRadiusFromCenterPx": 28.15,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 238,
+          "step": 0,
+          "x": 896,
+          "y": 896,
+          "w": 64,
+          "h": 64,
+          "durationMs": 135,
+          "keyPose": "Passo esq."
+        },
+        {
+          "index": 239,
+          "step": 1,
+          "x": 960,
+          "y": 896,
+          "w": 64,
+          "h": 64,
+          "durationMs": 115,
+          "keyPose": "Groove"
+        },
+        {
+          "index": 240,
+          "step": 2,
+          "x": 0,
+          "y": 960,
+          "w": 64,
+          "h": 64,
+          "durationMs": 135,
+          "keyPose": "Pulo 1"
+        },
+        {
+          "index": 241,
+          "step": 3,
+          "x": 64,
+          "y": 960,
+          "w": 64,
+          "h": 64,
+          "durationMs": 135,
+          "keyPose": "Passo dir."
+        },
+        {
+          "index": 242,
+          "step": 4,
+          "x": 128,
+          "y": 960,
+          "w": 64,
+          "h": 64,
+          "durationMs": 115,
+          "keyPose": "Groove"
+        },
+        {
+          "index": 243,
+          "step": 5,
+          "x": 192,
+          "y": 960,
+          "w": 64,
+          "h": 64,
+          "durationMs": 145,
+          "keyPose": "Confete!"
+        },
+        {
+          "index": 244,
+          "step": 6,
+          "x": 256,
+          "y": 960,
+          "w": 64,
+          "h": 64,
+          "durationMs": 135,
+          "keyPose": "Passo esq. 2"
+        },
+        {
+          "index": 245,
+          "step": 7,
+          "x": 320,
+          "y": 960,
+          "w": 64,
+          "h": 64,
+          "durationMs": 115,
+          "keyPose": "Balanca"
+        },
+        {
+          "index": 246,
+          "step": 8,
+          "x": 384,
+          "y": 960,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Estrela!"
+        },
+        {
+          "index": 247,
+          "step": 9,
+          "x": 448,
+          "y": 960,
+          "w": 64,
+          "h": 64,
+          "durationMs": 135,
+          "keyPose": "Passo dir. 2"
+        },
+        {
+          "index": 248,
+          "step": 10,
+          "x": 512,
+          "y": 960,
+          "w": 64,
+          "h": 64,
+          "durationMs": 115,
+          "keyPose": "Groove"
+        },
+        {
+          "index": 249,
+          "step": 11,
+          "x": 576,
+          "y": 960,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Ciclo"
+        }
+      ]
+    },
+    "f06_level_up": {
+      "id": "F06",
+      "group": "F",
+      "batch": 4,
+      "title": "Celebrar Level-Up!",
+      "category": "temporary",
+      "fromFrame": 70,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 10,
+      "cooldownMs": 0,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 2120,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [
+        "fx_star",
+        "fx_confetti"
+      ],
+      "maxRadiusFromCenterPx": 29.44,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 70,
+          "step": 0,
+          "x": 384,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 95,
+          "keyPose": "Base"
+        },
+        {
+          "index": 44,
+          "step": 1,
+          "x": 768,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 110,
+          "keyPose": "Prepara"
+        },
+        {
+          "index": 45,
+          "step": 2,
+          "x": 832,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Squash max"
+        },
+        {
+          "index": 250,
+          "step": 3,
+          "x": 640,
+          "y": 960,
+          "w": 64,
+          "h": 64,
+          "durationMs": 90,
+          "keyPose": "Impulso!"
+        },
+        {
+          "index": 251,
+          "step": 4,
+          "x": 704,
+          "y": 960,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Salto 1"
+        },
+        {
+          "index": 252,
+          "step": 5,
+          "x": 768,
+          "y": 960,
+          "w": 64,
+          "h": 64,
+          "durationMs": 175,
+          "keyPose": "Apice maximo!"
+        },
+        {
+          "index": 253,
+          "step": 6,
+          "x": 832,
+          "y": 960,
+          "w": 64,
+          "h": 64,
+          "durationMs": 100,
+          "keyPose": "Desce 1"
+        },
+        {
+          "index": 254,
+          "step": 7,
+          "x": 896,
+          "y": 960,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Rebote"
+        },
+        {
+          "index": 255,
+          "step": 8,
+          "x": 960,
+          "y": 960,
+          "w": 64,
+          "h": 64,
+          "durationMs": 110,
+          "keyPose": "Salto 2!"
+        },
+        {
+          "index": 256,
+          "step": 9,
+          "x": 0,
+          "y": 1024,
+          "w": 64,
+          "h": 64,
+          "durationMs": 165,
+          "keyPose": "Apice 2"
+        },
+        {
+          "index": 257,
+          "step": 10,
+          "x": 64,
+          "y": 1024,
+          "w": 64,
+          "h": 64,
+          "durationMs": 100,
+          "keyPose": "Desce 2"
+        },
+        {
+          "index": 258,
+          "step": 11,
+          "x": 128,
+          "y": 1024,
+          "w": 64,
+          "h": 64,
+          "durationMs": 135,
+          "keyPose": "Pousa"
+        },
+        {
+          "index": 259,
+          "step": 12,
+          "x": 192,
+          "y": 1024,
+          "w": 64,
+          "h": 64,
+          "durationMs": 220,
+          "keyPose": "Triunfo!"
+        },
+        {
+          "index": 260,
+          "step": 13,
+          "x": 256,
+          "y": 1024,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Orgulho"
+        },
+        {
+          "index": 151,
+          "step": 14,
+          "x": 448,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Acalma"
+        },
+        {
+          "index": 0,
+          "step": 15,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "t01_stand_to_sit": {
+      "id": "T01",
+      "group": "T",
+      "batch": 0,
+      "title": "Transicao: Em Pe -> Sentado",
+      "category": "transition",
+      "fromFrame": 0,
+      "toFrame": 66,
+      "loop": false,
+      "priority": 4,
+      "cooldownMs": 0,
+      "nextState": "d03_sleep_seated",
+      "defaultCycles": 1,
+      "totalDurationMs": 760,
+      "usesV00eSparkle": false,
+      "accessories": [],
+      "effects": [],
+      "maxRadiusFromCenterPx": 27.5,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 110,
+          "keyPose": "Em pe"
+        },
+        {
+          "index": 32,
+          "step": 1,
+          "x": 0,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 110,
+          "keyPose": "Abaixa"
+        },
+        {
+          "index": 62,
+          "step": 2,
+          "x": 896,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 110,
+          "keyPose": "Recolhe"
+        },
+        {
+          "index": 63,
+          "step": 3,
+          "x": 960,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Senta"
+        },
+        {
+          "index": 64,
+          "step": 4,
+          "x": 0,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Amortece"
+        },
+        {
+          "index": 66,
+          "step": 5,
+          "x": 128,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Sentado"
+        }
+      ]
+    },
+    "t02_sit_to_stand": {
+      "id": "T02",
+      "group": "T",
+      "batch": 0,
+      "title": "Transicao: Sentado -> Em Pe",
+      "category": "transition",
+      "fromFrame": 66,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 4,
+      "cooldownMs": 0,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 760,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [],
+      "maxRadiusFromCenterPx": 27.5,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 66,
+          "step": 0,
+          "x": 128,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Sentado"
+        },
+        {
+          "index": 67,
+          "step": 1,
+          "x": 192,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Impulso"
+        },
+        {
+          "index": 68,
+          "step": 2,
+          "x": 256,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 110,
+          "keyPose": "Sobe"
+        },
+        {
+          "index": 32,
+          "step": 3,
+          "x": 0,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Recolhe"
+        },
+        {
+          "index": 69,
+          "step": 4,
+          "x": 320,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Overshoot"
+        },
+        {
+          "index": 0,
+          "step": 5,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Em pe"
+        }
+      ]
+    },
+    "t03_idle_to_focus": {
+      "id": "T03",
+      "group": "T",
+      "batch": 0,
+      "title": "Transicao: Repouso -> Foco",
+      "category": "transition",
+      "fromFrame": 0,
+      "toFrame": 210,
+      "loop": false,
+      "priority": 5,
+      "cooldownMs": 0,
+      "nextState": "e07_focus_hachimaki",
+      "defaultCycles": 1,
+      "totalDurationMs": 1080,
+      "usesV00eSparkle": false,
+      "accessories": [
+        "acc_hachimaki"
+      ],
+      "effects": [
+        "fx_star"
+      ],
+      "maxRadiusFromCenterPx": 28.71,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Repouso"
+        },
+        {
+          "index": 261,
+          "step": 1,
+          "x": 320,
+          "y": 1024,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Ergue maos"
+        },
+        {
+          "index": 262,
+          "step": 2,
+          "x": 384,
+          "y": 1024,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Ajusta faixa"
+        },
+        {
+          "index": 263,
+          "step": 3,
+          "x": 448,
+          "y": 1024,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Amarra!"
+        },
+        {
+          "index": 264,
+          "step": 4,
+          "x": 512,
+          "y": 1024,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Firma base"
+        },
+        {
+          "index": 265,
+          "step": 5,
+          "x": 576,
+          "y": 1024,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Pronto!"
+        },
+        {
+          "index": 205,
+          "step": 6,
+          "x": 832,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Estabiliza"
+        },
+        {
+          "index": 210,
+          "step": 7,
+          "x": 128,
+          "y": 832,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Foco ativo"
+        }
+      ]
+    },
+    "t04_focus_to_idle": {
+      "id": "T04",
+      "group": "T",
+      "batch": 0,
+      "title": "Transicao: Foco -> Repouso",
+      "category": "transition",
+      "fromFrame": 205,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 4,
+      "cooldownMs": 0,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 960,
+      "usesV00eSparkle": true,
+      "accessories": [
+        "acc_hachimaki"
+      ],
+      "effects": [],
+      "maxRadiusFromCenterPx": 28.71,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 205,
+          "step": 0,
+          "x": 832,
+          "y": 768,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Foco"
+        },
+        {
+          "index": 266,
+          "step": 1,
+          "x": 640,
+          "y": 1024,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Solta faixa"
+        },
+        {
+          "index": 267,
+          "step": 2,
+          "x": 704,
+          "y": 1024,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Retira"
+        },
+        {
+          "index": 268,
+          "step": 3,
+          "x": 768,
+          "y": 1024,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Alivio!"
+        },
+        {
+          "index": 151,
+          "step": 4,
+          "x": 448,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Relaxa"
+        },
+        {
+          "index": 5,
+          "step": 5,
+          "x": 320,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 100,
+          "keyPose": "Pisca"
+        },
+        {
+          "index": 0,
+          "step": 6,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "t05_idle_to_sleep": {
+      "id": "T05",
+      "group": "T",
+      "batch": 0,
+      "title": "Transicao: Repouso -> Sono",
+      "category": "transition",
+      "fromFrame": 0,
+      "toFrame": 271,
+      "loop": false,
+      "priority": 4,
+      "cooldownMs": 0,
+      "nextState": "d03_sleep_seated",
+      "defaultCycles": 1,
+      "totalDurationMs": 1140,
+      "usesV00eSparkle": false,
+      "accessories": [],
+      "effects": [
+        "fx_zzz"
+      ],
+      "maxRadiusFromCenterPx": 27.72,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Repouso"
+        },
+        {
+          "index": 122,
+          "step": 1,
+          "x": 640,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Sonolento"
+        },
+        {
+          "index": 269,
+          "step": 2,
+          "x": 832,
+          "y": 1024,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Abaixa"
+        },
+        {
+          "index": 270,
+          "step": 3,
+          "x": 896,
+          "y": 1024,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Senta"
+        },
+        {
+          "index": 126,
+          "step": 4,
+          "x": 896,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 170,
+          "keyPose": "Fecha olhos"
+        },
+        {
+          "index": 127,
+          "step": 5,
+          "x": 960,
+          "y": 448,
+          "w": 64,
+          "h": 64,
+          "durationMs": 180,
+          "keyPose": "Dorme"
+        },
+        {
+          "index": 271,
+          "step": 6,
+          "x": 960,
+          "y": 1024,
+          "w": 64,
+          "h": 64,
+          "durationMs": 190,
+          "keyPose": "Sono ativo"
+        }
+      ]
+    },
+    "t06_sleep_to_wake": {
+      "id": "T06",
+      "group": "T",
+      "batch": 0,
+      "title": "Transicao: Sono -> Despertar",
+      "category": "transition",
+      "fromFrame": 145,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 5,
+      "cooldownMs": 0,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 1020,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [],
+      "maxRadiusFromCenterPx": 27.5,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 145,
+          "step": 0,
+          "x": 64,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Dormindo"
+        },
+        {
+          "index": 146,
+          "step": 1,
+          "x": 128,
+          "y": 576,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Abre olho"
+        },
+        {
+          "index": 272,
+          "step": 2,
+          "x": 0,
+          "y": 1088,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Atento"
+        },
+        {
+          "index": 273,
+          "step": 3,
+          "x": 64,
+          "y": 1088,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Levanta"
+        },
+        {
+          "index": 274,
+          "step": 4,
+          "x": 128,
+          "y": 1088,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Pronto!"
+        },
+        {
+          "index": 70,
+          "step": 5,
+          "x": 384,
+          "y": 256,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Assenta"
+        },
+        {
+          "index": 0,
+          "step": 6,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "t07_idle_to_jump": {
+      "id": "T07",
+      "group": "T",
+      "batch": 0,
+      "title": "Transicao: Repouso -> Salto",
+      "category": "transition",
+      "fromFrame": 0,
+      "toFrame": 276,
+      "loop": false,
+      "priority": 5,
+      "cooldownMs": 0,
+      "nextState": "b02_jump_small",
+      "defaultCycles": 1,
+      "totalDurationMs": 520,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [],
+      "maxRadiusFromCenterPx": 28.5,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 100,
+          "keyPose": "Repouso"
+        },
+        {
+          "index": 32,
+          "step": 1,
+          "x": 0,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 100,
+          "keyPose": "Desce"
+        },
+        {
+          "index": 275,
+          "step": 2,
+          "x": 192,
+          "y": 1088,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Antecipacao"
+        },
+        {
+          "index": 38,
+          "step": 3,
+          "x": 384,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 85,
+          "keyPose": "Impulso"
+        },
+        {
+          "index": 276,
+          "step": 4,
+          "x": 256,
+          "y": 1088,
+          "w": 64,
+          "h": 64,
+          "durationMs": 105,
+          "keyPose": "Decola"
+        }
+      ]
+    },
+    "t08_land_to_idle": {
+      "id": "T08",
+      "group": "T",
+      "batch": 0,
+      "title": "Transicao: Aterrissagem -> Repouso",
+      "category": "transition",
+      "fromFrame": 277,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 4,
+      "cooldownMs": 0,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 700,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [],
+      "maxRadiusFromCenterPx": 27.58,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 277,
+          "step": 0,
+          "x": 320,
+          "y": 1088,
+          "w": 64,
+          "h": 64,
+          "durationMs": 90,
+          "keyPose": "Descida"
+        },
+        {
+          "index": 42,
+          "step": 1,
+          "x": 640,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "durationMs": 80,
+          "keyPose": "Contato"
+        },
+        {
+          "index": 278,
+          "step": 2,
+          "x": 384,
+          "y": 1088,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Squash"
+        },
+        {
+          "index": 279,
+          "step": 3,
+          "x": 448,
+          "y": 1088,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Sobe"
+        },
+        {
+          "index": 54,
+          "step": 4,
+          "x": 384,
+          "y": 192,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Overshoot"
+        },
+        {
+          "index": 0,
+          "step": 5,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Repouso"
+        }
+      ]
+    },
+    "t09_idle_to_interact": {
+      "id": "T09",
+      "group": "T",
+      "batch": 0,
+      "title": "Transicao: Repouso -> Interacao",
+      "category": "transition",
+      "fromFrame": 0,
+      "toFrame": 83,
+      "loop": false,
+      "priority": 6,
+      "cooldownMs": 0,
+      "nextState": "f01_pet_affection",
+      "defaultCycles": 1,
+      "totalDurationMs": 560,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [
+        "fx_heart"
+      ],
+      "maxRadiusFromCenterPx": 25.93,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 0,
+          "step": 0,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 90,
+          "keyPose": "Repouso"
+        },
+        {
+          "index": 280,
+          "step": 1,
+          "x": 512,
+          "y": 1088,
+          "w": 64,
+          "h": 64,
+          "durationMs": 95,
+          "keyPose": "Nota toque"
+        },
+        {
+          "index": 281,
+          "step": 2,
+          "x": 576,
+          "y": 1088,
+          "w": 64,
+          "h": 64,
+          "durationMs": 120,
+          "keyPose": "Atento!"
+        },
+        {
+          "index": 282,
+          "step": 3,
+          "x": 640,
+          "y": 1088,
+          "w": 64,
+          "h": 64,
+          "durationMs": 145,
+          "keyPose": "Sorri"
+        },
+        {
+          "index": 83,
+          "step": 4,
+          "x": 192,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "durationMs": 110,
+          "keyPose": "Engajado"
+        }
+      ]
+    },
+    "t10_celebrate_to_idle": {
+      "id": "T10",
+      "group": "T",
+      "batch": 0,
+      "title": "Transicao: Comemoracao -> Repouso",
+      "category": "transition",
+      "fromFrame": 283,
+      "toFrame": 0,
+      "loop": false,
+      "priority": 5,
+      "cooldownMs": 0,
+      "nextState": "a01_idle_breathe",
+      "defaultCycles": 1,
+      "totalDurationMs": 960,
+      "usesV00eSparkle": true,
+      "accessories": [],
+      "effects": [
+        "fx_star"
+      ],
+      "maxRadiusFromCenterPx": 26.77,
+      "dashboardCircleSafe": true,
+      "frames": [
+        {
+          "index": 283,
+          "step": 0,
+          "x": 704,
+          "y": 1088,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Triunfo"
+        },
+        {
+          "index": 284,
+          "step": 1,
+          "x": 768,
+          "y": 1088,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Abaixa"
+        },
+        {
+          "index": 236,
+          "step": 2,
+          "x": 768,
+          "y": 896,
+          "w": 64,
+          "h": 64,
+          "durationMs": 130,
+          "keyPose": "Sorri"
+        },
+        {
+          "index": 285,
+          "step": 3,
+          "x": 832,
+          "y": 1088,
+          "w": 64,
+          "h": 64,
+          "durationMs": 140,
+          "keyPose": "Relaxa"
+        },
+        {
+          "index": 286,
+          "step": 4,
+          "x": 896,
+          "y": 1088,
+          "w": 64,
+          "h": 64,
+          "durationMs": 150,
+          "keyPose": "Satisfeito"
+        },
+        {
+          "index": 5,
+          "step": 5,
+          "x": 320,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 100,
+          "keyPose": "Pisca"
+        },
+        {
+          "index": 0,
+          "step": 6,
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "durationMs": 160,
+          "keyPose": "Repouso"
         }
       ]
     }

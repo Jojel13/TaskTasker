@@ -1,0 +1,397 @@
+{
+  "name": "TaskTasker Sapinho V00-B Official",
+  "colorCount": 30,
+  "esp32Rgb565Compatible": true,
+  "colors": [
+    {
+      "index": 0,
+      "name": "OutlineBlack",
+      "role": "Contorno oficial 1px e pupilas",
+      "rgba": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "hex": "#000000",
+      "rgb565": "0x0000"
+    },
+    {
+      "index": 1,
+      "name": "NavelDeepGreen",
+      "role": "Umbigo 1px e detalhe profundo",
+      "rgba": [
+        17,
+        44,
+        5,
+        255
+      ],
+      "hex": "#112C05",
+      "rgb565": "0x1160"
+    },
+    {
+      "index": 2,
+      "name": "ShadeDeep",
+      "role": "Sombra de oclus\u00e3o (pesco\u00e7o/p\u00e9s)",
+      "rgba": [
+        63,
+        98,
+        48,
+        255
+      ],
+      "hex": "#3F6230",
+      "rgb565": "0x3B06"
+    },
+    {
+      "index": 3,
+      "name": "ShadeMid",
+      "role": "Sombra interna do bra\u00e7o",
+      "rgba": [
+        67,
+        106,
+        49,
+        255
+      ],
+      "hex": "#436A31",
+      "rgb565": "0x4346"
+    },
+    {
+      "index": 4,
+      "name": "ShadeSoft",
+      "role": "Sombra suave nos dedos",
+      "rgba": [
+        74,
+        118,
+        54,
+        255
+      ],
+      "hex": "#4A7636",
+      "rgb565": "0x4BA6"
+    },
+    {
+      "index": 5,
+      "name": "BellyShadow",
+      "role": "Sombra inferior da barriga",
+      "rgba": [
+        88,
+        129,
+        69,
+        255
+      ],
+      "hex": "#588145",
+      "rgb565": "0x5C08"
+    },
+    {
+      "index": 6,
+      "name": "SkinDark",
+      "role": "Sombra m\u00e9dia da pele e p\u00e9s",
+      "rgba": [
+        95,
+        141,
+        74,
+        255
+      ],
+      "hex": "#5F8D4A",
+      "rgb565": "0x5C69"
+    },
+    {
+      "index": 7,
+      "name": "SkinBasePistachio",
+      "role": "Verde pistache principal V00",
+      "rgba": [
+        127,
+        182,
+        102,
+        255
+      ],
+      "hex": "#7FB666",
+      "rgb565": "0x7DAC"
+    },
+    {
+      "index": 8,
+      "name": "BellyPistachio",
+      "role": "Barriga e l\u00e1bio inferior",
+      "rgba": [
+        174,
+        233,
+        147,
+        255
+      ],
+      "hex": "#AEE993",
+      "rgb565": "0xAF52"
+    },
+    {
+      "index": 9,
+      "name": "SkinHighlight",
+      "role": "Brilho superior p\u00e1lpebras e ombros",
+      "rgba": [
+        191,
+        239,
+        168,
+        255
+      ],
+      "hex": "#BFEFA8",
+      "rgb565": "0xBF75"
+    },
+    {
+      "index": 10,
+      "name": "BellyHighlight",
+      "role": "Brilho central da barriga",
+      "rgba": [
+        196,
+        246,
+        174,
+        255
+      ],
+      "hex": "#C4F6AE",
+      "rgb565": "0xC7B5"
+    },
+    {
+      "index": 11,
+      "name": "ScleraWhite",
+      "role": "Esclera dos olhos e brilho V00-E",
+      "rgba": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "hex": "#FFFFFF",
+      "rgb565": "0xFFFF"
+    },
+    {
+      "index": 12,
+      "name": "GroundShadow",
+      "role": "Sombra transl\u00facida no ch\u00e3o (alpha=101)",
+      "rgba": [
+        0,
+        0,
+        0,
+        101
+      ],
+      "hex": "#00000065",
+      "rgb565": "0x0000"
+    },
+    {
+      "index": 13,
+      "name": "MouthInterior",
+      "role": "Interior boca aberta",
+      "rgba": [
+        128,
+        24,
+        42,
+        255
+      ],
+      "hex": "#80182A",
+      "rgb565": "0x80C5"
+    },
+    {
+      "index": 14,
+      "name": "TonguePink",
+      "role": "L\u00edngua (legado frame_3)",
+      "rgba": [
+        242,
+        92,
+        118,
+        255
+      ],
+      "hex": "#F25C76",
+      "rgb565": "0xF2EE"
+    },
+    {
+      "index": 15,
+      "name": "CheekBlush",
+      "role": "Blush situacional",
+      "rgba": [
+        244,
+        142,
+        162,
+        255
+      ],
+      "hex": "#F48EA2",
+      "rgb565": "0xF474"
+    },
+    {
+      "index": 16,
+      "name": "EyelidShade",
+      "role": "Sombra p\u00e1lpebra V00-E",
+      "rgba": [
+        214,
+        236,
+        214,
+        255
+      ],
+      "hex": "#D6ECD6",
+      "rgb565": "0xD77A"
+    },
+    {
+      "index": 17,
+      "name": "AccentRed",
+      "role": "Hachimaki / cora\u00e7\u00e3o / capa",
+      "rgba": [
+        224,
+        58,
+        72,
+        255
+      ],
+      "hex": "#E03A48",
+      "rgb565": "0xE1C9"
+    },
+    {
+      "index": 18,
+      "name": "AccentRedDark",
+      "role": "Sombra vermelho",
+      "rgba": [
+        152,
+        32,
+        46,
+        255
+      ],
+      "hex": "#98202E",
+      "rgb565": "0x9905"
+    },
+    {
+      "index": 19,
+      "name": "AccentGold",
+      "role": "Estrela / l\u00e1pis / ideia",
+      "rgba": [
+        248,
+        206,
+        72,
+        255
+      ],
+      "hex": "#F8CE48",
+      "rgb565": "0xFE69"
+    },
+    {
+      "index": 20,
+      "name": "AccentGoldDark",
+      "role": "Sombra dourada",
+      "rgba": [
+        196,
+        144,
+        36,
+        255
+      ],
+      "hex": "#C49024",
+      "rgb565": "0xC484"
+    },
+    {
+      "index": 21,
+      "name": "AccentBlue",
+      "role": "Livro / gotinha / Zzz",
+      "rgba": [
+        86,
+        162,
+        232,
+        255
+      ],
+      "hex": "#56A2E8",
+      "rgb565": "0x551D"
+    },
+    {
+      "index": 22,
+      "name": "AccentBlueDark",
+      "role": "Sombra azul",
+      "rgba": [
+        44,
+        96,
+        158,
+        255
+      ],
+      "hex": "#2C609E",
+      "rgb565": "0x2B13"
+    },
+    {
+      "index": 23,
+      "name": "PaperCream",
+      "role": "Papel / p\u00e1ginas / Hachimaki",
+      "rgba": [
+        248,
+        242,
+        222,
+        255
+      ],
+      "hex": "#F8F2DE",
+      "rgb565": "0xFF9B"
+    },
+    {
+      "index": 24,
+      "name": "WoodBase",
+      "role": "Prancheta / madeira",
+      "rgba": [
+        166,
+        112,
+        68,
+        255
+      ],
+      "hex": "#A67044",
+      "rgb565": "0xA388"
+    },
+    {
+      "index": 25,
+      "name": "WoodDark",
+      "role": "Sombra madeira",
+      "rgba": [
+        114,
+        72,
+        40,
+        255
+      ],
+      "hex": "#724828",
+      "rgb565": "0x7245"
+    },
+    {
+      "index": 26,
+      "name": "LaptopLight",
+      "role": "Computador claro",
+      "rgba": [
+        146,
+        162,
+        178,
+        255
+      ],
+      "hex": "#92A2B2",
+      "rgb565": "0x9516"
+    },
+    {
+      "index": 27,
+      "name": "LaptopDark",
+      "role": "Computador escuro",
+      "rgba": [
+        82,
+        96,
+        112,
+        255
+      ],
+      "hex": "#526070",
+      "rgb565": "0x530E"
+    },
+    {
+      "index": 28,
+      "name": "LaptopScreen",
+      "role": "Tela acesa do computador",
+      "rgba": [
+        132,
+        234,
+        198,
+        255
+      ],
+      "hex": "#84EAC6",
+      "rgb565": "0x8758"
+    },
+    {
+      "index": 29,
+      "name": "AccentPurple",
+      "role": "Confete / sonho",
+      "rgba": [
+        176,
+        122,
+        236,
+        255
+      ],
+      "hex": "#B07AEC",
+      "rgb565": "0xB3DD"
+    }
+  ]
+}

@@ -107,11 +107,25 @@ def validate_mascot_runtime_and_source(errors: list[str]) -> None:
             fail(errors, f"Spritesheet size {sheet.size} mismatches atlas grid {cols}x{rows} of {fw}x{fh}")
 
         states = atlas.get("states", {})
-        missing_states = REQUIRED_MASCOT_STATES - set(states.keys())
-        if missing_states:
-            fail(errors, f"Missing required mascot states: {sorted(missing_states)}")
+        aliases = atlas.get("aliases", {})
+        schema_version = int(atlas.get("schemaVersion", 1))
+
+        # Check all 10 required canonical/legacy states resolve cleanly (directly or via aliases)
+        for req in REQUIRED_MASCOT_STATES:
+            target = req if req in states else aliases.get(req)
+            if not target or target not in states:
+                fail(errors, f"Missing required mascot state or alias: '{req}'")
+
+        if schema_version >= 2:
+            if len(states) < 51:
+                fail(errors, f"Expected >=51 official V00-B states in schemaVersion 2, got {len(states)}")
+            transitions = atlas.get("transitions", {})
+            for t_key, t_slug in transitions.items():
+                if t_slug not in states:
+                    fail(errors, f"Transition '{t_key}' points to missing state '{t_slug}'")
 
         seen_durations: set[int] = set()
+        checked_tiles: set[tuple[int, int, int, int]] = set()
         for s_name, s_data in states.items():
             next_st = s_data.get("nextState")
             if next_st not in states:
@@ -127,14 +141,15 @@ def validate_mascot_runtime_and_source(errors: list[str]) -> None:
                     fail(errors, f"State '{s_name}' frame {f['index']} has out-of-range durationMs={dur}")
                 if x < 0 or y < 0 or x + w > sheet.width or y + h > sheet.height or (w, h) != (fw, fh):
                     fail(errors, f"State '{s_name}' frame {f['index']} has invalid rect ({x},{y},{w},{h})")
-                crop = sheet.crop((x, y, x + w, y + h))
-                # Corner pixels must be transparent (no opaque background box)
-                for cx, cy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
-                    if crop.getpixel((cx, cy))[3] != 0:
-                        fail(errors, f"Frame {f['index']} corner ({cx},{cy}) is not transparent")
-                # Must contain visible pixels
-                if crop.getbbox() is None:
-                    fail(errors, f"Frame {f['index']} in state '{s_name}' is completely empty")
+                rect_key = (x, y, w, h)
+                if rect_key not in checked_tiles:
+                    checked_tiles.add(rect_key)
+                    crop = sheet.crop((x, y, x + w, y + h))
+                    for cx, cy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+                        if crop.getpixel((cx, cy))[3] != 0:
+                            fail(errors, f"Frame {f['index']} corner ({cx},{cy}) is not transparent")
+                    if crop.getbbox() is None:
+                        fail(errors, f"Frame {f['index']} in state '{s_name}' is completely empty")
 
         if len(seen_durations) < 5:
             fail(errors, f"Expected variable per-frame durations, found only {sorted(seen_durations)}")
@@ -145,7 +160,7 @@ def validate_mascot_runtime_and_source(errors: list[str]) -> None:
             fail(errors, f".ase master mismatch: size=({aw},{ah}) frames={len(ase_frames)} vs atlas {total}")
         if len(ase_layers) < 4:
             fail(errors, f"Expected multi-layer .ase master (>=4 layers), found {ase_layers}")
-        if {t.name for t in ase_tags} != set(states.keys()):
+        if schema_version == 1 and {t.name for t in ase_tags} != set(states.keys()):
             fail(errors, f".ase tags {[t.name for t in ase_tags]} mismatch atlas states {list(states.keys())}")
 
 

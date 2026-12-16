@@ -673,7 +673,7 @@
     "usesV00eSparkle": true,
     "accessories": [],
     "effects": [],
-    "maxRadiusFromCenterPx": 26.95,
+    "maxRadiusFromCenterPx": 26.66,
     "dashboardCircleSafe": true,
     "frames": [
       {
@@ -703,9 +703,9 @@
         "durationMs": 130,
         "keyPose": "Sobe bracos",
         "bbox": [
+          9,
           8,
-          8,
-          56,
+          55,
           60
         ]
       },
@@ -714,9 +714,9 @@
         "durationMs": 260,
         "keyPose": "Alongando",
         "bbox": [
-          10,
+          11,
           7,
-          54,
+          53,
           60
         ]
       },
@@ -725,9 +725,9 @@
         "durationMs": 340,
         "keyPose": "Apice stretch",
         "bbox": [
-          10,
+          11,
           7,
-          54,
+          53,
           60
         ]
       },
@@ -736,9 +736,9 @@
         "durationMs": 180,
         "keyPose": "Solta",
         "bbox": [
-          9,
+          10,
           8,
-          55,
+          54,
           60
         ]
       },
@@ -747,9 +747,9 @@
         "durationMs": 160,
         "keyPose": "Abre bracos",
         "bbox": [
-          7,
+          8,
           9,
-          57,
+          56,
           60
         ]
       },
@@ -889,8 +889,8 @@
     "usesV00eSparkle": true,
     "accessories": [],
     "effects": [],
-    "maxRadiusFromCenterPx": 30.37,
-    "dashboardCircleSafe": false,
+    "maxRadiusFromCenterPx": 29.44,
+    "dashboardCircleSafe": true,
     "frames": [
       {
         "index": 0,
@@ -919,9 +919,9 @@
         "durationMs": 85,
         "keyPose": "Impulso",
         "bbox": [
-          8,
+          9,
           6,
-          56,
+          55,
           60
         ]
       },
@@ -930,10 +930,10 @@
         "durationMs": 130,
         "keyPose": "Apice",
         "bbox": [
-          9,
-          4,
-          55,
-          59
+          10,
+          5,
+          54,
+          60
         ]
       },
       {
@@ -941,10 +941,10 @@
         "durationMs": 130,
         "keyPose": "Hang-time",
         "bbox": [
-          9,
-          3,
-          55,
-          59
+          10,
+          4,
+          54,
+          60
         ]
       },
       {
@@ -952,9 +952,9 @@
         "durationMs": 95,
         "keyPose": "Descida",
         "bbox": [
-          8,
+          9,
           6,
-          56,
+          55,
           60
         ]
       },
@@ -963,9 +963,9 @@
         "durationMs": 75,
         "keyPose": "Contato",
         "bbox": [
-          7,
           8,
-          57,
+          8,
+          56,
           60
         ]
       },
@@ -1021,8 +1021,8 @@
     "effects": [
       "fx_star"
     ],
-    "maxRadiusFromCenterPx": 30.44,
-    "dashboardCircleSafe": false,
+    "maxRadiusFromCenterPx": 29.44,
+    "dashboardCircleSafe": true,
     "frames": [
       {
         "index": 0,
@@ -1051,9 +1051,9 @@
         "durationMs": 150,
         "keyPose": "Squash max",
         "bbox": [
-          7,
+          8,
           12,
-          57,
+          56,
           61
         ]
       },
@@ -1062,9 +1062,9 @@
         "durationMs": 80,
         "keyPose": "Impulso",
         "bbox": [
-          8,
+          9,
           5,
-          56,
+          55,
           60
         ]
       },
@@ -1073,9 +1073,9 @@
         "durationMs": 95,
         "keyPose": "Subida",
         "bbox": [
-          8,
+          9,
           4,
-          56,
+          55,
           60
         ]
       },
@@ -1084,10 +1084,10 @@
         "durationMs": 160,
         "keyPose": "Apice alto",
         "bbox": [
-          10,
+          11,
           4,
-          54,
-          59
+          53,
+          60
         ]
       },
       {
@@ -1095,10 +1095,10 @@
         "durationMs": 140,
         "keyPose": "Flutua",
         "bbox": [
-          8,
-          4,
-          56,
-          59
+          9,
+          5,
+          55,
+          60
         ]
       },
       {
@@ -1106,9 +1106,9 @@
         "durationMs": 95,
         "keyPose": "Descida",
         "bbox": [
-          9,
+          10,
           6,
-          55,
+          54,
           60
         ]
       },
@@ -1117,9 +1117,9 @@
         "durationMs": 75,
         "keyPose": "Toque",
         "bbox": [
-          7,
           8,
-          57,
+          8,
+          56,
           60
         ]
       },
@@ -1181,9 +1181,9 @@
         "durationMs": 95,
         "keyPose": "Queda",
         "bbox": [
-          8,
+          9,
           5,
-          56,
+          55,
           60
         ]
       },
@@ -1192,9 +1192,9 @@
         "durationMs": 75,
         "keyPose": "Contato",
         "bbox": [
-          7,
           8,
-          57,
+          8,
+          56,
           60
         ]
       },
@@ -1214,9 +1214,9 @@
         "durationMs": 130,
         "keyPose": "Amortece",
         "bbox": [
-          7,
+          8,
           11,
-          57,
+          56,
           61
         ]
       },

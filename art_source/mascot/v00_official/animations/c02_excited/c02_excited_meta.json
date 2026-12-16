@@ -15,7 +15,7 @@
   "effects": [
     "fx_star"
   ],
-  "maxRadiusFromCenterPx": 29.03,
+  "maxRadiusFromCenterPx": 27.58,
   "dashboardCircleSafe": true,
   "frames": [
     {
@@ -34,9 +34,9 @@
       "durationMs": 120,
       "keyPose": "Salto 1",
       "bbox": [
-        8,
+        9,
         6,
-        56,
+        55,
         60
       ]
     },
@@ -45,9 +45,9 @@
       "durationMs": 110,
       "keyPose": "Alterna",
       "bbox": [
-        8,
+        9,
         10,
-        56,
+        55,
         60
       ]
     },
@@ -56,9 +56,9 @@
       "durationMs": 140,
       "keyPose": "Salto 2",
       "bbox": [
-        10,
+        11,
         6,
-        54,
+        53,
         60
       ]
     },
@@ -67,9 +67,9 @@
       "durationMs": 110,
       "keyPose": "Pousa",
       "bbox": [
-        8,
         9,
-        56,
+        9,
+        55,
         60
       ]
     },
@@ -78,9 +78,9 @@
       "durationMs": 130,
       "keyPose": "Salto 3",
       "bbox": [
-        9,
+        10,
         7,
-        54,
+        53,
         60
       ]
     },
@@ -89,9 +89,9 @@
       "durationMs": 120,
       "keyPose": "Amortece",
       "bbox": [
-        8,
+        9,
         10,
-        56,
+        55,
         60
       ]
     },

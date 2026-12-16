@@ -15,8 +15,8 @@
   "effects": [
     "fx_star"
   ],
-  "maxRadiusFromCenterPx": 30.44,
-  "dashboardCircleSafe": false,
+  "maxRadiusFromCenterPx": 29.44,
+  "dashboardCircleSafe": true,
   "frames": [
     {
       "index": 0,
@@ -45,9 +45,9 @@
       "durationMs": 150,
       "keyPose": "Squash max",
       "bbox": [
-        7,
+        8,
         12,
-        57,
+        56,
         61
       ]
     },
@@ -56,9 +56,9 @@
       "durationMs": 80,
       "keyPose": "Impulso",
       "bbox": [
-        8,
+        9,
         5,
-        56,
+        55,
         60
       ]
     },
@@ -67,9 +67,9 @@
       "durationMs": 95,
       "keyPose": "Subida",
       "bbox": [
-        8,
+        9,
         4,
-        56,
+        55,
         60
       ]
     },
@@ -78,10 +78,10 @@
       "durationMs": 160,
       "keyPose": "Apice alto",
       "bbox": [
-        10,
+        11,
         4,
-        54,
-        59
+        53,
+        60
       ]
     },
     {
@@ -89,10 +89,10 @@
       "durationMs": 140,
       "keyPose": "Flutua",
       "bbox": [
-        8,
-        4,
-        56,
-        59
+        9,
+        5,
+        55,
+        60
       ]
     },
     {
@@ -100,9 +100,9 @@
       "durationMs": 95,
       "keyPose": "Descida",
       "bbox": [
-        9,
+        10,
         6,
-        55,
+        54,
         60
       ]
     },
@@ -111,9 +111,9 @@
       "durationMs": 75,
       "keyPose": "Toque",
       "bbox": [
-        7,
         8,
-        57,
+        8,
+        56,
         60
       ]
     },

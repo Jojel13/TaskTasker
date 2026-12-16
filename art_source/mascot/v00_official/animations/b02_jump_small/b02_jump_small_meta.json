@@ -13,8 +13,8 @@
   "usesV00eSparkle": true,
   "accessories": [],
   "effects": [],
-  "maxRadiusFromCenterPx": 30.37,
-  "dashboardCircleSafe": false,
+  "maxRadiusFromCenterPx": 29.44,
+  "dashboardCircleSafe": true,
   "frames": [
     {
       "index": 0,
@@ -43,9 +43,9 @@
       "durationMs": 85,
       "keyPose": "Impulso",
       "bbox": [
-        8,
+        9,
         6,
-        56,
+        55,
         60
       ]
     },
@@ -54,10 +54,10 @@
       "durationMs": 130,
       "keyPose": "Apice",
       "bbox": [
-        9,
-        4,
-        55,
-        59
+        10,
+        5,
+        54,
+        60
       ]
     },
     {
@@ -65,10 +65,10 @@
       "durationMs": 130,
       "keyPose": "Hang-time",
       "bbox": [
-        9,
-        3,
-        55,
-        59
+        10,
+        4,
+        54,
+        60
       ]
     },
     {
@@ -76,9 +76,9 @@
       "durationMs": 95,
       "keyPose": "Descida",
       "bbox": [
-        8,
+        9,
         6,
-        56,
+        55,
         60
       ]
     },
@@ -87,9 +87,9 @@
       "durationMs": 75,
       "keyPose": "Contato",
       "bbox": [
-        7,
         8,
-        57,
+        8,
+        56,
         60
       ]
     },

@@ -23,9 +23,9 @@
       "durationMs": 100,
       "keyPose": "Boing!",
       "bbox": [
-        7,
+        8,
         11,
-        57,
+        56,
         61
       ]
     },
@@ -34,9 +34,9 @@
       "durationMs": 95,
       "keyPose": "Impulso",
       "bbox": [
-        8,
+        9,
         6,
-        56,
+        55,
         60
       ]
     },
@@ -45,9 +45,9 @@
       "durationMs": 160,
       "keyPose": "Risadinha",
       "bbox": [
-        9,
+        10,
         6,
-        55,
+        54,
         60
       ]
     },
@@ -56,9 +56,9 @@
       "durationMs": 95,
       "keyPose": "Desce",
       "bbox": [
+        9,
         8,
-        8,
-        56,
+        55,
         60
       ]
     },

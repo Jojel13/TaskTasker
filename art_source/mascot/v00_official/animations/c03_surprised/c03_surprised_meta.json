@@ -34,9 +34,9 @@
       "durationMs": 140,
       "keyPose": "Recuo!",
       "bbox": [
-        7,
+        8,
         6,
-        57,
+        56,
         60
       ]
     },
@@ -45,9 +45,9 @@
       "durationMs": 180,
       "keyPose": "Arregala",
       "bbox": [
-        8,
+        9,
         6,
-        56,
+        55,
         60
       ]
     },
@@ -56,9 +56,9 @@
       "durationMs": 150,
       "keyPose": "Pousa",
       "bbox": [
-        7,
+        8,
         11,
-        57,
+        56,
         61
       ]
     },

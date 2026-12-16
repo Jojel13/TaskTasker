@@ -15,7 +15,7 @@
   "effects": [
     "fx_star"
   ],
-  "maxRadiusFromCenterPx": 27.1,
+  "maxRadiusFromCenterPx": 26.77,
   "dashboardCircleSafe": true,
   "frames": [
     {
@@ -23,9 +23,9 @@
       "durationMs": 150,
       "keyPose": "Triunfo",
       "bbox": [
-        10,
+        11,
         9,
-        54,
+        53,
         60
       ]
     },
@@ -34,9 +34,9 @@
       "durationMs": 130,
       "keyPose": "Abaixa",
       "bbox": [
+        10,
         9,
-        9,
-        55,
+        54,
         60
       ]
     },
@@ -45,9 +45,9 @@
       "durationMs": 130,
       "keyPose": "Sorri",
       "bbox": [
-        8,
         9,
-        56,
+        9,
+        55,
         60
       ]
     },

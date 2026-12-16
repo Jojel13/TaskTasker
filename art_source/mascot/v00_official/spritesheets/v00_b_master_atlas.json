@@ -4,8 +4,8 @@
   "characterId": "sapinho_v00_b_official",
   "filterQuality": "none",
   "dashboardSafeRadiusPx": 29.4,
-  "maxGlobalRadiusPx": 30.44,
-  "allDashboardCircleSafe": false,
+  "maxGlobalRadiusPx": 29.44,
+  "allDashboardCircleSafe": true,
   "spritesheet": "art_source/mascot/v00_official/spritesheets/v00_b_master_sheet.png",
   "sheetWidth": 1024,
   "sheetHeight": 1792,
@@ -651,7 +651,7 @@
       "usesV00eSparkle": true,
       "accessories": [],
       "effects": [],
-      "maxRadiusFromCenterPx": 26.95,
+      "maxRadiusFromCenterPx": 26.66,
       "dashboardCircleSafe": true,
       "frames": [
         {
@@ -849,8 +849,8 @@
       "usesV00eSparkle": true,
       "accessories": [],
       "effects": [],
-      "maxRadiusFromCenterPx": 30.37,
-      "dashboardCircleSafe": false,
+      "maxRadiusFromCenterPx": 29.44,
+      "dashboardCircleSafe": true,
       "frames": [
         {
           "index": 65,
@@ -970,8 +970,8 @@
       "effects": [
         "fx_star"
       ],
-      "maxRadiusFromCenterPx": 30.44,
-      "dashboardCircleSafe": false,
+      "maxRadiusFromCenterPx": 29.44,
+      "dashboardCircleSafe": true,
       "frames": [
         {
           "index": 75,
@@ -1608,7 +1608,7 @@
       "effects": [
         "fx_star"
       ],
-      "maxRadiusFromCenterPx": 29.03,
+      "maxRadiusFromCenterPx": 27.58,
       "dashboardCircleSafe": true,
       "frames": [
         {
@@ -4241,8 +4241,8 @@
       "effects": [
         "fx_star"
       ],
-      "maxRadiusFromCenterPx": 29.71,
-      "dashboardCircleSafe": false,
+      "maxRadiusFromCenterPx": 28.5,
+      "dashboardCircleSafe": true,
       "frames": [
         {
           "index": 341,
@@ -4383,7 +4383,7 @@
         "fx_star",
         "fx_confetti"
       ],
-      "maxRadiusFromCenterPx": 28.85,
+      "maxRadiusFromCenterPx": 28.15,
       "dashboardCircleSafe": true,
       "frames": [
         {
@@ -4525,8 +4525,8 @@
         "fx_star",
         "fx_confetti"
       ],
-      "maxRadiusFromCenterPx": 30.44,
-      "dashboardCircleSafe": false,
+      "maxRadiusFromCenterPx": 29.44,
+      "dashboardCircleSafe": true,
       "frames": [
         {
           "index": 365,
@@ -5236,8 +5236,8 @@
       "usesV00eSparkle": true,
       "accessories": [],
       "effects": [],
-      "maxRadiusFromCenterPx": 29.44,
-      "dashboardCircleSafe": false,
+      "maxRadiusFromCenterPx": 28.5,
+      "dashboardCircleSafe": true,
       "frames": [
         {
           "index": 422,
@@ -5457,7 +5457,7 @@
       "effects": [
         "fx_star"
       ],
-      "maxRadiusFromCenterPx": 27.1,
+      "maxRadiusFromCenterPx": 26.77,
       "dashboardCircleSafe": true,
       "frames": [
         {

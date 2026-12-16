@@ -16,8 +16,8 @@
     "fx_star",
     "fx_confetti"
   ],
-  "maxRadiusFromCenterPx": 30.44,
-  "dashboardCircleSafe": false,
+  "maxRadiusFromCenterPx": 29.44,
+  "dashboardCircleSafe": true,
   "frames": [
     {
       "index": 0,
@@ -46,9 +46,9 @@
       "durationMs": 140,
       "keyPose": "Squash max",
       "bbox": [
-        7,
+        8,
         12,
-        57,
+        56,
         61
       ]
     },
@@ -69,9 +69,9 @@
       "keyPose": "Salto 1",
       "bbox": [
         9,
-        4,
+        5,
         56,
-        59
+        60
       ]
     },
     {
@@ -82,7 +82,7 @@
         8,
         4,
         56,
-        59
+        60
       ]
     },
     {
@@ -90,7 +90,7 @@
       "durationMs": 100,
       "keyPose": "Desce 1",
       "bbox": [
-        8,
+        9,
         5,
         56,
         60
@@ -101,9 +101,9 @@
       "durationMs": 130,
       "keyPose": "Rebote",
       "bbox": [
-        7,
+        8,
         5,
-        57,
+        56,
         61
       ]
     },
@@ -112,7 +112,7 @@
       "durationMs": 110,
       "keyPose": "Salto 2!",
       "bbox": [
-        8,
+        9,
         4,
         56,
         60
@@ -124,9 +124,9 @@
       "keyPose": "Apice 2",
       "bbox": [
         8,
-        4,
+        5,
         56,
-        59
+        60
       ]
     },
     {
@@ -145,9 +145,9 @@
       "durationMs": 135,
       "keyPose": "Pousa",
       "bbox": [
-        8,
         9,
-        56,
+        9,
+        55,
         61
       ]
     },
@@ -156,9 +156,9 @@
       "durationMs": 220,
       "keyPose": "Triunfo!",
       "bbox": [
-        10,
+        11,
         8,
-        54,
+        53,
         60
       ]
     },
@@ -167,9 +167,9 @@
       "durationMs": 150,
       "keyPose": "Orgulho",
       "bbox": [
-        8,
         9,
-        56,
+        9,
+        55,
         60
       ]
     },

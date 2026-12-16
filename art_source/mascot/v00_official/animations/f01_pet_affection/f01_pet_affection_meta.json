@@ -56,9 +56,9 @@
       "durationMs": 160,
       "keyPose": "Alegre",
       "bbox": [
-        8,
         9,
-        56,
+        9,
+        55,
         60
       ]
     },

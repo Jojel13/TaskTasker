@@ -45,9 +45,9 @@
       "durationMs": 140,
       "keyPose": "Sobe alegre",
       "bbox": [
-        8,
+        9,
         7,
-        56,
+        55,
         60
       ]
     },
@@ -56,9 +56,9 @@
       "durationMs": 240,
       "keyPose": "Apice feliz",
       "bbox": [
-        9,
+        10,
         6,
-        55,
+        54,
         60
       ]
     },
@@ -67,9 +67,9 @@
       "durationMs": 150,
       "keyPose": "Pousa",
       "bbox": [
+        9,
         8,
-        8,
-        56,
+        55,
         60
       ]
     },

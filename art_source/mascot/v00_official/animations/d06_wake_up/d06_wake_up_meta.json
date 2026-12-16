@@ -45,9 +45,9 @@
       "durationMs": 220,
       "keyPose": "Boceja",
       "bbox": [
-        8,
+        9,
         12,
-        56,
+        55,
         61
       ]
     },
@@ -56,9 +56,9 @@
       "durationMs": 180,
       "keyPose": "Espreguica",
       "bbox": [
-        10,
         11,
-        54,
+        11,
+        53,
         60
       ]
     },
@@ -67,9 +67,9 @@
       "durationMs": 140,
       "keyPose": "Levanta",
       "bbox": [
-        7,
+        8,
         10,
-        57,
+        56,
         60
       ]
     },
@@ -78,9 +78,9 @@
       "durationMs": 160,
       "keyPose": "Energia!",
       "bbox": [
-        8,
+        9,
         7,
-        56,
+        55,
         60
       ]
     },

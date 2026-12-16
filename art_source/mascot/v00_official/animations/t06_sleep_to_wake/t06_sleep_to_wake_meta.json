@@ -43,9 +43,9 @@
       "durationMs": 130,
       "keyPose": "Atento",
       "bbox": [
-        7,
+        8,
         11,
-        57,
+        56,
         60
       ]
     },
@@ -65,9 +65,9 @@
       "durationMs": 160,
       "keyPose": "Pronto!",
       "bbox": [
+        9,
         8,
-        8,
-        56,
+        55,
         60
       ]
     },

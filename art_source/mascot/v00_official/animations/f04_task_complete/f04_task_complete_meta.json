@@ -15,8 +15,8 @@
   "effects": [
     "fx_star"
   ],
-  "maxRadiusFromCenterPx": 29.71,
-  "dashboardCircleSafe": false,
+  "maxRadiusFromCenterPx": 28.5,
+  "dashboardCircleSafe": true,
   "frames": [
     {
       "index": 0,
@@ -45,9 +45,9 @@
       "durationMs": 85,
       "keyPose": "Impulso",
       "bbox": [
-        8,
+        9,
         6,
-        56,
+        55,
         60
       ]
     },
@@ -56,9 +56,9 @@
       "durationMs": 140,
       "keyPose": "Salto!",
       "bbox": [
-        8,
+        9,
         5,
-        56,
+        55,
         60
       ]
     },
@@ -67,9 +67,9 @@
       "durationMs": 170,
       "keyPose": "Apice + estrelas",
       "bbox": [
-        10,
-        4,
-        54,
+        11,
+        5,
+        53,
         60
       ]
     },
@@ -78,9 +78,9 @@
       "durationMs": 100,
       "keyPose": "Descida",
       "bbox": [
-        9,
+        10,
         7,
-        55,
+        54,
         60
       ]
     },
@@ -89,9 +89,9 @@
       "durationMs": 130,
       "keyPose": "Pousa",
       "bbox": [
-        7,
+        8,
         11,
-        57,
+        56,
         61
       ]
     },
@@ -100,9 +100,9 @@
       "durationMs": 140,
       "keyPose": "Orgulhoso",
       "bbox": [
-        8,
         9,
-        56,
+        9,
+        55,
         60
       ]
     },
@@ -111,9 +111,9 @@
       "durationMs": 150,
       "keyPose": "Mantem",
       "bbox": [
-        8,
         9,
-        56,
+        9,
+        55,
         60
       ]
     },

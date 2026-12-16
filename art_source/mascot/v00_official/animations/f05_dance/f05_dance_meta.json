@@ -16,7 +16,7 @@
     "fx_star",
     "fx_confetti"
   ],
-  "maxRadiusFromCenterPx": 28.85,
+  "maxRadiusFromCenterPx": 28.15,
   "dashboardCircleSafe": true,
   "frames": [
     {
@@ -24,7 +24,7 @@
       "durationMs": 135,
       "keyPose": "Passo esq.",
       "bbox": [
-        6,
+        7,
         9,
         52,
         60
@@ -35,9 +35,9 @@
       "durationMs": 115,
       "keyPose": "Groove",
       "bbox": [
-        7,
+        8,
         10,
-        55,
+        54,
         60
       ]
     },
@@ -46,9 +46,9 @@
       "durationMs": 135,
       "keyPose": "Pulo 1",
       "bbox": [
-        9,
+        10,
         7,
-        55,
+        54,
         60
       ]
     },
@@ -59,7 +59,7 @@
       "bbox": [
         12,
         9,
-        58,
+        57,
         60
       ]
     },
@@ -68,9 +68,9 @@
       "durationMs": 115,
       "keyPose": "Groove",
       "bbox": [
-        9,
         10,
-        57,
+        10,
+        56,
         60
       ]
     },
@@ -90,7 +90,7 @@
       "durationMs": 135,
       "keyPose": "Passo esq. 2",
       "bbox": [
-        8,
+        9,
         6,
         56,
         60
@@ -103,7 +103,7 @@
       "bbox": [
         9,
         10,
-        55,
+        54,
         60
       ]
     },
@@ -112,9 +112,9 @@
       "durationMs": 140,
       "keyPose": "Estrela!",
       "bbox": [
-        8,
+        9,
         7,
-        56,
+        55,
         60
       ]
     },
@@ -134,7 +134,7 @@
       "durationMs": 115,
       "keyPose": "Groove",
       "bbox": [
-        8,
+        9,
         10,
         54,
         60
@@ -145,7 +145,7 @@
       "durationMs": 140,
       "keyPose": "Ciclo",
       "bbox": [
-        7,
+        8,
         9,
         53,
         60

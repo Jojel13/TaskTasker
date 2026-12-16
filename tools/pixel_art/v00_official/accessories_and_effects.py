@@ -95,6 +95,9 @@ def draw_acc_book(ox: int = 21, oy: int = 38, page_flip: int = 0) -> Image.Image
     px[ox + 10, oy + 13] = C_ACC_RED
     px[ox + 10, oy + 14] = C_ACC_RED
     px[ox + 10, oy + 15] = C_ACC_RED_DK
+    # Cute green frog thumbs/paws gripping the book edges so it NEVER floats!
+    _rect(px, ox - 1, oy + 6, ox + 2, oy + 9, C_SKIN_BASE, C_BLACK)
+    _rect(px, ox + 19, oy + 6, ox + 22, oy + 9, C_SKIN_BASE, C_BLACK)
     # Optional curved page turn mid-arc with subtle fold shading!
     if page_flip == 1:
         _rect(px, ox + 11, oy - 1, ox + 15, oy + 11, C_WHITE, C_BLACK)
@@ -181,6 +184,8 @@ def draw_acc_clipboard(ox: int = 22, oy: int = 36, checks_done: int = 2) -> Imag
             px[ox + 6, ry] = C_SKIN_BASE
         for lx in range(ox + 8, ox + 15):
             px[lx, ry] = C_ACC_SLATED
+    # Left green frog paw visibly gripping the left side of the clipboard!
+    _rect(px, ox - 1, oy + 8, ox + 2, oy + 11, C_SKIN_BASE, C_BLACK)
     return im
 
 

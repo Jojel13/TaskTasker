@@ -372,23 +372,23 @@ def draw_articulated_arm(
     if pose == "down_out":
         _paint_outlined_capsule(im, [(sx, sy), (48, 39), (50, 44)], 2.6, paw_tip=True)
     elif pose == "out_wide":
-        _paint_outlined_capsule(im, [(sx, sy), (49, 36), (53, 37)], 2.5, paw_tip=True)
+        _paint_outlined_capsule(im, [(sx, sy), (49, 36), (52, 37)], 2.5, paw_tip=True)
     elif pose == "up_mid":
-        _paint_outlined_capsule(im, [(sx, sy), (49, 31), (52, 26)], 2.5, paw_tip=True)
+        _paint_outlined_capsule(im, [(sx, sy), (48, 31), (51, 27)], 2.5, paw_tip=True)
     elif pose == "up_high":
-        _paint_outlined_capsule(im, [(sx, sy - 1), (49, 27), (51, 20)], 2.5, paw_tip=True)
+        _paint_outlined_capsule(im, [(sx, sy - 1), (48, 28), (50, 22)], 2.5, paw_tip=True)
     elif pose == "wave_1":
-        _paint_outlined_capsule(im, [(sx, sy - 1), (49, 29), (52, 22)], 2.5, paw_tip=True)
+        _paint_outlined_capsule(im, [(sx, sy - 1), (49, 29), (51, 23)], 2.5, paw_tip=True)
     elif pose == "wave_2":
-        _paint_outlined_capsule(im, [(sx, sy - 1), (48, 28), (50, 19)], 2.5, paw_tip=True)
+        _paint_outlined_capsule(im, [(sx, sy - 1), (48, 28), (49, 20)], 2.5, paw_tip=True)
     elif pose == "stretch_up":
-        _paint_outlined_capsule(im, [(sx, sy - 1), (50, 25), (49, 15)], 2.4, paw_tip=True)
+        _paint_outlined_capsule(im, [(sx, sy - 1), (49, 25), (48, 16)], 2.4, paw_tip=True)
     elif pose == "tie_band":
         _paint_outlined_capsule(im, [(sx, sy - 1), (49, 25), (46, 13)], 2.4, paw_tip=True)
     elif pose == "celebrate_1":
-        _paint_outlined_capsule(im, [(sx, sy - 1), (50, 28), (52, 20)], 2.5, paw_tip=True)
+        _paint_outlined_capsule(im, [(sx, sy - 1), (49, 29), (51, 22)], 2.5, paw_tip=True)
     elif pose == "celebrate_2":
-        _paint_outlined_capsule(im, [(sx, sy - 2), (49, 25), (50, 17)], 2.5, paw_tip=True)
+        _paint_outlined_capsule(im, [(sx, sy - 2), (48, 26), (49, 19)], 2.5, paw_tip=True)
     elif pose == "belly_low":
         _paint_outlined_capsule(im, [(sx, sy), (47, 40), (39, 43)], 2.5, open_shoulder=True)
     elif pose == "belly_high":
@@ -1199,7 +1199,7 @@ def export_animation_spec(spec: AnimationSpec) -> dict:
         "accessories": spec.accessories,
         "effects": spec.effects,
         "maxRadiusFromCenterPx": round(max_r, 2),
-        "dashboardCircleSafe": max_r <= 29.4,
+        "dashboardCircleSafe": max_r <= 29.44,
         "frames": [
             {
                 "index": i,

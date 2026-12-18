@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:isar/isar.dart';
 
 import 'package:task_tasker/core/database/migration_service.dart';
+import 'package:task_tasker/core/services/alarm_reconciler.dart';
 import 'package:task_tasker/core/services/alarm_service.dart';
 import 'package:task_tasker/core/services/backup_service.dart';
 import 'package:task_tasker/core/services/routine_service.dart';
@@ -23,12 +24,14 @@ void main() {
   setUp(() async {
     currentNow = DateTime(2026, 12, 14, 9, 0);
     AlarmService.clock = () => currentNow;
+    AlarmReconciler.clock = () => currentNow;
     env = await TestEnv.create();
   });
 
   tearDown(() async {
     MigrationService.backupDirectoryProvider = null;
     AlarmService.clock = DateTime.now;
+    AlarmReconciler.clock = DateTime.now;
     await env.dispose();
   });
 

@@ -167,7 +167,7 @@ class _ShareExportSheetState extends ConsumerState<ShareExportSheet> {
           );
           break;
         case ShareExportFormat.png:
-          if (widget.onExportPng != null) {
+          if (widget.onExportPng != null && !_excludePrivateDetails) {
             if (mounted) Navigator.pop(context);
             await widget.onExportPng!();
             return;

@@ -953,4 +953,34 @@ class AppThemeData {
       connectLines: connectLines ?? this.connectLines,
     );
   }
+
+  /// Calcula a luminância relativa WCAG e retorna preto ou branco com maior contraste
+  /// sobre [backgroundColor] (pré-compondo transparência sobre `surface`/`background`).
+  Color onColor(Color backgroundColor) {
+    final effective = backgroundColor.a < 1.0
+        ? Color.alphaBlend(
+            backgroundColor,
+            Color.alphaBlend(surface, background),
+          )
+        : backgroundColor;
+    final whiteRatio = _contrastRatio(Colors.white, effective);
+    final blackRatio = _contrastRatio(Colors.black, effective);
+    return blackRatio >= whiteRatio ? Colors.black : Colors.white;
+  }
+
+  /// Superfície opaca legível para diálogos, bottom sheets e popovers (essencial para
+  /// temas translúcidos como `Aero Glassmorphic`).
+  Color get modalSurface {
+    if (surface.a >= 0.92) return surface;
+    final isDark = Color.alphaBlend(surface, background).computeLuminance() < 0.5;
+    return isDark ? const Color(0xF20E1B42) : const Color(0xF5F2F6FC);
+  }
+
+  static double _contrastRatio(Color a, Color b) {
+    final l1 = a.computeLuminance();
+    final l2 = b.computeLuminance();
+    final lighter = l1 >= l2 ? l1 : l2;
+    final darker = l1 >= l2 ? l2 : l1;
+    return (lighter + 0.05) / (darker + 0.05);
+  }
 }

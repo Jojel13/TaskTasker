@@ -74,6 +74,17 @@ class MigrationService {
       final stamp = DateTime.now().millisecondsSinceEpoch;
       final file = File('${backupDir.path}/pre_v${fromVersion}_to_v${currentSchemaVersion}_$stamp.json');
       await file.writeAsString(json);
+      // Mantém no máximo os 3 snapshots pré-migração mais recentes (sem acúmulo ilimitado)
+      try {
+        final existing = (await backupDir.list().toList())
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.json'))
+            .toList()
+          ..sort((a, b) => b.path.compareTo(a.path));
+        for (int i = 3; i < existing.length; i++) {
+          await existing[i].delete();
+        }
+      } catch (_) {}
       return file;
     } catch (e) {
       debugPrint('Pre-migration backup skipped: $e');
@@ -137,8 +148,10 @@ class MigrationService {
     for (final t in weekend) {
       if (!linkedIds.contains(t.id)) continue; // é original (vive solto)
       final origin = originalByText[t.text.trim().toLowerCase()];
-      t.weekendOriginId = origin?.id ?? t.id;
-      toPut.add(t);
+      if (origin != null && origin.id != t.id) {
+        t.weekendOriginId = origin.id;
+        toPut.add(t);
+      }
     }
 
     if (toPut.isNotEmpty) {
@@ -346,6 +359,18 @@ class MigrationService {
         t.completedAt = origin.completedAt ?? origin.completedOnDate ?? t.createdAt;
         t.completedOnDate = t.completedAt;
         changed = true;
+      } else if (origin != null &&
+          t.status == TaskStatus.completed &&
+          origin.status != TaskStatus.completed) {
+        origin.status = TaskStatus.completed;
+        origin.completedAt = t.completedAt ?? t.completedOnDate ?? t.createdAt;
+        origin.completedOnDate = origin.completedAt;
+        if (origin.isWeekendTask && origin.weekendOriginId == null) {
+          origin.archivedAt = origin.completedAt;
+        }
+        if (!tasksToUpdate.any((e) => e.id == origin.id)) {
+          tasksToUpdate.add(origin);
+        }
       }
       if (changed) tasksToUpdate.add(t);
     }
@@ -394,6 +419,8 @@ class MigrationService {
           latest.recurrenceEndDate == null &&
           !latest.isWeekendTask;
       if (!shouldBeActive) {
+        // Não desativa se o usuário reativou/atualizou o hábito após a última task antiga
+        if (habit.updatedAt.isAfter(latest.createdAt)) continue;
         habit.isActive = false;
         habit.recurrenceEndDate ??= latest.recurrenceEndDate ?? latest.createdAt;
         habit.updatedAt = DateTime.now();

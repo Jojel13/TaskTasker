@@ -6,7 +6,9 @@ import '../../shared/models/enums.dart';
 
 class XpService {
   final Isar _isar;
-  XpService(this._isar);
+  final DateTime Function() _clock;
+  XpService(this._isar, {DateTime Function()? clock})
+      : _clock = clock ?? DateTime.now;
 
   // XP por ação
   static int xpForAction(TaskColor color, {bool isSubtask = false, bool isMiniTask = false}) {
@@ -43,22 +45,28 @@ class XpService {
   }
 
   /// Aplica ganho (amount > 0) ou desconto (amount < 0) de XP dentro de uma
-  /// [Isar.writeTxn] já ativa, evitando transações aninhadas e garantindo
-  /// atomicidade entre mudança de estado da tarefa e registro de XP.
-  Future<void> applyXpInTxn(int amount, String description) async {
-    if (amount == 0) return;
+  /// [Isar.writeTxn] já ativa, gravando em `XPEvent.amount` o delta efetivamente
+  /// aplicado após o clamp `max(0, totalXP + amount)`.
+  Future<int> applyXpInTxn(int amount, String description) async {
+    if (amount == 0) return 0;
     final profile = await _isar.userProfiles.get(1);
-    if (profile == null) return;
+    if (profile == null) return 0;
+
+    final previousXp = profile.totalXP;
+    final nextXp = max(0, previousXp + amount);
+    final appliedDelta = nextXp - previousXp;
+    if (appliedDelta == 0) return 0;
 
     final event = XPEvent()
-      ..earnedAt = DateTime.now()
-      ..amount = amount
+      ..earnedAt = _clock()
+      ..amount = appliedDelta
       ..description = description;
 
-    profile.totalXP = max(0, profile.totalXP + amount);
-    profile.currentLevel = levelFromTotalXp(profile.totalXP);
+    profile.totalXP = nextXp;
+    profile.currentLevel = levelFromTotalXp(nextXp);
     await _isar.userProfiles.put(profile);
     await _isar.xPEvents.put(event);
+    return appliedDelta;
   }
 
   Future<void> addXp(int amount, String description) async {

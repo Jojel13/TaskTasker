@@ -18,9 +18,10 @@ import '../utils/blue_cadence.dart';
 import '../utils/habit_id.dart';
 
 /// Recibo imutável de conclusão de tarefa usado para suportar "Desfazer"
-/// de forma atômica, preservando XP, subtarefas e alarmes.
+/// de forma atômica, preservando XP, subtarefas, versão e alarmes.
 class TaskCompletionReceipt {
   final int taskId;
+  final int expectedVersion;
   final List<int> syncedTaskIds;
   final int totalXpDelta;
   final List<bool> previousSubtaskStates;
@@ -28,6 +29,7 @@ class TaskCompletionReceipt {
 
   const TaskCompletionReceipt({
     required this.taskId,
+    this.expectedVersion = 0,
     required this.syncedTaskIds,
     required this.totalXpDelta,
     required this.previousSubtaskStates,
@@ -43,7 +45,22 @@ class RoutineService {
 
   RoutineService(this._isar, {DateTime Function()? clock})
       : _clock = clock ?? DateTime.now,
-        _xp = XpService(_isar);
+        _xp = XpService(_isar, clock: clock);
+
+  /// Soma o XP total associado ao estado atual de uma tarefa (pai + subtarefas + mini-tasks concluídas).
+  static int calculateEarnedXp(Task task) {
+    int total = 0;
+    if (task.status == TaskStatus.completed) {
+      total += XpService.xpForAction(task.color);
+    }
+    for (final s in task.subtasks) {
+      if (s.isCompleted) total += XpService.xpForAction(task.color, isSubtask: true);
+      for (final m in s.miniTasks) {
+        if (m.isCompleted) total += XpService.xpForAction(task.color, isMiniTask: true);
+      }
+    }
+    return total;
+  }
 
   DateTime _today() {
     final n = _clock();
@@ -60,10 +77,11 @@ class RoutineService {
   // ── Queries ──────────────────────────────────────────────────
   Future<Routine?> findTodayRoutine() async {
     final today = _today();
+    final todayEnd = DateTime(today.year, today.month, today.day, 23, 59, 59, 999);
     return _isar.routines
         .where()
         .filter()
-        .dateBetween(today, today.add(const Duration(hours: 23, minutes: 59)))
+        .dateBetween(today, todayEnd)
         .findFirst();
   }
 
@@ -156,13 +174,20 @@ class RoutineService {
           ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
         
         if (day.division == DivisionType.tomorrow) {
-          // Divisão "Para Amanhã" propaga independente da cor (se não concluída)
+          // Divisão "Para Amanhã" propaga independente da cor (se não concluída),
+          // exceto hábitos azuis desativados/removidos do catálogo mestre.
           for (final t in tasks) {
             if (t.status != TaskStatus.completed) {
-              tomorrowTasks.add(t);
-              if (t.color == TaskColor.blue && t.habitId != null) {
+              if (t.color == TaskColor.blue) {
+                if (t.habitId == null) continue;
+                final habit = await _isar.blueHabits
+                    .filter()
+                    .habitIdEqualTo(t.habitId!)
+                    .findFirst();
+                if (habit == null || !habit.isActive) continue;
                 propagatedHabitIds.add(t.habitId!);
               }
+              tomorrowTasks.add(t);
             }
           }
         } else {
@@ -200,28 +225,38 @@ class RoutineService {
       }
     }
 
-    // Coletar tasks de fim de semana se hoje for sábado ou domingo
+    // Coletar tasks de fim de semana se hoje for sábado ou domingo (BUG-04: sem bloqueio global lastWeekendInjection)
     final weekendTasksToInject = <Task>[];
+    final Set<int> existingWeekendOriginIds = {};
+    final Set<String> existingRootIds = {};
+    for (final list in propagate.values) {
+      for (final t in list) {
+        if (t.weekendOriginId != null) existingWeekendOriginIds.add(t.weekendOriginId!);
+        if (t.rootId != null && t.rootId!.isNotEmpty) existingRootIds.add(t.rootId!);
+      }
+    }
+    for (final t in tomorrowTasks) {
+      if (t.weekendOriginId != null) existingWeekendOriginIds.add(t.weekendOriginId!);
+      if (t.rootId != null && t.rootId!.isNotEmpty) existingRootIds.add(t.rootId!);
+    }
     bool didInjectWeekendTasks = false;
     if (today.weekday == DateTime.saturday || today.weekday == DateTime.sunday) {
-      bool alreadyInjected = false;
-      if (profile.lastWeekendInjection != null) {
-        final last = profile.lastWeekendInjection!;
-        final thisSaturday = today.weekday == DateTime.saturday ? today : today.subtract(const Duration(days: 1));
-        if (!last.isBefore(thisSaturday)) {
-          alreadyInjected = true;
+      final backlog = await _isar.tasks
+          .filter()
+          .isWeekendTaskEqualTo(true)
+          .weekendOriginIdIsNull()
+          .statusEqualTo(TaskStatus.active)
+          .archivedAtIsNull()
+          .findAll();
+      for (final origin in backlog) {
+        final alreadyRepresented = existingWeekendOriginIds.contains(origin.id) ||
+            (origin.rootId != null &&
+                origin.rootId!.isNotEmpty &&
+                existingRootIds.contains(origin.rootId!));
+        if (!alreadyRepresented) {
+          weekendTasksToInject.add(origin);
+          didInjectWeekendTasks = true;
         }
-      }
-      if (!alreadyInjected) {
-        final backlog = await _isar.tasks
-            .filter()
-            .isWeekendTaskEqualTo(true)
-            .weekendOriginIdIsNull()
-            .statusEqualTo(TaskStatus.active)
-            .archivedAtIsNull()
-            .findAll();
-        weekendTasksToInject.addAll(backlog);
-        didInjectWeekendTasks = true;
       }
     }
 
@@ -252,13 +287,19 @@ class RoutineService {
     final List<Task> createdCopies = [];
     final List<int> sourceIds = [];
 
+    bool abortedByConcurrentCreate = false;
+    final todayEnd = DateTime(today.year, today.month, today.day, 23, 59, 59, 999);
+
     final routine = await _isar.writeTxn(() async {
       final doubleCheck = await _isar.routines
           .where()
           .filter()
-          .dateBetween(today, today.add(const Duration(hours: 23, minutes: 59)))
+          .dateBetween(today, todayEnd)
           .findFirst();
-      if (doubleCheck != null) return doubleCheck;
+      if (doubleCheck != null) {
+        abortedByConcurrentCreate = true;
+        return doubleCheck;
+      }
 
       if (didInjectWeekendTasks) {
         profile.lastWeekendInjection = today;
@@ -304,18 +345,14 @@ class RoutineService {
           } else {
             copy.imageFileName = null;
           }
+          copy.hasImage = copy.imageFileName != null;
           await _isar.tasks.put(copy);
           day.tasks.add(copy);
           createdCopies.add(copy);
           if (src.id != Isar.autoIncrement && src.id > 0) {
             sourceIds.add(src.id);
           }
-          if (copy.color == TaskColor.blue && copy.status == TaskStatus.completed) {
-            await _xp.applyXpInTxn(
-              XpService.xpForAction(TaskColor.blue),
-              'Task concluída via alarme (blue)',
-            );
-          }
+          // Crédito de XP para conclusão antecipada ocorre 1× em markHabitCompletedEarly.
         }
         await day.tasks.save();
         r.days.add(day);
@@ -324,22 +361,35 @@ class RoutineService {
       return r;
     });
 
+    if (abortedByConcurrentCreate) {
+      for (final img in copiedImages.values) {
+        if (img != null) {
+          await ImageService.deleteImage(img);
+        }
+      }
+      return routine;
+    }
+
     // Alarmes migram da task de origem (rotina anterior) para a cópia de hoje.
     // TT-06: em rotina apenas preparada (autoPrepare), só agenda alarmes independentes/vermelhas!
-    final soundEnabled = profile.alarmSoundEnabled;
-    for (final id in sourceIds) {
-      await AlarmService.cancelAllForTask(id);
-    }
-    for (final copy in createdCopies) {
-      final allowRoutineAlarm = !autoPrepare || copy.alarmIndependent || copy.color == TaskColor.red;
-      if (copy.hasAlarm && allowRoutineAlarm) {
-        await AlarmService.scheduleAlarm(copy, soundEnabled: soundEnabled);
+    try {
+      final soundEnabled = profile.alarmSoundEnabled;
+      for (final id in sourceIds) {
+        await AlarmService.cancelAllForTask(id);
       }
-      if (copy.color == TaskColor.red) {
-        await AlarmService.scheduleRedTaskNotification(copy, soundEnabled: soundEnabled);
+      for (final copy in createdCopies) {
+        final allowRoutineAlarm = !autoPrepare || copy.alarmIndependent || copy.color == TaskColor.red;
+        if (copy.hasAlarm && allowRoutineAlarm) {
+          await AlarmService.scheduleAlarm(copy, soundEnabled: soundEnabled);
+        }
+        if (copy.color == TaskColor.red) {
+          await AlarmService.scheduleRedTaskNotification(copy, soundEnabled: soundEnabled);
+        }
       }
+      await refreshAllHabitAlarms();
+    } catch (e) {
+      debugPrint('createRoutine alarm scheduling warning: $e');
     }
-    await refreshAllHabitAlarms();
 
     if (!autoPrepare) {
       await _notifyPendingYellowTasks(routine, notifEnabled: profile.notifEnabled);
@@ -390,7 +440,8 @@ class RoutineService {
     final updatedProfile = await _isar.userProfiles.get(1);
     if (updatedProfile == null) return;
 
-    final yesterday = today.subtract(const Duration(days: 1));
+    final yesterday = DateTime(today.year, today.month, today.day - 1);
+    final yesterdayEnd = DateTime(yesterday.year, yesterday.month, yesterday.day, 23, 59, 59, 999);
     final lastDate = updatedProfile.lastRoutineDate;
 
     // Só atualiza se ainda não foi processado para hoje
@@ -399,14 +450,14 @@ class RoutineService {
         : null;
     if (lastDateNormalized == today) return; // já processado
 
-    final yesterdayNormalized = DateTime(yesterday.year, yesterday.month, yesterday.day);
+    final yesterdayNormalized = yesterday;
 
     // Verificar se houve tasks concluídas ontem
     bool yesterdayHadCompletedTasks = false;
     if (lastDateNormalized == yesterdayNormalized) {
       final yesterdayRoutine = await _isar.routines
           .filter()
-          .dateBetween(yesterday, yesterday.add(const Duration(hours: 23, minutes: 59)))
+          .dateBetween(yesterday, yesterdayEnd)
           .findFirst();
 
       if (yesterdayRoutine != null) {
@@ -491,6 +542,9 @@ class RoutineService {
     await _isar.writeTxn(() async {
       final task = await _isar.tasks.get(receipt.taskId);
       if (task == null || task.status != TaskStatus.completed) return;
+      if (receipt.expectedVersion > 0 && task.version != receipt.expectedVersion) {
+        return; // BUG-06b: receipt obsoleto após nova edição/conclusão
+      }
 
       task.status = TaskStatus.active;
       task.completedOnDate = null;
@@ -513,8 +567,9 @@ class RoutineService {
       }
       await _isar.tasks.put(task);
 
+      final historicalIds = await _getHistoricalOnlyTaskIdsInTxn();
       for (final otherId in receipt.syncedTaskIds) {
-        if (otherId == task.id) continue;
+        if (otherId == task.id || historicalIds.contains(otherId)) continue;
         final other = await _isar.tasks.get(otherId);
         if (other != null && other.status == TaskStatus.completed) {
           other.status = TaskStatus.active;
@@ -548,30 +603,15 @@ class RoutineService {
         }
       }
 
+      await _promoteReopenedPastTaskIfNeededInTxn(task, _clock());
       restoredTask = task;
     });
 
     if (restoredTask == null) return false;
-    final profile = await _isar.userProfiles.get(1);
-    final soundEnabled = profile?.alarmSoundEnabled ?? true;
-    if (restoredTask!.hasAlarm) {
-      await AlarmService.scheduleAlarm(restoredTask!, soundEnabled: soundEnabled);
-    }
-    if (restoredTask!.color == TaskColor.red) {
-      await AlarmService.scheduleRedTaskNotification(restoredTask!, soundEnabled: soundEnabled);
-    }
-    if (restoredTask!.color == TaskColor.blue && restoredTask!.habitId != null) {
-      final habit = await _isar.blueHabits
-          .filter()
-          .habitIdEqualTo(restoredTask!.habitId!)
-          .findFirst();
-      if (habit != null) {
-        await AlarmService.refreshHabitAlarmsForHabit(
-          habit,
-          includeToday: false,
-          soundEnabled: soundEnabled,
-        );
-      }
+    try {
+      await AlarmReconciler.reconcile(_isar);
+    } catch (e) {
+      debugPrint('undoCompletion reconcile warning: $e');
     }
     return true;
   }
@@ -632,6 +672,10 @@ class RoutineService {
 
       task.version++;
       await _isar.tasks.put(task);
+      await _syncWeekendSubtasksInTxn(task);
+      if (parentCompletedNow != null && task.color == TaskColor.blue && task.habitId != null) {
+        await _syncBlueHabitCompletionDateInTxn(task.habitId!, completed: parentCompletedNow!, now: now);
+      }
       if (xpDelta != 0) {
         await _xp.applyXpInTxn(
           xpDelta,
@@ -699,6 +743,10 @@ class RoutineService {
 
       task.version++;
       await _isar.tasks.put(task);
+      await _syncWeekendSubtasksInTxn(task);
+      if (parentCompletedNow != null && task.color == TaskColor.blue && task.habitId != null) {
+        await _syncBlueHabitCompletionDateInTxn(task.habitId!, completed: parentCompletedNow!, now: now);
+      }
       if (xpDelta != 0) {
         await _xp.applyXpInTxn(
           xpDelta,
@@ -714,47 +762,56 @@ class RoutineService {
     return updated;
   }
 
-  /// Deleta task e estorna XP se estava concluída.
+  /// Deleta task e estorna atomicamente todo o XP (pai + subtarefas + mini-tasks).
   /// Se [endHabit] for true, desativa a recorrência do hábito em todas as cópias.
   Future<void> deleteTask(Id dayId, Id taskId, {bool endHabit = false}) async {
-    // Ler task ANTES da transação para decisão de XP
-    final task = await _isar.tasks.get(taskId);
-    final String? imageToDelete = task?.imageFileName;
+    final preTask = await _isar.tasks.get(taskId);
     final now = _clock();
     final today = DateTime(now.year, now.month, now.day);
 
-    if (task != null && task.color == TaskColor.blue) {
-      if (endHabit && task.habitId != null) {
-        await terminateBlueHabitFromToday(task.habitId!);
+    if (preTask != null && preTask.color == TaskColor.blue) {
+      if (endHabit && preTask.habitId != null) {
+        await terminateBlueHabitFromToday(preTask.habitId!);
         return;
-      } else if (task.habitId != null) {
-        // Apagada apenas hoje: cancela o alarme de hoje deste hábito
-        await AlarmService.cancelHabitAlarmForDay(task.habitId!, today);
+      } else if (preTask.habitId != null) {
+        await AlarmService.cancelHabitAlarmForDay(preTask.habitId!, today);
       }
     }
 
+    String? imageToDelete;
+    bool deleted = false;
+
     await _isar.writeTxn(() async {
+      final freshTask = await _isar.tasks.get(taskId);
       final day = await _isar.routineDays.get(dayId);
       if (day != null) {
         await day.tasks.load();
         day.tasks.removeWhere((t) => t.id == taskId);
         await day.tasks.save();
       }
-      await _isar.tasks.delete(taskId);
+      if (freshTask != null) {
+        imageToDelete = freshTask.imageFileName;
+        final earnedXp = calculateEarnedXp(freshTask);
+        if (earnedXp > 0) {
+          await _xp.applyXpInTxn(
+            -earnedXp,
+            'Task deletada (${freshTask.color.name})',
+          );
+        }
+        await _isar.tasks.delete(taskId);
+        deleted = true;
+      }
     });
 
     if (imageToDelete != null) {
-      await ImageService.deleteImage(imageToDelete);
+      final refs = await _isar.tasks.filter().imageFileNameEqualTo(imageToDelete).count();
+      if (refs == 0) {
+        await ImageService.deleteImage(imageToDelete!);
+      }
     }
 
-    if (task != null) {
+    if (deleted) {
       await AlarmService.cancelAllForTask(taskId);
-    }
-
-    // Estornar XP se a task estava concluída
-    if (task != null && task.status == TaskStatus.completed) {
-      final xpAmount = XpService.xpForAction(task.color);
-      await _xp.deductXp(xpAmount, 'Task concluída deletada (${task.color.name})');
     }
   }
 
@@ -844,15 +901,190 @@ class RoutineService {
     return result.receipt;
   }
 
+  /// Retorna IDs de tarefas vinculadas EXCLUSIVAMENTE a rotinas anteriores a hoje,
+  /// cujos snapshots históricos não devem ser reescritos retroativamente (BUG-02a).
+  Future<Set<int>> _getHistoricalOnlyTaskIdsInTxn() async {
+    final today = _today();
+    final allRoutines = await _isar.routines.where().findAll();
+    final historicalIds = <int>{};
+    final activeRoutineTaskIds = <int>{};
+
+    for (final r in allRoutines) {
+      final rDate = DateTime(r.date.year, r.date.month, r.date.day);
+      final isPast = rDate.isBefore(today);
+      await r.days.load();
+      for (final d in r.days) {
+        await d.tasks.load();
+        for (final t in d.tasks) {
+          if (isPast) {
+            historicalIds.add(t.id);
+          } else {
+            activeRoutineTaskIds.add(t.id);
+          }
+        }
+      }
+    }
+    historicalIds.removeAll(activeRoutineTaskIds);
+    return historicalIds;
+  }
+
+  Future<void> _syncBlueHabitCompletionDateInTxn(
+    String habitId, {
+    required bool completed,
+    required DateTime now,
+  }) async {
+    final habit = await _isar.blueHabits.filter().habitIdEqualTo(habitId).findFirst();
+    if (habit == null) return;
+    final today = DateTime(now.year, now.month, now.day);
+    if (completed) {
+      habit.lastCompletedDate = today;
+    } else if (habit.lastCompletedDate != null &&
+        habit.lastCompletedDate!.year == today.year &&
+        habit.lastCompletedDate!.month == today.month &&
+        habit.lastCompletedDate!.day == today.day) {
+      habit.lastCompletedDate = null;
+    }
+    habit.updatedAt = now;
+    await _isar.blueHabits.put(habit);
+  }
+
+  List<Subtask> _cloneSubtasksDeep(List<Subtask> source) {
+    return source
+        .map(
+          (s) => Subtask()
+            ..text = s.text
+            ..createdAt = s.createdAt
+            ..sortOrder = s.sortOrder
+            ..isCompleted = s.isCompleted
+            ..completedAt = s.completedAt
+            ..miniTasks = s.miniTasks
+                .map(
+                  (m) => MiniTask()
+                    ..text = m.text
+                    ..sortOrder = m.sortOrder
+                    ..isCompleted = m.isCompleted
+                    ..completedAt = m.completedAt,
+                )
+                .toList(),
+        )
+        .toList();
+  }
+
+  /// Sincroniza progresso parcial de subtarefas/mini-tasks entre a origem de FDS
+  /// e cópias ativas (hoje/futuras), sem reescrever snapshots históricos passados (BUG-05).
+  Future<void> _syncWeekendSubtasksInTxn(Task primary) async {
+    final int? originId = primary.weekendOriginId ??
+        (primary.isWeekendTask ? primary.id : null);
+    if (originId == null) return;
+
+    final historicalIds = await _getHistoricalOnlyTaskIdsInTxn();
+    final targets = <Task>[];
+
+    if (originId != primary.id) {
+      final origin = await _isar.tasks.get(originId);
+      if (origin != null) targets.add(origin);
+    }
+    final copies = await _isar.tasks
+        .filter()
+        .weekendOriginIdEqualTo(originId)
+        .findAll();
+    for (final copy in copies) {
+      if (copy.id != primary.id && !historicalIds.contains(copy.id)) {
+        targets.add(copy);
+      }
+    }
+
+    for (final target in targets) {
+      target.subtasks = _cloneSubtasksDeep(primary.subtasks);
+      target.hasSubtasks = target.subtasks.isNotEmpty;
+      target.version++;
+      await _isar.tasks.put(target);
+    }
+  }
+
+  /// Se uma tarefa não-azul pertencente apenas a uma rotina passada for reaberta hoje,
+  /// promove uma cópia ativa na rotina de hoje (ou Inbox caso ainda não exista rotina hoje)
+  /// evitando que desapareça no filtro de supersededRoutineTaskIds (BUG-02b).
+  Future<void> _promoteReopenedPastTaskIfNeededInTxn(Task task, DateTime now) async {
+    if (task.color == TaskColor.blue) return;
+    if (task.isInboxTask) return;
+    if (task.isWeekendTask && task.weekendOriginId == null) return;
+
+    final historicalIds = await _getHistoricalOnlyTaskIdsInTxn();
+    if (!historicalIds.contains(task.id)) return;
+
+    final today = DateTime(now.year, now.month, now.day);
+    final todayEnd = DateTime(today.year, today.month, today.day, 23, 59, 59, 999);
+    final todayRoutine = await _isar.routines
+        .filter()
+        .dateBetween(today, todayEnd)
+        .findFirst();
+
+    if (todayRoutine != null) {
+      await todayRoutine.days.load();
+      for (final d in todayRoutine.days) {
+        await d.tasks.load();
+        if (d.tasks.any((t) =>
+            t.rootId != null &&
+            task.rootId != null &&
+            t.rootId == task.rootId &&
+            t.status == TaskStatus.active)) {
+          return;
+        }
+      }
+      RoutineDay? morning;
+      for (final d in todayRoutine.days) {
+        if (d.division == DivisionType.morning) {
+          morning = d;
+          break;
+        }
+      }
+      morning ??= todayRoutine.days.isNotEmpty ? todayRoutine.days.first : null;
+      if (morning != null) {
+        await morning.tasks.load();
+        int maxSort = -1;
+        for (final t in morning.tasks) {
+          if (t.sortOrder > maxSort) maxSort = t.sortOrder;
+        }
+        final promoted = _copyTask(task, task.color, today)
+          ..status = TaskStatus.active
+          ..completedAt = null
+          ..completedOnDate = null
+          ..archivedAt = null
+          ..sortOrder = maxSort + 1
+          ..imageFileName = task.imageFileName
+          ..hasImage = task.imageFileName != null;
+        await _isar.tasks.put(promoted);
+        morning.tasks.add(promoted);
+        await morning.tasks.save();
+        return;
+      }
+    }
+
+    // Sem rotina de hoje: disponibiliza uma cópia ativa na Caixa de Entrada (Inbox)
+    final inboxCopy = _copyTask(task, task.color, today)
+      ..isInboxTask = true
+      ..isWeekendTask = false
+      ..weekendOriginId = null
+      ..status = TaskStatus.active
+      ..completedAt = null
+      ..completedOnDate = null
+      ..archivedAt = null
+      ..imageFileName = task.imageFileName
+      ..hasImage = task.imageFileName != null;
+    await _isar.tasks.put(inboxCopy);
+  }
+
   /// Sincroniza dentro da mesma [writeTxn] todas as entidades ligadas à mesma
   /// obrigação lógica (origem/cópias de FDS e cópias permanentes com mesmo `rootId`)
-  /// SEM duplicar XP.
+  /// SEM duplicar XP e preservando snapshots históricos de rotinas passadas (BUG-02a).
   Future<List<int>> _syncLinkedTasksInTxn(
     Task primary, {
     required bool completed,
     required DateTime now,
   }) async {
     final syncedIds = <int>[primary.id];
+    final historicalIds = await _getHistoricalOnlyTaskIdsInTxn();
     final toSync = <Task>[];
 
     // 1. Se for cópia de FDS, sincronizar a origem no backlog (marcando archivedAt ao concluir)
@@ -881,7 +1113,7 @@ class RoutineService {
       }
     }
 
-    // 3. Se for tarefa não-azul com rootId, sincronizar todas as cópias da mesma obrigação lógica
+    // 3. Se for tarefa não-azul com rootId, sincronizar cópias da mesma obrigação lógica
     // (hábitos azuis são ocorrências diárias independentes e preservam histórico próprio).
     if (primary.rootId != null &&
         primary.rootId!.isNotEmpty &&
@@ -898,6 +1130,9 @@ class RoutineService {
     }
 
     for (final other in toSync) {
+      // BUG-02a: nunca reescreve snapshots pertencentes exclusivamente a dias passados
+      if (historicalIds.contains(other.id)) continue;
+
       final otherCompleted = other.status == TaskStatus.completed;
       if (otherCompleted == completed &&
           (!completed || !other.isWeekendTask || other.archivedAt != null)) {
@@ -936,11 +1171,10 @@ class RoutineService {
         );
       }
     } else {
-      final profile = await _isar.userProfiles.get(1);
-      final soundEnabled = profile?.alarmSoundEnabled ?? true;
-      await AlarmService.scheduleAlarm(task, soundEnabled: soundEnabled);
-      if (task.color == TaskColor.red) {
-        await AlarmService.scheduleRedTaskNotification(task, soundEnabled: soundEnabled);
+      try {
+        await AlarmReconciler.reconcile(_isar);
+      } catch (e) {
+        debugPrint('_syncAlarmsAfterCompletionChange reconcile warning: $e');
       }
     }
   }
@@ -1051,9 +1285,14 @@ class RoutineService {
         );
       }
 
+      if (!desired) {
+        await _promoteReopenedPastTaskIfNeededInTxn(task, now);
+      }
+
       if (desired) {
         receipt = TaskCompletionReceipt(
           taskId: task.id,
+          expectedVersion: task.version,
           syncedTaskIds: syncedIds,
           totalXpDelta: totalXpDelta,
           previousSubtaskStates: prevSubs,
@@ -1079,6 +1318,11 @@ class RoutineService {
   /// Loop de cores: branco → azul → amarelo → branco.
   /// Vermelho NÃO faz parte do loop — é uma mecânica separada via calendário.
   Future<void> cycleColor(Task task) async {
+    final fresh = await _isar.tasks.get(task.id);
+    if (fresh == null || fresh.status == TaskStatus.completed) return; // BUG-06
+    task.color = fresh.color;
+    task.status = fresh.status;
+
     final next = switch (task.color) {
       TaskColor.standard => TaskColor.blue,
       TaskColor.blue     => TaskColor.yellow,
@@ -1197,6 +1441,11 @@ class RoutineService {
   /// Define a task como vermelha com data agendada.
   /// Mecânica separada do loop de cores.
   Future<void> setTaskRed(Task task, DateTime scheduledDate) async {
+    final fresh = await _isar.tasks.get(task.id);
+    if (fresh == null || fresh.status == TaskStatus.completed) return; // BUG-06
+    task.color = fresh.color;
+    task.status = fresh.status;
+
     if (task.color == TaskColor.blue) {
       await _detachAndDeactivateBlueHabit(task);
     }
@@ -1231,6 +1480,11 @@ class RoutineService {
 
   /// Remove o status vermelho, voltando para branco.
   Future<void> clearTaskRed(Task task) async {
+    final fresh = await _isar.tasks.get(task.id);
+    if (fresh == null || fresh.status == TaskStatus.completed) return; // BUG-06
+    task.color = fresh.color;
+    task.status = fresh.status;
+
     // BUG-12: cancelar também o alarme individual (slots 0-2) além do slot 9
     if (task.hasAlarm) {
       await AlarmService.cancelAlarm(task.id);
@@ -1747,7 +2001,7 @@ class RoutineService {
       ..plannedDate = color == TaskColor.red ? (src.plannedDate ?? src.scheduledDate) : targetDate
       ..dueDate = src.dueDate ?? src.scheduledDate
       ..sortOrder = src.sortOrder
-      ..color = src.isWeekendTask ? TaskColor.standard : color
+      ..color = color
       ..status = newStatus
       ..scheduledDate = src.scheduledDate
       ..completedOnDate = newCompletedOnDate
@@ -1839,7 +2093,7 @@ class RoutineService {
     final today = DateTime(now.year, now.month, now.day);
     final todayRoutine = await _isar.routines
         .filter()
-        .dateBetween(today, today.add(const Duration(hours: 23, minutes: 59)))
+        .dateBetween(today, DateTime(today.year, today.month, today.day, 23, 59, 59, 999))
         .findFirst();
 
     final profile = await _isar.userProfiles.get(1);
@@ -1903,7 +2157,7 @@ class RoutineService {
     // Remover da rotina de hoje se não concluída
     final todayRoutine = await _isar.routines
         .filter()
-        .dateBetween(today, today.add(const Duration(hours: 23, minutes: 59)))
+        .dateBetween(today, DateTime(today.year, today.month, today.day, 23, 59, 59, 999))
         .findFirst();
     if (todayRoutine != null) {
       await todayRoutine.days.load();
@@ -1937,19 +2191,36 @@ class RoutineService {
   }
 
   /// Conclui o hábito azul antecipadamente (via alarme matinal) antes da rotina
-  /// do dia ter sido criada pelo usuário (Decisão D3).
+  /// do dia ter sido criada pelo usuário (Decisão D3), creditando XP exatamente 1×.
   Future<void> markHabitCompletedEarly(String habitId) async {
-    final habit = await _isar.blueHabits
-        .filter()
-        .habitIdEqualTo(habitId)
-        .findFirst();
+    final existingToday = await resolveHabitTaskForToday(habitId, createIfMissing: false);
+    if (existingToday != null) {
+      await completeTask(existingToday.id);
+      return;
+    }
+
     final now = _clock();
     final today = DateTime(now.year, now.month, now.day);
-    if (habit != null) {
+    await _isar.writeTxn(() async {
+      final habit = await _isar.blueHabits
+          .filter()
+          .habitIdEqualTo(habitId)
+          .findFirst();
+      if (habit == null) return;
+      final alreadyDoneToday = habit.lastCompletedDate != null &&
+          habit.lastCompletedDate!.year == today.year &&
+          habit.lastCompletedDate!.month == today.month &&
+          habit.lastCompletedDate!.day == today.day;
+      if (alreadyDoneToday) return;
+
       habit.lastCompletedDate = today;
       habit.updatedAt = now;
-      await _isar.writeTxn(() => _isar.blueHabits.put(habit));
-    }
+      await _isar.blueHabits.put(habit);
+      await _xp.applyXpInTxn(
+        XpService.xpForAction(TaskColor.blue),
+        'Task concluída via alarme (blue)',
+      );
+    });
     await AlarmService.cancelHabitAlarmForDay(habitId, today);
   }
 
@@ -2024,12 +2295,24 @@ class RoutineService {
         await parentDay.tasks.save();
       }
 
+      if (task.status == TaskStatus.completed) {
+        final earned = calculateEarnedXp(task);
+        if (earned > 0) {
+          await _xp.applyXpInTxn(-earned, 'Tarefa concluída movida para Fim de Semana');
+        }
+      }
+
       task.isWeekendTask = true;
       task.isInboxTask = false;
       task.weekendOriginId = null;
       task.color = TaskColor.standard;
       task.status = TaskStatus.active;
       task.scheduledDate = null;
+      task.dueDate = null;
+      task.completedAt = null;
+      task.completedOnDate = null;
+      task.archivedAt = null;
+      task.alarmIndependent = false;
       task.habitId = null;
       task.cadenceAnchor = null;
       task.frequency = FrequencyType.daily;
@@ -2038,15 +2321,22 @@ class RoutineService {
       task.alarmTime = null;
       task.alarmRepeat = false;
       task.alarmFullScreen = false;
+      task.version++;
       await _isar.tasks.put(task);
     });
   }
 
   Future<void> deleteWeekendTask(int taskId) async {
     await AlarmService.cancelAllForTask(taskId);
+    String? imageToDelete;
     await _isar.writeTxn(() async {
       final task = await _isar.tasks.get(taskId);
       if (task != null) {
+        imageToDelete = task.imageFileName;
+        final earned = calculateEarnedXp(task);
+        if (earned > 0) {
+          await _xp.applyXpInTxn(-earned, 'Tarefa de Fim de Semana deletada');
+        }
         final parentDay = await _isar.routineDays
             .filter()
             .tasks((q) => q.idEqualTo(taskId))
@@ -2059,6 +2349,12 @@ class RoutineService {
         await _isar.tasks.delete(taskId);
       }
     });
+    if (imageToDelete != null) {
+      final refs = await _isar.tasks.filter().imageFileNameEqualTo(imageToDelete).count();
+      if (refs == 0) {
+        await ImageService.deleteImage(imageToDelete!);
+      }
+    }
   }
 
   // ── Caixa de Entrada Permanente — Inbox (Fase 5 — Seção 17) ───────────────
@@ -2129,10 +2425,32 @@ class RoutineService {
     DivisionType? targetDivision,
     bool toInbox = false,
   }) async {
+    final alarmsToCancel = <int>[];
+    final imagesToMaybeDelete = <String>[];
+
     if (toInbox) {
+      final todayRoutine = await findTodayRoutine();
+      final days = todayRoutine != null ? await loadDays(todayRoutine) : <RoutineDay>[];
       await _isar.writeTxn(() async {
         final task = await _isar.tasks.get(taskId);
         if (task == null) return;
+        for (final d in days) {
+          await d.tasks.load();
+          final dupes = d.tasks.where((t) => t.weekendOriginId == task.id).toList();
+          for (final dupe in dupes) {
+            if (dupe.subtasks.isNotEmpty) {
+              task.subtasks = _cloneSubtasksDeep(dupe.subtasks);
+              task.hasSubtasks = true;
+            }
+            if (dupe.imageFileName != null && dupe.imageFileName != task.imageFileName) {
+              imagesToMaybeDelete.add(dupe.imageFileName!);
+            }
+            alarmsToCancel.add(dupe.id);
+            d.tasks.remove(dupe);
+            await _isar.tasks.delete(dupe.id);
+          }
+          if (dupes.isNotEmpty) await d.tasks.save();
+        }
         task.isWeekendTask = false;
         task.weekendOriginId = null;
         task.isInboxTask = true;
@@ -2141,6 +2459,13 @@ class RoutineService {
         task.version++;
         await _isar.tasks.put(task);
       });
+      for (final id in alarmsToCancel) {
+        await AlarmService.cancelAllForTask(id);
+      }
+      for (final img in imagesToMaybeDelete) {
+        final refs = await _isar.tasks.filter().imageFileNameEqualTo(img).count();
+        if (refs == 0) await ImageService.deleteImage(img);
+      }
       return;
     }
 
@@ -2154,11 +2479,19 @@ class RoutineService {
       final task = await _isar.tasks.get(taskId);
       if (task == null) return;
 
-      // Remove cópia duplicada na rotina de hoje caso já tenha sido injetada no sábado/domingo
+      // Mescla subtarefas/anexos e remove cópia duplicada na rotina de hoje caso já tenha sido injetada
       for (final d in days) {
         await d.tasks.load();
         final dupes = d.tasks.where((t) => t.weekendOriginId == task.id).toList();
         for (final dupe in dupes) {
+          if (dupe.subtasks.isNotEmpty) {
+            task.subtasks = _cloneSubtasksDeep(dupe.subtasks);
+            task.hasSubtasks = true;
+          }
+          if (dupe.imageFileName != null && dupe.imageFileName != task.imageFileName) {
+            imagesToMaybeDelete.add(dupe.imageFileName!);
+          }
+          alarmsToCancel.add(dupe.id);
           d.tasks.remove(dupe);
           await _isar.tasks.delete(dupe.id);
         }
@@ -2184,6 +2517,14 @@ class RoutineService {
       targetDay.tasks.add(task);
       await targetDay.tasks.save();
     });
+
+    for (final id in alarmsToCancel) {
+      await AlarmService.cancelAllForTask(id);
+    }
+    for (final img in imagesToMaybeDelete) {
+      final refs = await _isar.tasks.filter().imageFileNameEqualTo(img).count();
+      if (refs == 0) await ImageService.deleteImage(img);
+    }
   }
 }
 

@@ -67,9 +67,11 @@ class ShareExportService {
     }
     if (options.includeSubtasks && task.subtasks.isNotEmpty) {
       buf.writeln('Subtarefas:');
-      for (final sub in task.subtasks) {
+      final subs = task.subtasks.toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+      for (final sub in subs) {
         buf.writeln('  ${_statusMark(sub.isCompleted)} ${sub.text}');
-        for (final mini in sub.miniTasks) {
+        final minis = sub.miniTasks.toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+        for (final mini in minis) {
           buf.writeln('    ${_statusMark(mini.isCompleted)} ${mini.text}');
         }
       }
@@ -111,7 +113,7 @@ class ShareExportService {
     buf.writeln('TaskTasker — ${routine.name} (${_formatDate(routine.date)})');
     buf.writeln('');
     for (final day in days) {
-      final tasks = day.tasks.toList();
+      final tasks = day.tasks.toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
       if (tasks.isEmpty) continue;
       buf.writeln('== ${day.customName.toUpperCase()} ==');
       for (final t in tasks) {
@@ -119,9 +121,11 @@ class ShareExportService {
         final dueSuffix = due != null ? ' · ${_formatDate(due)}' : '';
         buf.writeln('${_statusMark(t.status == TaskStatus.completed)} ${t.text} [${_priorityLabel(t.color)}]$dueSuffix');
         if (options.includeSubtasks && t.subtasks.isNotEmpty) {
-          for (final sub in t.subtasks) {
+          final subs = t.subtasks.toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+          for (final sub in subs) {
             buf.writeln('  - ${_statusMark(sub.isCompleted)} ${sub.text}');
-            for (final mini in sub.miniTasks) {
+            final minis = sub.miniTasks.toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+            for (final mini in minis) {
               buf.writeln('    * ${_statusMark(mini.isCompleted)} ${mini.text}');
             }
           }
@@ -193,7 +197,7 @@ class ShareExportService {
     buf.writeln('# ${routine.name} (${_formatDate(routine.date)})');
     buf.writeln('');
     for (final day in days) {
-      final tasks = day.tasks.toList();
+      final tasks = day.tasks.toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
       if (tasks.isEmpty) continue;
       buf.writeln('## ${day.customName}');
       for (final t in tasks) {
@@ -201,9 +205,11 @@ class ShareExportService {
         final dueSuffix = due != null ? ' — *${_formatDate(due)}*' : '';
         buf.writeln('- ${_statusMark(t.status == TaskStatus.completed)} **${t.text}** (`${_priorityLabel(t.color)}`)$dueSuffix');
         if (options.includeSubtasks && t.subtasks.isNotEmpty) {
-          for (final sub in t.subtasks) {
+          final subs = t.subtasks.toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+          for (final sub in subs) {
             buf.writeln('  - ${_statusMark(sub.isCompleted)} ${sub.text}');
-            for (final mini in sub.miniTasks) {
+            final minis = sub.miniTasks.toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+            for (final mini in minis) {
               buf.writeln('    - ${_statusMark(mini.isCompleted)} ${mini.text}');
             }
           }
@@ -234,17 +240,21 @@ class ShareExportService {
     }
 
     if (options.includeSubtasks) {
-      map['subtasks'] = t.subtasks
-          .map((s) => {
-                'title': s.text,
-                'completed': s.isCompleted,
-                'miniTasks': s.miniTasks
-                    .map((m) => {
-                          'title': m.text,
-                          'completed': m.isCompleted,
-                        })
-                    .toList(),
-              })
+      final subs = t.subtasks.toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+      map['subtasks'] = subs
+          .map((s) {
+            final minis = s.miniTasks.toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+            return {
+              'title': s.text,
+              'completed': s.isCompleted,
+              'miniTasks': minis
+                  .map((m) => {
+                        'title': m.text,
+                        'completed': m.isCompleted,
+                      })
+                  .toList(),
+            };
+          })
           .toList();
     }
     return map;
@@ -269,11 +279,15 @@ class ShareExportService {
     if (routine != null && days != null) {
       payload['routineDate'] = routine.date.toIso8601String().split('T').first;
       payload['divisions'] = days
-          .map((d) => {
-                'division': d.division.name,
-                'name': d.customName,
-                'tasks': d.tasks.map((t) => _taskToExportMap(t, options)).toList(),
-              })
+          .map((d) {
+            final sortedTasks = d.tasks.toList()
+              ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+            return {
+              'division': d.division.name,
+              'name': d.customName,
+              'tasks': sortedTasks.map((t) => _taskToExportMap(t, options)).toList(),
+            };
+          })
           .toList();
     } else if (tasks != null) {
       payload['tasks'] = tasks.map((t) => _taskToExportMap(t, options)).toList();
@@ -309,7 +323,7 @@ class ShareExportService {
     required String title,
     required String plainTextContent,
   }) {
-    final rawLines = plainTextContent.split('\n');
+    final rawLines = plainTextContent.replaceAll('\t', '  ').split('\n');
     final wrappedLines = <String>[];
     const maxCharsPerLine = 80;
     for (final line in rawLines) {
@@ -344,9 +358,13 @@ class ShareExportService {
       stream.writeln('/F2 14 Tf');
       stream.writeln('48 790 Td');
       final headerTitle = p == 0 ? title : '$title (cont.)';
-      stream.writeln('(${_escapePdfText(headerTitle)}) Tj');
+      final headerLines = _wrapLine(headerTitle.replaceAll('\t', '  '), 56);
+      stream.writeln('16 TL');
+      for (final hl in headerLines) {
+        stream.writeln('(${_escapePdfText(hl)}) Tj T*');
+      }
       stream.writeln('/F1 10 Tf');
-      stream.writeln('0 -24 Td');
+      stream.writeln('0 -10 Td');
       stream.writeln('15 TL');
       for (final line in pages[p]) {
         stream.writeln('(${_escapePdfText(line)}) Tj T*');
@@ -481,12 +499,24 @@ class ShareExportService {
       textDirection: ui.TextDirection.ltr,
     )..layout(maxWidth: contentWidth - 48);
 
-    final double height = (padding * 2 +
-            titlePainter.height +
-            bodyPainter.height +
-            footerPainter.height +
-            110)
-        .clamp(360.0, 4200.0);
+    final double rawHeight = padding * 2 +
+        titlePainter.height +
+        bodyPainter.height +
+        footerPainter.height +
+        110;
+    const double maxPngHeight = 4096.0;
+    final bool isTruncated = rawHeight > maxPngHeight;
+    final double height = rawHeight.clamp(360.0, maxPngHeight);
+
+    final effectiveFooterPainter = isTruncated
+        ? (TextPainter(
+            text: TextSpan(
+              text: 'TaskTasker · Conteúdo truncado em 4096px — use PDF/Texto para lista completa',
+              style: TextStyle(color: mutedColor, fontSize: 15),
+            ),
+            textDirection: ui.TextDirection.ltr,
+          )..layout(maxWidth: contentWidth - 48))
+        : footerPainter;
 
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder, Rect.fromLTWH(0, 0, width, height));
@@ -518,16 +548,30 @@ class ShareExportService {
         ..color = accentColor.withValues(alpha: 0.45)
         ..strokeWidth = 1.5,
     );
-    bodyPainter.paint(canvas, Offset(padding + 24, dividerY + 18));
-    footerPainter.paint(
+    final bodyTop = dividerY + 18;
+    final bodyBottom = height - padding - effectiveFooterPainter.height - 28;
+    canvas.save();
+    canvas.clipRect(Rect.fromLTRB(padding + 16, bodyTop, width - padding - 16, bodyBottom));
+    bodyPainter.paint(canvas, Offset(padding + 24, bodyTop));
+    canvas.restore();
+    effectiveFooterPainter.paint(
       canvas,
-      Offset(padding + 24, height - padding - footerPainter.height - 20),
+      Offset(padding + 24, height - padding - effectiveFooterPainter.height - 20),
     );
 
     final picture = recorder.endRecording();
     final image = await picture.toImage(width.toInt(), height.toInt());
-    final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-    return byteData?.buffer.asUint8List() ?? Uint8List(0);
+    try {
+      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      return byteData?.buffer.asUint8List() ?? Uint8List(0);
+    } finally {
+      image.dispose();
+      picture.dispose();
+      titlePainter.dispose();
+      bodyPainter.dispose();
+      footerPainter.dispose();
+      if (isTruncated) effectiveFooterPainter.dispose();
+    }
   }
 
   // ── Compartilhamento Nativo Android (share_plus) ─────────────────────────

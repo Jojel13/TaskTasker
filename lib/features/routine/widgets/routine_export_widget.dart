@@ -21,10 +21,12 @@ class RoutineExportWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final dateStr = DateFormat("EEEE, dd 'de' MMMM", 'pt_BR').format(routine.date);
 
+    final visibleDays = days.where((d) => d.division != DivisionType.tomorrow).toList();
+
     // Calcular progresso
     int totalTasks = 0;
     int completedTasks = 0;
-    for (final day in days) {
+    for (final day in visibleDays) {
       for (final t in day.tasks) {
         totalTasks++;
         if (t.status == TaskStatus.completed) {
@@ -115,7 +117,7 @@ class RoutineExportWidget extends StatelessWidget {
           const SizedBox(height: 20),
 
           // Division and Tasks
-          ...days.where((d) => d.tasks.isNotEmpty).map((day) {
+          ...visibleDays.where((d) => d.tasks.isNotEmpty).map((day) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

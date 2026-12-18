@@ -107,11 +107,12 @@ final dateProvider = StateNotifierProvider<DateNotifier, DateTime>((ref) => Date
 final todayRoutineProvider = StreamProvider<Routine?>((ref) async* {
   final isar = ref.watch(isarProvider);
   final today = ref.watch(dateProvider);
-  
+  final todayEnd = DateTime(today.year, today.month, today.day, 23, 59, 59, 999);
+
   await for (final _ in isar.routines.watchLazy(fireImmediately: true)) {
     final routine = await isar.routines
         .filter()
-        .dateBetween(today, today.add(const Duration(hours: 23, minutes: 59)))
+        .dateBetween(today, todayEnd)
         .findFirst();
     yield routine;
   }
@@ -180,6 +181,7 @@ class RadarTaskInfo {
 
 final radarProvider = StreamProvider<List<RadarTaskInfo>>((ref) {
   final isar = ref.watch(isarProvider);
+  final today = ref.watch(dateProvider);
 
   // BUG-03: usar StreamController broadcast + flag de versão para cancelar queries antigas
   final controller = StreamController<List<RadarTaskInfo>>.broadcast();
@@ -188,8 +190,6 @@ final radarProvider = StreamProvider<List<RadarTaskInfo>>((ref) {
   Future<void> runQuery() async {
     final myVersion = ++queryVersion;
     try {
-      final now = DateTime.now();
-      final today = DateTime(now.year, now.month, now.day);
 
       // Mapeia taskId -> (divisionName, routineId) e identifica snapshots históricos
       // de rotinas anteriores à rotina mais recente (latestRoutine).

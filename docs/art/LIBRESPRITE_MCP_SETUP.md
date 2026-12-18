@@ -1,6 +1,6 @@
 # Configuração Local e Gratuita do LibreSprite + LibreSprite MCP
 
-Este documento descreve como instalar, configurar e validar localmente o **LibreSprite** e o servidor **LibreSprite MCP** (transporte `stdio`, 100% gratuito, offline e sem APIs pagas) no Windows para o desenvolvimento artístico do TaskTasker.
+Este documento descreve como instalar, configurar e validar localmente o **LibreSprite** e o servidor **LibreSprite MCP** (transporte `stdio`, 100% gratuito, offline e sem APIs pagas) no Windows para o desenvolvimento artístico do TaskTasker (**Sapinho V00-B Oficial** — `schemaVersion: 2`, 51 estados, 287 tiles únicos).
 
 ---
 

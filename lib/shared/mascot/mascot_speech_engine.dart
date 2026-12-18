@@ -82,13 +82,7 @@ class MascotSpeechEngine {
         'Pausa tranquila... toque em mim quando quiser acordar.',
       ], ctx.variationSeed);
     }
-    if (ctx.inFocusMode ||
-        s == 'e07_focus_hachimaki' ||
-        s == 'focus' ||
-        s == 'e01_study' ||
-        s == 'e02_read_book' ||
-        s == 'e03_write' ||
-        s == 'e06_computer') {
+    if (ctx.inFocusMode) {
       return _pick([
         'Hora de focar. Estou aqui fazendo companhia!',
         'Uma tarefa de cada vez. Você consegue!',

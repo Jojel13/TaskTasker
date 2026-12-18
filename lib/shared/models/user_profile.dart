@@ -57,6 +57,11 @@ class UserProfile {
   int quietHoursEndHour = 7;
   int defaultSnoozeMinutes = 15;
 
+  // ─── Preferências do Mascote Sapinho V00-B (Ciclo 2.2) ───────
+  int mascotMotionModeIndex = 0; // 0=full, 1=reduced, 2=staticOnly
+  bool mascotTouchEnabled = true;
+  int mascotSpontaneityIndex = 1; // 0=calm, 1=balanced, 2=lively
+
   // ─── Migrações ───────────────────────────────────────────────
   int schemaVersion = 1;
 }

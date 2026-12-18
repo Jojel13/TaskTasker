@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/providers/core_providers.dart';
 import '../../core/theme/theme_config.dart';
+import '../../shared/mascot/mascot_state_controller.dart';
 import '../../shared/models/enums.dart';
 
 class ParticlesBackground extends ConsumerStatefulWidget {
@@ -16,25 +17,56 @@ class ParticlesBackground extends ConsumerStatefulWidget {
   ConsumerState<ParticlesBackground> createState() => _ParticlesBackgroundState();
 }
 
-class _ParticlesBackgroundState extends ConsumerState<ParticlesBackground> with SingleTickerProviderStateMixin {
+class _ParticlesBackgroundState extends ConsumerState<ParticlesBackground>
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late AnimationController _controller;
   List<_Particle> _particles = [];
   final Random _rnd = Random();
   bool _initialized = false;
   AppThemeType? _currentThemeType;
   final Map<String, ui.Paragraph> _glyphCache = {};
+  AppLifecycleState _lifecycleState = AppLifecycleState.resumed;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _controller = AnimationController(vsync: this, duration: const Duration(seconds: 10))
-      ..addListener(_tick)
-      ..repeat();
-      
+      ..addListener(_tick);
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _initParticles();
+      _syncPlayback();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncPlayback();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _lifecycleState = state;
+    _syncPlayback();
+  }
+
+  void _syncPlayback() {
+    if (!mounted) return;
+    final disableAnims = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduceMotion = ref.read(mascotReduceMotionProvider);
+    final tickerEnabled = TickerMode.valuesOf(context).enabled;
+    final shouldRun = _lifecycleState == AppLifecycleState.resumed &&
+        tickerEnabled &&
+        !disableAnims &&
+        !reduceMotion;
+    if (shouldRun && !_controller.isAnimating) {
+      _controller.repeat();
+    } else if (!shouldRun && _controller.isAnimating) {
+      _controller.stop();
+    }
   }
 
   void _initParticles() {
@@ -195,6 +227,11 @@ class _ParticlesBackgroundState extends ConsumerState<ParticlesBackground> with 
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    for (final p in _glyphCache.values) {
+      p.dispose();
+    }
+    _glyphCache.clear();
     _controller.dispose();
     super.dispose();
   }
@@ -202,6 +239,10 @@ class _ParticlesBackgroundState extends ConsumerState<ParticlesBackground> with 
   @override
   Widget build(BuildContext context) {
     final theme = ref.watch(currentThemeProvider);
+    ref.watch(mascotReduceMotionProvider);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _syncPlayback();
+    });
     return CustomPaint(
       size: Size.infinite,
       painter: _ParticlesPainter(

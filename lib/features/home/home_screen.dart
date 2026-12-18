@@ -18,19 +18,30 @@ import '../../shared/mascot/mascot_state_controller.dart';
 import '../../shared/widgets/pixel_effect_sprite.dart';
 import '../../shared/widgets/xp_bar.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Saudação única por sessão executada uma única vez na montagem inicial
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ref.read(mascotStateMachineProvider.notifier).notifyAppOpened();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final routinesAsync = ref.watch(allRoutinesProvider);
     final profile = ref.watch(userProfileProvider).valueOrNull;
     final theme = ref.watch(currentThemeProvider);
-
-    // Saudação única por sessão (idempotente: nunca repete em rebuilds ou navegação)
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(mascotStateMachineProvider.notifier).notifyAppOpened();
-    });
 
     return SafeArea(
       child: Column(children: [

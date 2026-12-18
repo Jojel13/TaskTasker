@@ -277,7 +277,7 @@ class _WeeklySummaryScreenState extends ConsumerState<WeeklySummaryScreen> {
                           child: Text(
                             'Esta Semana',
                             style: theme.fontStyleBase(TextStyle(
-                              color: !_showPreviousWeek ? Colors.white : theme.textSecondary,
+                              color: !_showPreviousWeek ? theme.onColor(theme.primary) : theme.textSecondary,
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
                             )),
@@ -305,7 +305,7 @@ class _WeeklySummaryScreenState extends ConsumerState<WeeklySummaryScreen> {
                           child: Text(
                             'Semana Passada',
                             style: theme.fontStyleBase(TextStyle(
-                              color: _showPreviousWeek ? Colors.white : theme.textSecondary,
+                              color: _showPreviousWeek ? theme.onColor(theme.primary) : theme.textSecondary,
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
                             )),
@@ -428,9 +428,9 @@ class _WeeklySummaryScreenState extends ConsumerState<WeeklySummaryScreen> {
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          // Sapo Mascot em Pixel Art
+          // Sapo Mascot em Pixel Art (72px externo -> 64x64px exato = 1.0x inteiro)
           const SapoMascotWidget(
-            size: 52,
+            size: 72,
             isHeader: true,
           ),
           const SizedBox(width: 14),

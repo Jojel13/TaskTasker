@@ -1028,7 +1028,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                       MascotMotionMode.full,
                                   onSelected: (_) {
                                     ctrl.setMotionMode(MascotMotionMode.full);
-                                    ref.read(mascotReduceMotionProvider.notifier).state = false;
                                   },
                                 ),
                                 ChoiceChip(
@@ -1037,7 +1036,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                       MascotMotionMode.reduced,
                                   onSelected: (_) {
                                     ctrl.setMotionMode(MascotMotionMode.reduced);
-                                    ref.read(mascotReduceMotionProvider.notifier).state = false;
                                   },
                                 ),
                                 ChoiceChip(
@@ -1046,7 +1044,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                       MascotMotionMode.staticOnly,
                                   onSelected: (_) {
                                     ctrl.setMotionMode(MascotMotionMode.staticOnly);
-                                    ref.read(mascotReduceMotionProvider.notifier).state = true;
                                   },
                                 ),
                               ],

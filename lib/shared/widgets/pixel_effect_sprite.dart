@@ -30,7 +30,7 @@ class PixelEffectSprite extends ConsumerStatefulWidget {
 
 class _PixelEffectSpriteState extends ConsumerState<PixelEffectSprite>
     with WidgetsBindingObserver {
-  LoadedMascotBundle? _bundle;
+  LoadedEffectsBundle? _bundle;
   int _frameIdx = 0;
   Timer? _frameTimer;
   AppLifecycleState _lifecycleState = AppLifecycleState.resumed;
@@ -44,14 +44,14 @@ class _PixelEffectSpriteState extends ConsumerState<PixelEffectSprite>
   }
 
   Future<void> _loadAssets() async {
-    final cached = MascotAssetCache.instance.cachedSync;
+    final cached = MascotAssetCache.instance.cachedEffectsSync;
     if (cached != null) {
       // Não chamar _syncPlayback() sincronamente dentro de initState() (TickerMode depende de InheritedWidget);
       // didChangeDependencies() roda imediatamente após initState() e inicia a animação com segurança.
       _bundle = cached;
       return;
     }
-    final loaded = await MascotAssetCache.instance.load();
+    final loaded = await MascotAssetCache.instance.loadEffects();
     if (!mounted) return;
     setState(() {
       _bundle = loaded;

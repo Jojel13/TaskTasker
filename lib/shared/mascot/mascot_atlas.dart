@@ -314,6 +314,17 @@ class PixelEffectSpec {
 }
 
 @immutable
+class LoadedEffectsBundle {
+  final Map<String, PixelEffectSpec> effects;
+  final Map<String, ui.Image> effectSheets;
+
+  const LoadedEffectsBundle({
+    required this.effects,
+    required this.effectSheets,
+  });
+}
+
+@immutable
 class LoadedMascotBundle {
   final MascotAtlas atlas;
   final ui.Image spritesheet;
@@ -328,7 +339,8 @@ class LoadedMascotBundle {
   });
 }
 
-/// Shared memory cache that decodes the deduplicated V00-B spritesheet once per app session.
+/// Shared memory cache that decodes the deduplicated V00-B spritesheet once per app session,
+/// while allowing tiny 16x16 micro-effects (~13 KiB) to load independently via [loadEffects].
 class MascotAssetCache {
   MascotAssetCache._();
   static final MascotAssetCache instance = MascotAssetCache._();
@@ -338,29 +350,41 @@ class MascotAssetCache {
 
   Future<LoadedMascotBundle>? _pendingBundle;
   LoadedMascotBundle? _cachedBundle;
+  Future<LoadedEffectsBundle>? _pendingEffects;
+  LoadedEffectsBundle? _cachedEffects;
 
   LoadedMascotBundle? get cachedSync => _cachedBundle;
+  LoadedEffectsBundle? get cachedEffectsSync =>
+      _cachedEffects ??
+      (_cachedBundle != null
+          ? LoadedEffectsBundle(
+              effects: _cachedBundle!.effects,
+              effectSheets: _cachedBundle!.effectSheets,
+            )
+          : null);
 
-  Future<LoadedMascotBundle> load({AssetBundle? bundle}) {
-    if (_cachedBundle != null && bundle == null) {
-      return Future<LoadedMascotBundle>.value(_cachedBundle!);
+  /// Loads ONLY the 16x16 micro-effects (~13 KiB RGBA) without decoding the 4.50 MiB mascot sheet.
+  Future<LoadedEffectsBundle> loadEffects({AssetBundle? bundle}) {
+    final sync = cachedEffectsSync;
+    if (sync != null && bundle == null) {
+      return Future<LoadedEffectsBundle>.value(sync);
     }
-    if (_pendingBundle != null && bundle == null) {
-      return _pendingBundle!;
+    if (_pendingEffects != null && bundle == null) {
+      return _pendingEffects!;
     }
-    final future = _loadInternal(bundle ?? rootBundle);
+    final future = _loadEffectsInternal(bundle ?? rootBundle);
     if (bundle == null) {
-      _pendingBundle = future;
+      _pendingEffects = future;
+      future.whenComplete(() {
+        if (identical(_pendingEffects, future)) {
+          _pendingEffects = null;
+        }
+      });
     }
     return future;
   }
 
-  Future<LoadedMascotBundle> _loadInternal(AssetBundle bundle) async {
-    final atlasRaw = await bundle.loadString(MascotAtlas.defaultAssetPath);
-    final atlas =
-        MascotAtlas.fromJson(jsonDecode(atlasRaw) as Map<String, dynamic>);
-    final mascotImage = await _decodeImage(bundle, atlas.spritesheetPath);
-
+  Future<LoadedEffectsBundle> _loadEffectsInternal(AssetBundle bundle) async {
     final effectsRaw = await bundle.loadString(effectsAtlasPath);
     final effectsMapJson =
         (jsonDecode(effectsRaw) as Map<String, dynamic>)['effects']
@@ -376,15 +400,53 @@ class MascotAssetCache {
       effects[entry.key] = spec;
       effectSheets[entry.key] = await _decodeImage(bundle, spec.spritesheetPath);
     }
-
-    final loaded = LoadedMascotBundle(
-      atlas: atlas,
-      spritesheet: mascotImage,
+    final loaded = LoadedEffectsBundle(
       effects: Map.unmodifiable(effects),
       effectSheets: Map.unmodifiable(effectSheets),
     );
     if (identical(bundle, rootBundle)) {
+      _cachedEffects = loaded;
+    }
+    return loaded;
+  }
+
+  Future<LoadedMascotBundle> load({AssetBundle? bundle}) {
+    if (_cachedBundle != null && bundle == null) {
+      return Future<LoadedMascotBundle>.value(_cachedBundle!);
+    }
+    if (_pendingBundle != null && bundle == null) {
+      return _pendingBundle!;
+    }
+    final future = _loadInternal(bundle ?? rootBundle);
+    if (bundle == null) {
+      _pendingBundle = future;
+      future.whenComplete(() {
+        if (identical(_pendingBundle, future)) {
+          _pendingBundle = null;
+        }
+      });
+    }
+    return future;
+  }
+
+  Future<LoadedMascotBundle> _loadInternal(AssetBundle bundle) async {
+    final atlasRaw = await bundle.loadString(MascotAtlas.defaultAssetPath);
+    final atlas =
+        MascotAtlas.fromJson(jsonDecode(atlasRaw) as Map<String, dynamic>);
+    final mascotImage = await _decodeImage(bundle, atlas.spritesheetPath);
+    final effectsBundle = identical(bundle, rootBundle) && _cachedEffects != null
+        ? _cachedEffects!
+        : await _loadEffectsInternal(bundle);
+
+    final loaded = LoadedMascotBundle(
+      atlas: atlas,
+      spritesheet: mascotImage,
+      effects: effectsBundle.effects,
+      effectSheets: effectsBundle.effectSheets,
+    );
+    if (identical(bundle, rootBundle)) {
       _cachedBundle = loaded;
+      _cachedEffects = effectsBundle;
     }
     return loaded;
   }
@@ -392,19 +454,30 @@ class MascotAssetCache {
   Future<ui.Image> _decodeImage(AssetBundle bundle, String assetPath) async {
     final data = await bundle.load(assetPath);
     final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
-    final frameInfo = await codec.getNextFrame();
-    return frameInfo.image;
+    try {
+      final frameInfo = await codec.getNextFrame();
+      return frameInfo.image;
+    } finally {
+      codec.dispose();
+    }
   }
 
   @visibleForTesting
   void seedCacheForTesting(LoadedMascotBundle bundle) {
     _pendingBundle = null;
+    _pendingEffects = null;
     _cachedBundle = bundle;
+    _cachedEffects = LoadedEffectsBundle(
+      effects: bundle.effects,
+      effectSheets: bundle.effectSheets,
+    );
   }
 
   @visibleForTesting
   void clearForTesting() {
     _pendingBundle = null;
+    _pendingEffects = null;
     _cachedBundle = null;
+    _cachedEffects = null;
   }
 }

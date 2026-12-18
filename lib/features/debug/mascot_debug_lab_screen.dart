@@ -22,6 +22,7 @@ class MascotDebugLabScreen extends ConsumerStatefulWidget {
 
 class _MascotDebugLabScreenState extends ConsumerState<MascotDebugLabScreen> {
   late final MascotStateMachine _labMachine;
+  void Function()? _labUnsubscribe;
   LoadedMascotBundle? _bundle;
   bool _paused = false;
   double _speed = 1.0;
@@ -33,6 +34,9 @@ class _MascotDebugLabScreenState extends ConsumerState<MascotDebugLabScreen> {
   void initState() {
     super.initState();
     _labMachine = MascotStateMachine();
+    _labUnsubscribe = _labMachine.addListener((_) {
+      if (mounted) setState(() {});
+    });
     _loadBundle();
   }
 
@@ -45,6 +49,7 @@ class _MascotDebugLabScreenState extends ConsumerState<MascotDebugLabScreen> {
 
   @override
   void dispose() {
+    _labUnsubscribe?.call();
     _labMachine.dispose();
     super.dispose();
   }

@@ -1,8 +1,9 @@
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers/core_providers.dart';
 
-/// Diálogo de confirmação com fundo blur e tema cyberpunk
+/// Diálogo de confirmação com fundo blur e tema ativo
 class BlurConfirmDialog extends ConsumerWidget {
   final String title;
   final String message;
@@ -26,14 +27,21 @@ class BlurConfirmDialog extends ConsumerWidget {
 
     return Dialog(
       backgroundColor: Colors.transparent,
-      child: Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: theme.surface,
-          borderRadius: BorderRadius.circular(theme.borderRadius),
-          border: Border.all(color: theme.border),
-          boxShadow: theme.glowShadow(activeConfirmColor, intensity: 0.5),
-        ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(theme.borderRadius),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(
+            sigmaX: theme.surface.a < 0.92 ? 12 : 4,
+            sigmaY: theme.surface.a < 0.92 ? 12 : 4,
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: theme.modalSurface,
+              borderRadius: BorderRadius.circular(theme.borderRadius),
+              border: Border.all(color: theme.border),
+              boxShadow: theme.glowShadow(activeConfirmColor, intensity: 0.5),
+            ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -80,6 +88,8 @@ class BlurConfirmDialog extends ConsumerWidget {
               ),
             ]),
           ],
+        ),
+          ),
         ),
       ),
     );

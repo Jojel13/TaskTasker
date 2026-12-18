@@ -177,16 +177,18 @@ def main() -> None:
                 "durationMs": dur_ms,
                 "keyPose": kp,
             })
-        next_state = slug if m["loop"] else NEXT_STATE_BY_SLUG.get(slug, "a01_idle_breathe")
+        category = str(m["category"])
+        effective_loop = bool(m["loop"]) if category == "persistent" else False
+        next_state = slug if effective_loop else NEXT_STATE_BY_SLUG.get(slug, "a01_idle_breathe")
         states_json[slug] = {
             "id": m["id"],
             "group": m["group"],
             "batch": m["batch"],
             "title": m["title"],
-            "category": m["category"],
+            "category": category,
             "fromFrame": refs[0][0],
             "toFrame": refs[-1][0],
-            "loop": bool(m["loop"]),
+            "loop": effective_loop,
             "priority": int(m["priority"]),
             "cooldownMs": int(COOLDOWN_MS_BY_SLUG.get(slug, 0)),
             "nextState": next_state,

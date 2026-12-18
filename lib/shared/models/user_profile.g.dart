@@ -93,98 +93,113 @@ const UserProfileSchema = CollectionSchema(
       name: r'lastWeekendInjection',
       type: IsarType.dateTime,
     ),
-    r'notifAfternoonOffsetMin': PropertySchema(
+    r'mascotMotionModeIndex': PropertySchema(
       id: 15,
+      name: r'mascotMotionModeIndex',
+      type: IsarType.long,
+    ),
+    r'mascotSpontaneityIndex': PropertySchema(
+      id: 16,
+      name: r'mascotSpontaneityIndex',
+      type: IsarType.long,
+    ),
+    r'mascotTouchEnabled': PropertySchema(
+      id: 17,
+      name: r'mascotTouchEnabled',
+      type: IsarType.bool,
+    ),
+    r'notifAfternoonOffsetMin': PropertySchema(
+      id: 18,
       name: r'notifAfternoonOffsetMin',
       type: IsarType.long,
     ),
     r'notifEnabled': PropertySchema(
-      id: 16,
+      id: 19,
       name: r'notifEnabled',
       type: IsarType.bool,
     ),
     r'notifMorningOffsetMin': PropertySchema(
-      id: 17,
+      id: 20,
       name: r'notifMorningOffsetMin',
       type: IsarType.long,
     ),
     r'notifNightOffsetMin': PropertySchema(
-      id: 18,
+      id: 21,
       name: r'notifNightOffsetMin',
       type: IsarType.long,
     ),
     r'notificationFrequencyHours': PropertySchema(
-      id: 19,
+      id: 22,
       name: r'notificationFrequencyHours',
       type: IsarType.long,
     ),
     r'planningReminderDays': PropertySchema(
-      id: 20,
+      id: 23,
       name: r'planningReminderDays',
       type: IsarType.longList,
     ),
     r'planningReminderEnabled': PropertySchema(
-      id: 21,
+      id: 24,
       name: r'planningReminderEnabled',
       type: IsarType.bool,
     ),
     r'planningReminderHour': PropertySchema(
-      id: 22,
+      id: 25,
       name: r'planningReminderHour',
       type: IsarType.long,
     ),
     r'planningReminderMinute': PropertySchema(
-      id: 23,
+      id: 26,
       name: r'planningReminderMinute',
       type: IsarType.long,
     ),
     r'planningReminderSound': PropertySchema(
-      id: 24,
+      id: 27,
       name: r'planningReminderSound',
       type: IsarType.bool,
     ),
     r'quietHoursEnabled': PropertySchema(
-      id: 25,
+      id: 28,
       name: r'quietHoursEnabled',
       type: IsarType.bool,
     ),
     r'quietHoursEndHour': PropertySchema(
-      id: 26,
+      id: 29,
       name: r'quietHoursEndHour',
       type: IsarType.long,
     ),
     r'quietHoursStartHour': PropertySchema(
-      id: 27,
+      id: 30,
       name: r'quietHoursStartHour',
       type: IsarType.long,
     ),
     r'routineName': PropertySchema(
-      id: 28,
+      id: 31,
       name: r'routineName',
       type: IsarType.string,
     ),
     r'schemaVersion': PropertySchema(
-      id: 29,
+      id: 32,
       name: r'schemaVersion',
       type: IsarType.long,
     ),
     r'streakDays': PropertySchema(
-      id: 30,
+      id: 33,
       name: r'streakDays',
       type: IsarType.long,
     ),
     r'streakRecord': PropertySchema(
-      id: 31,
+      id: 34,
       name: r'streakRecord',
       type: IsarType.long,
     ),
     r'totalXP': PropertySchema(
-      id: 32,
+      id: 35,
       name: r'totalXP',
       type: IsarType.long,
     ),
     r'useBrightnessOverride': PropertySchema(
-      id: 33,
+      id: 36,
       name: r'useBrightnessOverride',
       type: IsarType.bool,
     )
@@ -239,25 +254,28 @@ void _userProfileSerialize(
   writer.writeDateTime(offsets[12], object.lastOpenedDate);
   writer.writeDateTime(offsets[13], object.lastRoutineDate);
   writer.writeDateTime(offsets[14], object.lastWeekendInjection);
-  writer.writeLong(offsets[15], object.notifAfternoonOffsetMin);
-  writer.writeBool(offsets[16], object.notifEnabled);
-  writer.writeLong(offsets[17], object.notifMorningOffsetMin);
-  writer.writeLong(offsets[18], object.notifNightOffsetMin);
-  writer.writeLong(offsets[19], object.notificationFrequencyHours);
-  writer.writeLongList(offsets[20], object.planningReminderDays);
-  writer.writeBool(offsets[21], object.planningReminderEnabled);
-  writer.writeLong(offsets[22], object.planningReminderHour);
-  writer.writeLong(offsets[23], object.planningReminderMinute);
-  writer.writeBool(offsets[24], object.planningReminderSound);
-  writer.writeBool(offsets[25], object.quietHoursEnabled);
-  writer.writeLong(offsets[26], object.quietHoursEndHour);
-  writer.writeLong(offsets[27], object.quietHoursStartHour);
-  writer.writeString(offsets[28], object.routineName);
-  writer.writeLong(offsets[29], object.schemaVersion);
-  writer.writeLong(offsets[30], object.streakDays);
-  writer.writeLong(offsets[31], object.streakRecord);
-  writer.writeLong(offsets[32], object.totalXP);
-  writer.writeBool(offsets[33], object.useBrightnessOverride);
+  writer.writeLong(offsets[15], object.mascotMotionModeIndex);
+  writer.writeLong(offsets[16], object.mascotSpontaneityIndex);
+  writer.writeBool(offsets[17], object.mascotTouchEnabled);
+  writer.writeLong(offsets[18], object.notifAfternoonOffsetMin);
+  writer.writeBool(offsets[19], object.notifEnabled);
+  writer.writeLong(offsets[20], object.notifMorningOffsetMin);
+  writer.writeLong(offsets[21], object.notifNightOffsetMin);
+  writer.writeLong(offsets[22], object.notificationFrequencyHours);
+  writer.writeLongList(offsets[23], object.planningReminderDays);
+  writer.writeBool(offsets[24], object.planningReminderEnabled);
+  writer.writeLong(offsets[25], object.planningReminderHour);
+  writer.writeLong(offsets[26], object.planningReminderMinute);
+  writer.writeBool(offsets[27], object.planningReminderSound);
+  writer.writeBool(offsets[28], object.quietHoursEnabled);
+  writer.writeLong(offsets[29], object.quietHoursEndHour);
+  writer.writeLong(offsets[30], object.quietHoursStartHour);
+  writer.writeString(offsets[31], object.routineName);
+  writer.writeLong(offsets[32], object.schemaVersion);
+  writer.writeLong(offsets[33], object.streakDays);
+  writer.writeLong(offsets[34], object.streakRecord);
+  writer.writeLong(offsets[35], object.totalXP);
+  writer.writeBool(offsets[36], object.useBrightnessOverride);
 }
 
 UserProfile _userProfileDeserialize(
@@ -285,25 +303,28 @@ UserProfile _userProfileDeserialize(
   object.lastOpenedDate = reader.readDateTimeOrNull(offsets[12]);
   object.lastRoutineDate = reader.readDateTimeOrNull(offsets[13]);
   object.lastWeekendInjection = reader.readDateTimeOrNull(offsets[14]);
-  object.notifAfternoonOffsetMin = reader.readLong(offsets[15]);
-  object.notifEnabled = reader.readBool(offsets[16]);
-  object.notifMorningOffsetMin = reader.readLong(offsets[17]);
-  object.notifNightOffsetMin = reader.readLong(offsets[18]);
-  object.notificationFrequencyHours = reader.readLong(offsets[19]);
-  object.planningReminderDays = reader.readLongList(offsets[20]) ?? [];
-  object.planningReminderEnabled = reader.readBool(offsets[21]);
-  object.planningReminderHour = reader.readLong(offsets[22]);
-  object.planningReminderMinute = reader.readLong(offsets[23]);
-  object.planningReminderSound = reader.readBool(offsets[24]);
-  object.quietHoursEnabled = reader.readBool(offsets[25]);
-  object.quietHoursEndHour = reader.readLong(offsets[26]);
-  object.quietHoursStartHour = reader.readLong(offsets[27]);
-  object.routineName = reader.readString(offsets[28]);
-  object.schemaVersion = reader.readLong(offsets[29]);
-  object.streakDays = reader.readLong(offsets[30]);
-  object.streakRecord = reader.readLong(offsets[31]);
-  object.totalXP = reader.readLong(offsets[32]);
-  object.useBrightnessOverride = reader.readBool(offsets[33]);
+  object.mascotMotionModeIndex = reader.readLong(offsets[15]);
+  object.mascotSpontaneityIndex = reader.readLong(offsets[16]);
+  object.mascotTouchEnabled = reader.readBool(offsets[17]);
+  object.notifAfternoonOffsetMin = reader.readLong(offsets[18]);
+  object.notifEnabled = reader.readBool(offsets[19]);
+  object.notifMorningOffsetMin = reader.readLong(offsets[20]);
+  object.notifNightOffsetMin = reader.readLong(offsets[21]);
+  object.notificationFrequencyHours = reader.readLong(offsets[22]);
+  object.planningReminderDays = reader.readLongList(offsets[23]) ?? [];
+  object.planningReminderEnabled = reader.readBool(offsets[24]);
+  object.planningReminderHour = reader.readLong(offsets[25]);
+  object.planningReminderMinute = reader.readLong(offsets[26]);
+  object.planningReminderSound = reader.readBool(offsets[27]);
+  object.quietHoursEnabled = reader.readBool(offsets[28]);
+  object.quietHoursEndHour = reader.readLong(offsets[29]);
+  object.quietHoursStartHour = reader.readLong(offsets[30]);
+  object.routineName = reader.readString(offsets[31]);
+  object.schemaVersion = reader.readLong(offsets[32]);
+  object.streakDays = reader.readLong(offsets[33]);
+  object.streakRecord = reader.readLong(offsets[34]);
+  object.totalXP = reader.readLong(offsets[35]);
+  object.useBrightnessOverride = reader.readBool(offsets[36]);
   return object;
 }
 
@@ -348,40 +369,46 @@ P _userProfileDeserializeProp<P>(
     case 15:
       return (reader.readLong(offset)) as P;
     case 16:
-      return (reader.readBool(offset)) as P;
-    case 17:
       return (reader.readLong(offset)) as P;
+    case 17:
+      return (reader.readBool(offset)) as P;
     case 18:
       return (reader.readLong(offset)) as P;
     case 19:
-      return (reader.readLong(offset)) as P;
-    case 20:
-      return (reader.readLongList(offset) ?? []) as P;
-    case 21:
       return (reader.readBool(offset)) as P;
+    case 20:
+      return (reader.readLong(offset)) as P;
+    case 21:
+      return (reader.readLong(offset)) as P;
     case 22:
       return (reader.readLong(offset)) as P;
     case 23:
-      return (reader.readLong(offset)) as P;
+      return (reader.readLongList(offset) ?? []) as P;
     case 24:
       return (reader.readBool(offset)) as P;
     case 25:
-      return (reader.readBool(offset)) as P;
+      return (reader.readLong(offset)) as P;
     case 26:
       return (reader.readLong(offset)) as P;
     case 27:
-      return (reader.readLong(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 28:
-      return (reader.readString(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 29:
       return (reader.readLong(offset)) as P;
     case 30:
       return (reader.readLong(offset)) as P;
     case 31:
-      return (reader.readLong(offset)) as P;
+      return (reader.readString(offset)) as P;
     case 32:
       return (reader.readLong(offset)) as P;
     case 33:
+      return (reader.readLong(offset)) as P;
+    case 34:
+      return (reader.readLong(offset)) as P;
+    case 35:
+      return (reader.readLong(offset)) as P;
+    case 36:
       return (reader.readBool(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1640,6 +1667,128 @@ extension UserProfileQueryFilter
   }
 
   QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      mascotMotionModeIndexEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'mascotMotionModeIndex',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      mascotMotionModeIndexGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'mascotMotionModeIndex',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      mascotMotionModeIndexLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'mascotMotionModeIndex',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      mascotMotionModeIndexBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'mascotMotionModeIndex',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      mascotSpontaneityIndexEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'mascotSpontaneityIndex',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      mascotSpontaneityIndexGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'mascotSpontaneityIndex',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      mascotSpontaneityIndexLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'mascotSpontaneityIndex',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      mascotSpontaneityIndexBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'mascotSpontaneityIndex',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      mascotTouchEnabledEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'mascotTouchEnabled',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
       notifAfternoonOffsetMinEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
@@ -2855,6 +3004,48 @@ extension UserProfileQuerySortBy
   }
 
   QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByMascotMotionModeIndex() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'mascotMotionModeIndex', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByMascotMotionModeIndexDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'mascotMotionModeIndex', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByMascotSpontaneityIndex() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'mascotSpontaneityIndex', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByMascotSpontaneityIndexDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'mascotSpontaneityIndex', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByMascotTouchEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'mascotTouchEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByMascotTouchEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'mascotTouchEnabled', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
       sortByNotifAfternoonOffsetMin() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'notifAfternoonOffsetMin', Sort.asc);
@@ -3318,6 +3509,48 @@ extension UserProfileQuerySortThenBy
   }
 
   QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByMascotMotionModeIndex() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'mascotMotionModeIndex', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByMascotMotionModeIndexDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'mascotMotionModeIndex', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByMascotSpontaneityIndex() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'mascotSpontaneityIndex', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByMascotSpontaneityIndexDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'mascotSpontaneityIndex', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByMascotTouchEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'mascotTouchEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByMascotTouchEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'mascotTouchEnabled', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
       thenByNotifAfternoonOffsetMin() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'notifAfternoonOffsetMin', Sort.asc);
@@ -3670,6 +3903,27 @@ extension UserProfileQueryWhereDistinct
   }
 
   QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByMascotMotionModeIndex() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'mascotMotionModeIndex');
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByMascotSpontaneityIndex() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'mascotSpontaneityIndex');
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByMascotTouchEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'mascotTouchEnabled');
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
       distinctByNotifAfternoonOffsetMin() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'notifAfternoonOffsetMin');
@@ -3905,6 +4159,27 @@ extension UserProfileQueryProperty
       lastWeekendInjectionProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'lastWeekendInjection');
+    });
+  }
+
+  QueryBuilder<UserProfile, int, QQueryOperations>
+      mascotMotionModeIndexProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'mascotMotionModeIndex');
+    });
+  }
+
+  QueryBuilder<UserProfile, int, QQueryOperations>
+      mascotSpontaneityIndexProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'mascotSpontaneityIndex');
+    });
+  }
+
+  QueryBuilder<UserProfile, bool, QQueryOperations>
+      mascotTouchEnabledProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'mascotTouchEnabled');
     });
   }
 

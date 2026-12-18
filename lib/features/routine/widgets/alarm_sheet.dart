@@ -662,7 +662,7 @@ class _AlarmSheetState extends ConsumerState<AlarmSheet> {
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: theme.onColor(theme.primary),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(theme.borderRadius > 12 ? 12 : theme.borderRadius)),
@@ -670,11 +670,11 @@ class _AlarmSheetState extends ConsumerState<AlarmSheet> {
                   shadowColor: Colors.transparent,
                 ),
                 icon: _saving
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(
-                            color: Colors.white, strokeWidth: 2),
+                            color: theme.onColor(theme.primary), strokeWidth: 2),
                       )
                     : const Icon(Icons.alarm_on_rounded, size: 18),
                 label: Text(

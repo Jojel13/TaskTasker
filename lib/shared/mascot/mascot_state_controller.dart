@@ -36,6 +36,7 @@ class MascotQueuedEvent {
   final int cycles;
   final int priority;
   final String? coalesceKey;
+  final bool isTemporary;
   final List<MascotParticleItem> particles;
 
   const MascotQueuedEvent({
@@ -43,6 +44,7 @@ class MascotQueuedEvent {
     this.cycles = 1,
     this.priority = 0,
     this.coalesceKey,
+    this.isTemporary = false,
     this.particles = const [],
   });
 }
@@ -139,12 +141,14 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
   static const int deepSleepAfterMs = 90000;
   static const int maxQueueLength = 3;
   static const int maxHistoryLength = 5;
+  static const int maxTemporaryDurationMs = 8000;
 
   static const List<String> focusActivityStates = [
     'e07_focus_hachimaki',
     'e01_study',
     'e02_read_book',
     'e03_write',
+    'e04_think',
     'e06_computer',
   ];
 
@@ -159,6 +163,8 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
   int _tapComboCount = 0;
   int _lastTapAtMs = -100000;
   bool _hasGreetedSession = false;
+  bool _currentReactionIsTemporary = false;
+  int _currentReactionElapsedMs = 0;
 
   MascotSettings _settings = const MascotSettings();
   final Map<String, int> _lastCompletedAtMs = {};
@@ -336,13 +342,14 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
   /// Contextual reaction when user creates or captures a new task.
   void notifyTaskCreated() {
     if (_isFocusActivityState) return;
-    final slug = _has('e03_write') ? 'e03_write' : 'e05_organize_tasks';
+    final slug = _has('e05_organize_tasks') ? 'e05_organize_tasks' : 'e03_write';
     if (_has(slug)) {
       _enqueueOrPlay(
         MascotQueuedEvent(
           stateName: slug,
           priority: 4,
           coalesceKey: 'task_created',
+          isTemporary: true,
         ),
       );
     }
@@ -351,14 +358,66 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
   /// Contextual reaction when starting or reviewing daily routine.
   void notifyRoutineStarted() {
     if (_isFocusActivityState) return;
-    if (_has('e05_organize_tasks')) {
+    final slug = _has('c08_determined') ? 'c08_determined' : 'e05_organize_tasks';
+    if (_has(slug)) {
       _enqueueOrPlay(
-        const MascotQueuedEvent(
-          stateName: 'e05_organize_tasks',
+        MascotQueuedEvent(
+          stateName: slug,
           priority: 5,
           coalesceKey: 'routine_started',
+          isTemporary: true,
         ),
       );
+    }
+  }
+
+  /// Playful reaction when user undoes a task completion.
+  void notifyCompletionUndone() {
+    if (_isFocusActivityState) return;
+    if (_has('c05_confused')) {
+      requestState('c05_confused', forceRestart: false);
+    }
+  }
+
+  /// Mapeia eventos de XP reais em reações proporcionais sem exagerar tarefas comuns.
+  void notifyXpEvent({required int amount, required String description}) {
+    if (amount <= 0) return;
+    final desc = description.toLowerCase();
+    final isRoutine100 = desc.contains('100%') ||
+        desc.contains('rotina') ||
+        desc.contains('bônus') ||
+        desc.contains('bonus') ||
+        desc.contains('streak');
+    final isHabit = desc.contains('(blue)') ||
+        desc.contains('hábito') ||
+        desc.contains('habito');
+    final isSubtask = desc.contains('subtarefa') ||
+        desc.contains('subtask') ||
+        desc.contains('mini') ||
+        amount <= 5;
+    final isRed = desc.contains('(red)') || (!isRoutine100 && amount >= 25);
+
+    if (isRoutine100) {
+      notifyTaskCompleted(isMajorMilestone: true);
+    } else if (isSubtask) {
+      notifySubtaskCompleted();
+    } else if (isHabit) {
+      notifyTaskCompleted(isHabit: true);
+    } else if (isRed) {
+      if (_has('b03_jump_high')) {
+        _enqueueOrPlay(
+          MascotQueuedEvent(
+            stateName: 'b03_jump_high',
+            priority: 8,
+            coalesceKey: 'task_complete_red',
+            particles: _spawnParticles('pixel_star', count: 3),
+          ),
+        );
+      } else {
+        notifyTaskCompleted();
+      }
+    } else {
+      notifyTaskCompleted();
     }
   }
 
@@ -516,6 +575,7 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
     String targetState, {
     int? cycles,
     bool forceRestart = false,
+    bool isTemporary = false,
     String? queuedAfter,
     List<MascotParticleItem>? particles,
   }) {
@@ -551,11 +611,20 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
 
     // Remember persistent posture to return to after temporary reactions!
     String returnTo = state.returnStateAfterReaction;
-    if (currentSpec != null && currentSpec.loop) {
+    if (currentSpec != null &&
+        currentSpec.loop &&
+        !_currentReactionIsTemporary) {
       returnTo = state.forcedBaseState != null
           ? _resolve(state.forcedBaseState!)
           : resolvedCurrent;
     }
+
+    final isTargetPersistent = !isTemporary &&
+        targetSpec != null &&
+        targetSpec.category == 'persistent' &&
+        targetSpec.loop;
+    _currentReactionIsTemporary = !isTargetPersistent;
+    _currentReactionElapsedMs = 0;
 
     _transitionTo(
       targetState,
@@ -572,6 +641,7 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
     if (requestState(
       event.stateName,
       cycles: event.cycles,
+      isTemporary: event.isTemporary,
       particles: event.particles,
     )) {
       return;
@@ -632,7 +702,29 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
       final frame = spec.frames[frameIdx];
       final needed = math.max(1, frame.durationMs - state.elapsedInFrameMs);
 
+      if (_currentReactionIsTemporary &&
+          _currentReactionElapsedMs >= maxTemporaryDurationMs) {
+        _currentReactionIsTemporary = false;
+        _currentReactionElapsedMs = 0;
+        final safeDest = state.forcedBaseState ?? 'idle';
+        state = state.copyWith(
+          stateName: safeDest,
+          basePosture: safeDest == 'focus'
+              ? MascotPersistentPosture.focus
+              : MascotPersistentPosture.idle,
+          stepIndex: 0,
+          elapsedInFrameMs: 0,
+          remainingCycles: 1,
+          clearQueuedState: true,
+          activeParticles: const [],
+        );
+        continue;
+      }
+
       if (remaining < needed) {
+        if (_currentReactionIsTemporary) {
+          _currentReactionElapsedMs += remaining;
+        }
         state = state.copyWith(
           elapsedInFrameMs: state.elapsedInFrameMs + remaining,
           idleQuietMs:
@@ -644,6 +736,9 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
         remaining = 0;
       } else {
         remaining -= needed;
+        if (_currentReactionIsTemporary) {
+          _currentReactionElapsedMs += needed;
+        }
         final quietAfter =
             _nextQuietMs(state.stateName, state.idleQuietMs + needed);
         final sleepAfter =
@@ -714,6 +809,16 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
     if (state.queuedStateAfterCurrent != null) {
       final queued = state.queuedStateAfterCurrent!;
       final qSpec = atlas.stateOrIdle(queued);
+      final resolvedQ = atlas.resolveStateName(queued);
+      final isQPersistent = qSpec.category == 'persistent' &&
+          (resolvedQ == 'a01_idle_breathe' ||
+              resolvedQ == 'd03_sleep_seated' ||
+              resolvedQ == 'd04_sleep_lying' ||
+              resolvedQ == 'd05_dreaming' ||
+              (state.forcedBaseState != null &&
+                  atlas.resolveStateName(state.forcedBaseState!) == resolvedQ));
+      _currentReactionIsTemporary = !isQPersistent;
+      _currentReactionElapsedMs = 0;
       state = state.copyWith(
         stateName: queued,
         stepIndex: 0,
@@ -725,10 +830,19 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
       return;
     }
 
-    // 2. Drain bounded priority event queue
-    if (_eventQueue.isNotEmpty) {
+    // 2. Drain bounded priority event queue (rechecking cooldowns & preserving cycles)
+    while (_eventQueue.isNotEmpty) {
       final nextEvent = _eventQueue.removeAt(0);
+      final resolvedNext = atlas.resolveStateName(nextEvent.stateName);
+      if (nextEvent.priority < 8 && cooldownRemainingMs(resolvedNext) > 0) {
+        continue;
+      }
       final qSpec = atlas.stateOrIdle(nextEvent.stateName);
+      final isNextPersistent = !nextEvent.isTemporary &&
+          qSpec.category == 'persistent' &&
+          qSpec.loop;
+      _currentReactionIsTemporary = !isNextPersistent;
+      _currentReactionElapsedMs = 0;
       state = state.copyWith(
         stateName: nextEvent.stateName,
         stepIndex: 0,
@@ -742,10 +856,10 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
         pendingQueueLabels:
             List.unmodifiable(_eventQueue.map((e) => e.stateName)),
       );
-      if (qSpec.loop) {
-        state = state.copyWith(remainingCycles: 1);
-      }
       return;
+    }
+    if (state.pendingQueueLabels.isNotEmpty) {
+      _syncQueueLabels();
     }
 
     // 3. Autonomous Focus Activity variety (never sleeps while focusing!)
@@ -813,13 +927,20 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
           _isNightTime ? nightSleepAfterQuietMs : sleepAfterQuietMs;
       if (quietAfterMs >= sleepThreshold) {
         final sleepState = atlas.hasState('sleep') ? 'sleep' : 'd03_sleep_seated';
+        final enterSleep = _isNightTime && atlas.hasState('d02_falling_asleep')
+            ? 'd02_falling_asleep'
+            : (atlas.hasState('t05_idle_to_sleep') ? 't05_idle_to_sleep' : sleepState);
+        _currentReactionIsTemporary = false;
+        _currentReactionElapsedMs = 0;
         state = state.copyWith(
-          stateName: sleepState,
+          stateName: enterSleep,
           basePosture: MascotPersistentPosture.sleep,
           returnStateAfterReaction: atlas.resolveStateName(sleepState),
           stepIndex: 0,
           elapsedInFrameMs: 0,
           remainingCycles: 1,
+          queuedStateAfterCurrent: enterSleep == sleepState ? null : sleepState,
+          clearQueuedState: enterSleep == sleepState,
           idleQuietMs: quietAfterMs,
           sleepElapsedMs: 0,
           activeParticles: const [],
@@ -832,6 +953,17 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
         if (_idleCyclesUntilMicroAction <= 0) {
           _scheduleNextMicroCycleCount();
           final picked = _pickAutonomousIdleAction(atlas);
+          if (picked == 't01_stand_to_sit' &&
+              atlas.hasState('t01_stand_to_sit') &&
+              atlas.hasState('t02_sit_to_stand')) {
+            _recordHistory('t01_stand_to_sit');
+            requestState(
+              't01_stand_to_sit',
+              queuedAfter: 't02_sit_to_stand',
+            );
+            state = state.copyWith(idleQuietMs: quietAfterMs);
+            return;
+          }
           if (picked != null && requestState(picked)) {
             _recordHistory(atlas.resolveStateName(picked));
             state = state.copyWith(idleQuietMs: quietAfterMs);
@@ -841,24 +973,13 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
       }
     }
 
-    // 6. Continue looping persistent state
-    if (spec.loop &&
-        (state.forcedBaseState == null ||
-            atlas.resolveStateName(state.forcedBaseState!) == resolvedCompleted)) {
-      state = state.copyWith(
-        stepIndex: 0,
-        elapsedInFrameMs: 0,
-        idleQuietMs: quietAfterMs,
-        sleepElapsedMs: sleepAfterMs,
-      );
-      return;
-    }
-
-    // 7. Smooth exit after major celebration (T10) before returning to prior posture!
+    // 6. Smooth exit after major celebration (T10) MUST run BEFORE persistent loop!
     if ((resolvedCompleted == 'f06_level_up' || resolvedCompleted == 'f05_dance') &&
         atlas.hasState('t10_celebrate_to_idle') &&
         state.forcedBaseState == null) {
       final dest = state.returnStateAfterReaction;
+      _currentReactionIsTemporary = true;
+      _currentReactionElapsedMs = 0;
       state = state.copyWith(
         stateName: 't10_celebrate_to_idle',
         stepIndex: 0,
@@ -871,11 +992,28 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
       return;
     }
 
+    // 7. Continue looping persistent state ONLY if it is NOT a temporary reaction
+    if (spec.loop &&
+        !_currentReactionIsTemporary &&
+        (state.forcedBaseState == null ||
+            atlas.resolveStateName(state.forcedBaseState!) == resolvedCompleted)) {
+      state = state.copyWith(
+        stepIndex: 0,
+        elapsedInFrameMs: 0,
+        idleQuietMs: quietAfterMs,
+        sleepElapsedMs: sleepAfterMs,
+      );
+      return;
+    }
+    final wasTemporary = _currentReactionIsTemporary;
+    _currentReactionIsTemporary = false;
+    _currentReactionElapsedMs = 0;
+
     // 8. Return to forced base state, previous persistent posture, or spec.nextState!
     final String fallback;
     if (state.forcedBaseState != null) {
       fallback = state.forcedBaseState!;
-    } else if (!spec.loop &&
+    } else if ((!spec.loop || wasTemporary) &&
         state.returnStateAfterReaction.isNotEmpty &&
         atlas.hasState(state.returnStateAfterReaction) &&
         resolvedCompleted != 't04_focus_to_idle' &&
@@ -893,10 +1031,15 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
             ? 'idle'
             : state.returnStateAfterReaction;
       } else {
-        fallback = spec.nextState == 'a01_idle_breathe' ? 'idle' : spec.nextState;
+        fallback = (spec.nextState == 'a01_idle_breathe' || wasTemporary)
+            ? 'idle'
+            : spec.nextState;
       }
     } else {
-      fallback = spec.nextState == 'a01_idle_breathe' ? 'idle' : spec.nextState;
+      fallback = (spec.nextState == 'a01_idle_breathe' ||
+              (wasTemporary && spec.nextState == resolvedCompleted))
+          ? 'idle'
+          : spec.nextState;
     }
 
     final fbSpec = atlas.stateOrIdle(fallback);
@@ -962,6 +1105,8 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
       ('a06_yawn', _isNightTime ? 0.22 : 0.06),
       ('a07_stretch_arms', _isNightTime ? 0.03 : 0.08),
       ('c04_curious', 0.07),
+      ('e04_think', 0.04),
+      ('t01_stand_to_sit', 0.03),
       ('d01_sleepy', _isNightTime ? 0.18 : 0.02),
       ('b01_crouch', 0.03),
     ];
@@ -1050,9 +1195,8 @@ final levelUpCelebrationGuardProvider =
   (ref) => LevelUpCelebrationGuard(),
 );
 
-/// Legacy convenience toggle synced cleanly with [mascotSettingsProvider] so
-/// existing tests and Dashboard quick toggle work seamlessly.
-final mascotReduceMotionProvider = StateProvider<bool>((ref) {
+/// Legacy convenience toggle derived cleanly from [mascotSettingsProvider].
+final mascotReduceMotionProvider = Provider<bool>((ref) {
   return ref.watch(mascotSettingsProvider.select((s) => s.isStatic));
 });
 
@@ -1087,16 +1231,9 @@ final mascotStateMachineProvider =
     lastObservedXpEarnedAt = newest.earnedAt;
     if (newest.amount <= 0) return;
 
-    final desc = newest.description.toLowerCase();
-    final isRoutine100 =
-        newest.amount >= 25 || desc.contains('100%') || desc.contains('rotina');
-    final isHabit = desc.contains('hábito') || desc.contains('habito');
-    final isSubtask = desc.contains('subtarefa') || newest.amount <= 3;
-
-    machine.notifyTaskCompleted(
-      isMajorMilestone: isRoutine100,
-      isHabit: isHabit,
-      isSubtask: isSubtask,
+    machine.notifyXpEvent(
+      amount: newest.amount,
+      description: newest.description,
     );
   }, fireImmediately: true);
 

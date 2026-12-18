@@ -1,6 +1,8 @@
-# Pipeline Reutilizável de Pixel Art — TaskTasker
+# Pipeline Reutilizável de Pixel Art — TaskTasker (V00-B Oficial)
 
 Este pipeline separa **arquivos-fonte editáveis** (fora do APK) dos **assets otimizados de runtime** (empacotados no Flutter), garantindo reprodutibilidade em qualquer máquina e validação automática no CI sem exigir o editor instalado no runner Linux.
+
+> **Versão vigente:** **Sapinho V00-B Oficial** — `schemaVersion: 2`, `51` estados (`41` animações A–F + `10` transições T01–T10), `445` slots lógicos deduplicados via SHA-256 em `287` tiles únicos (`1024×1152` RGBA, `4,50 MiB` decodificado, `97,5 KiB` PNG), contorno original `#000000`, `FilterQuality.none`, escala inteira (`2.0×` / `1.0×`). O exportador ativo é `tools/pixel_art/v00_official/export_runtime_v00b.py`. Os arquivos v1.1 estão arquivados em `art_source/mascot/legacy/sapo_mascot_v1_1_archive.ase`.
 
 ---
 

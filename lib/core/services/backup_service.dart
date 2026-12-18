@@ -200,6 +200,9 @@ class BackupService {
       'quietHoursStartHour': p.quietHoursStartHour,
       'quietHoursEndHour': p.quietHoursEndHour,
       'defaultSnoozeMinutes': p.defaultSnoozeMinutes,
+      'mascotMotionModeIndex': p.mascotMotionModeIndex,
+      'mascotTouchEnabled': p.mascotTouchEnabled,
+      'mascotSpontaneityIndex': p.mascotSpontaneityIndex,
       'schemaVersion': p.schemaVersion,
     };
   }
@@ -371,6 +374,9 @@ class BackupService {
       ..quietHoursStartHour = (json['quietHoursStartHour'] as num?)?.toInt() ?? 22
       ..quietHoursEndHour = (json['quietHoursEndHour'] as num?)?.toInt() ?? 7
       ..defaultSnoozeMinutes = (json['defaultSnoozeMinutes'] as num?)?.toInt() ?? 15
+      ..mascotMotionModeIndex = (json['mascotMotionModeIndex'] as num?)?.toInt() ?? 0
+      ..mascotTouchEnabled = json['mascotTouchEnabled'] as bool? ?? true
+      ..mascotSpontaneityIndex = (json['mascotSpontaneityIndex'] as num?)?.toInt() ?? 1
       ..schemaVersion = (json['schemaVersion'] as num?)?.toInt() ?? 1;
   }
 

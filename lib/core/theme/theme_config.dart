@@ -166,8 +166,8 @@ class AppThemeData {
           border: const Color(0xFF222222),
           divider: const Color(0xFF181818),
           textPrimary: const Color(0xFFF0F0F0),
-          textSecondary: const Color(0xFF8A8A8A),
-          textMuted: const Color(0xFF3D3D3D),
+          textSecondary: const Color(0xFFA0A8B8),
+          textMuted: const Color(0xFF8A94A6),
           primary: const Color(0xFF208AF0),
           primaryDim: const Color(0xFF165FA6),
           secondary: const Color(0xFFFE802B),
@@ -213,8 +213,8 @@ class AppThemeData {
           border: const Color(0xFFFE00F6).withValues(alpha: 0.3),
           divider: const Color(0xFFFE00F6).withValues(alpha: 0.15),
           textPrimary: const Color(0xFFFFFFFF),
-          textSecondary: const Color(0xFFFF7DFB),
-          textMuted: const Color(0xFF70327A),
+          textSecondary: const Color(0xFFFF88FC),
+          textMuted: const Color(0xFFC48AD6),
           primary: primaryColor,
           primaryDim: const Color(0xFFB000AB),
           secondary: secondaryColor,
@@ -265,8 +265,8 @@ class AppThemeData {
           border: const Color(0xFF005500),
           divider: const Color(0xFF003300),
           textPrimary: const Color(0xFF00FF00),
-          textSecondary: const Color(0xFF00AA00),
-          textMuted: const Color(0xFF004400),
+          textSecondary: const Color(0xFF00D600),
+          textMuted: const Color(0xFF00B800),
           primary: greenColor,
           primaryDim: const Color(0xFF008800),
           secondary: const Color(0xFF00DD00),
@@ -310,8 +310,8 @@ class AppThemeData {
           border: const Color(0xFFE2E2E9),
           divider: const Color(0xFFEBEBEF),
           textPrimary: const Color(0xFF1E2022),
-          textSecondary: const Color(0xFF525860),
-          textMuted: const Color(0xFF78818C),
+          textSecondary: const Color(0xFF474D56),
+          textMuted: const Color(0xFF5E6670),
           primary: const Color(0xFF0066CC),
           primaryDim: const Color(0xFF0044AA),
           secondary: const Color(0xFFEE6C4D),
@@ -360,9 +360,9 @@ class AppThemeData {
           card: const Color(0xFFF5EEDC),
           border: const Color(0xFFD3C6A2),
           divider: const Color(0xFFDFD5B6),
-          textPrimary: const Color(0xFF586E75),
-          textSecondary: const Color(0xFF657B83),
-          textMuted: const Color(0xFF93A1A1),
+          textPrimary: const Color(0xFF34474D),
+          textSecondary: const Color(0xFF44585F),
+          textMuted: const Color(0xFF53666D),
           primary: const Color(0xFFB58900),
           primaryDim: const Color(0xFF8A6B00),
           secondary: const Color(0xFFD33682),
@@ -406,14 +406,14 @@ class AppThemeData {
           type: type,
           name: 'Aero Glassmorphic',
           background: const Color(0xFF030D2E), // Fundo profundo que transparecerá no Scaffold
-          surface: const Color(0x1AFFFFFF), // Semi-transparente
-          surfaceVariant: const Color(0x26FFFFFF),
-          card: const Color(0x1FBDC2D6), // Efeito vidro fosco
-          border: const Color(0x33FFFFFF), // Borda fina branca
-          divider: const Color(0x1AFFFFFF),
+          surface: const Color(0x29FFFFFF), // Vidro fosco mais legível
+          surfaceVariant: const Color(0x36FFFFFF),
+          card: const Color(0x24BDC2D6), // Efeito vidro fosco
+          border: const Color(0x40FFFFFF), // Borda fina branca
+          divider: const Color(0x24FFFFFF),
           textPrimary: const Color(0xFFFFFFFF),
-          textSecondary: const Color(0xFFB5C1D6),
-          textMuted: const Color(0xFF6B7F9B),
+          textSecondary: const Color(0xFFC8D4E6),
+          textMuted: const Color(0xFFA8BBD6),
           primary: const Color(0xFF00FFCC),
           primaryDim: const Color(0xFF00BFA9),
           secondary: const Color(0xFFFF007F),
@@ -462,8 +462,8 @@ class AppThemeData {
           border: const Color(0xFFBD93F9).withValues(alpha: 0.3),
           divider: const Color(0xFF44475A),
           textPrimary: const Color(0xFFF8F8F2),
-          textSecondary: const Color(0xFF6272A4),
-          textMuted: const Color(0xFF44475A),
+          textSecondary: const Color(0xFF9AA8D1),
+          textMuted: const Color(0xFF8C97BD),
           primary: const Color(0xFFBD93F9),
           primaryDim: const Color(0xFF8C5DCA),
           secondary: const Color(0xFFFF79C6),
@@ -557,8 +557,8 @@ class AppThemeData {
           border: const Color(0xFF84623F),
           divider: const Color(0xFF382A1D),
           textPrimary: const Color(0xFFECCEB2),
-          textSecondary: const Color(0xFFA58564),
-          textMuted: const Color(0xFF6E533A),
+          textSecondary: const Color(0xFFC2A382),
+          textMuted: const Color(0xFFA8896A),
           primary: const Color(0xFFD4AF37),
           primaryDim: const Color(0xFF9E7E1D),
           secondary: const Color(0xFFCD7F32),
@@ -608,7 +608,7 @@ class AppThemeData {
           divider: const Color(0xFF463567),
           textPrimary: const Color(0xFFFFF2F5),
           textSecondary: const Color(0xFFFFB7C5),
-          textMuted: const Color(0xFF755E96),
+          textMuted: const Color(0xFFB8A2D4),
           primary: const Color(0xFFFFB7C5),
           primaryDim: const Color(0xFFCF8BA0),
           secondary: const Color(0xFFD8B4F8),
@@ -658,7 +658,7 @@ class AppThemeData {
           divider: const Color(0xFF145677),
           textPrimary: const Color(0xFFE0F2FE),
           textSecondary: const Color(0xFF90E0EF),
-          textMuted: const Color(0xFF38BDF8).withValues(alpha: 0.7),
+          textMuted: const Color(0xFF7DD3FC),
           primary: const Color(0xFF00A8E8),
           primaryDim: const Color(0xFF007EA7),
           secondary: const Color(0xFF00F5D4),
@@ -707,8 +707,8 @@ class AppThemeData {
           border: const Color(0xFF4E9F3D).withValues(alpha: 0.4),
           divider: const Color(0xFF265737),
           textPrimary: const Color(0xFFF1F8F4),
-          textSecondary: const Color(0xFF8ECA9F),
-          textMuted: const Color(0xFF386B49),
+          textSecondary: const Color(0xFF9AD4AC),
+          textMuted: const Color(0xFF7FC094),
           primary: const Color(0xFF4E9F3D),
           primaryDim: const Color(0xFF3E8230),
           secondary: const Color(0xFFE9C46A),
@@ -777,8 +777,8 @@ class AppThemeData {
     final lightDivider = HSLColor.fromColor(divider.withValues(alpha: 1.0)).withLightness(0.90).toColor().withValues(alpha: divider.a);
 
     final lightTextPrimary = HSLColor.fromColor(textPrimary).withLightness(0.12).toColor();
-    final lightTextSecondary = HSLColor.fromColor(textSecondary).withLightness(0.35).toColor();
-    final lightTextMuted = HSLColor.fromColor(textMuted).withLightness(0.50).toColor();
+    final lightTextSecondary = HSLColor.fromColor(textSecondary).withLightness(0.21).toColor();
+    final lightTextMuted = HSLColor.fromColor(textMuted).withLightness(0.24).toColor();
 
     final lightPrimary = darkenForLightSurface(primary, maxLightness: 0.38);
     final lightPrimaryDim = darkenForLightSurface(primaryDim, maxLightness: 0.30);
@@ -835,8 +835,17 @@ class AppThemeData {
     final darkDivider = HSLColor.fromColor(divider.withValues(alpha: 1.0)).withLightness(0.20).toColor().withValues(alpha: divider.a);
 
     final darkTextPrimary = HSLColor.fromColor(textPrimary).withLightness(0.92).toColor();
-    final darkTextSecondary = HSLColor.fromColor(textSecondary).withLightness(0.65).toColor();
-    final darkTextMuted = HSLColor.fromColor(textMuted).withLightness(0.40).toColor();
+    final darkTextSecondary = HSLColor.fromColor(textSecondary).withLightness(0.74).toColor();
+    final darkTextMuted = HSLColor.fromColor(textMuted).withLightness(0.62).toColor();
+
+    Color lightenForDarkSurface(Color c, {double minLightness = 0.56}) {
+      final hsl = HSLColor.fromColor(c);
+      return hsl.lightness < minLightness ? hsl.withLightness(minLightness).toColor() : c;
+    }
+
+    final darkPrimary = lightenForDarkSurface(primary);
+    final darkSecondary = lightenForDarkSurface(secondary);
+    final darkAccent = lightenForDarkSurface(accent);
 
     final darkTaskBlue = HSLColor.fromColor(taskBlue).withLightness(0.60).toColor();
     final darkTaskYellow = HSLColor.fromColor(taskYellow).withLightness(0.60).toColor();
@@ -852,6 +861,9 @@ class AppThemeData {
       textPrimary: darkTextPrimary,
       textSecondary: darkTextSecondary,
       textMuted: darkTextMuted,
+      primary: darkPrimary,
+      secondary: darkSecondary,
+      accent: darkAccent,
       taskStandard: darkTextPrimary,
       taskBlue: darkTaskBlue,
       taskYellow: darkTaskYellow,

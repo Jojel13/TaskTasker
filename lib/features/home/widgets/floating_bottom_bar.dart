@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,21 +27,28 @@ class FloatingBottomBar extends ConsumerWidget {
 
     return Padding(
       padding: EdgeInsets.fromLTRB(32, 0, 32, bottomMargin),
-      child: Container(
-        height: 68,
-        decoration: BoxDecoration(
-          color: theme.surface,
-          borderRadius: BorderRadius.circular(32),
-          border: Border.all(color: theme.border, width: 0.5),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.5),
-              blurRadius: 24,
-              offset: const Offset(0, 6),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(32),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(
+            sigmaX: theme.surface.a < 0.92 ? 12 : 0,
+            sigmaY: theme.surface.a < 0.92 ? 12 : 0,
+          ),
+          child: Container(
+            height: 68,
+            decoration: BoxDecoration(
+              color: theme.surface.a < 0.92 ? theme.modalSurface : theme.surface,
+              borderRadius: BorderRadius.circular(32),
+              border: Border.all(color: theme.border, width: 0.5),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.5),
+                  blurRadius: 24,
+                  offset: const Offset(0, 6),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: Row(
+            child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             // Home
@@ -80,7 +88,7 @@ class FloatingBottomBar extends ConsumerWidget {
                   ),
                   child: Icon(
                     Icons.add_rounded,
-                    color: theme.background,
+                    color: theme.onColor(theme.primary),
                     size: 28,
                   ),
                 ),
@@ -105,6 +113,8 @@ class FloatingBottomBar extends ConsumerWidget {
               ),
             ),
           ],
+        ),
+          ),
         ),
       ),
     );

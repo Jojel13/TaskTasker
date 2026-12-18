@@ -257,7 +257,7 @@ class _TaskSettingsSheetState extends ConsumerState<TaskSettingsSheet> {
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: theme.taskBlue,
-                    foregroundColor: Colors.white,
+                    foregroundColor: theme.onColor(theme.taskBlue),
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(theme.borderRadius > 12 ? 12 : theme.borderRadius)),
                     elevation: 0,
@@ -265,7 +265,7 @@ class _TaskSettingsSheetState extends ConsumerState<TaskSettingsSheet> {
                   onPressed: () => _save(theme),
                   child: Text(
                     'Salvar',
-                    style: theme.fontStyleBase(const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Colors.white)),
+                    style: theme.fontStyleBase(TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: theme.onColor(theme.taskBlue))),
                   ),
                 ),
               ),

@@ -120,7 +120,7 @@ class _XpBarState extends ConsumerState<XpBar> {
                 clipBehavior: Clip.none,
                 children: [
                   const SapoMascotWidget(
-                    size: 112,
+                    size: 136,
                     forcedState: 'celebrate',
                     interactive: false,
                   ),

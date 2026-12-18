@@ -72,6 +72,7 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
   Timer? _tickTimer;
   AppLifecycleState _lifecycleState = AppLifecycleState.resumed;
   double _swipeAccumulatedDx = 0.0;
+  String? _lastScheduledStateName;
 
   bool get _usesLocalMachine =>
       widget.controllerOverride != null || widget.forcedState != null;
@@ -127,12 +128,17 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
           useTransition: widget.useTransitions,
         );
       } else {
+        if (widget.useTransitions && _localMachine != null) {
+          _localMachine!.setForcedBaseState(null, useTransition: true);
+        }
         _localMachine?.dispose();
         _localMachine = null;
         if (_bundle != null) {
-          ref
-              .read(mascotStateMachineProvider.notifier)
-              .attachAtlas(_bundle!.atlas);
+          final global = ref.read(mascotStateMachineProvider.notifier);
+          global.attachAtlas(_bundle!.atlas);
+          if (widget.useTransitions && oldWidget.forcedState == 'focus') {
+            global.requestState('t04_focus_to_idle', forceRestart: false);
+          }
         }
       }
       _syncTimer();
@@ -176,6 +182,7 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
       machine.attachAtlas(_bundle!.atlas);
     }
     final rawWaitMs = machine.currentFrameRemainingMs;
+    _lastScheduledStateName = machine.currentPlayback.stateName;
     final speed = widget.playbackSpeed.clamp(0.1, 4.0);
     final scaledWaitMs = (rawWaitMs / speed).round().clamp(16, 5000);
 
@@ -191,6 +198,7 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
   }
 
   bool _isStaticMode() {
+    if (widget.controllerOverride != null) return false;
     final legacyReduce = ref.read(mascotReduceMotionProvider);
     final settings = ref.read(mascotSettingsProvider);
     return legacyReduce || settings.isStatic;
@@ -269,7 +277,24 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
     final theme = ref.watch(currentThemeProvider);
     final legacyReduce = ref.watch(mascotReduceMotionProvider);
     final mascotSettings = ref.watch(mascotSettingsProvider);
-    final reduceMotion = legacyReduce || mascotSettings.isStatic;
+    final reduceMotion = widget.controllerOverride != null
+        ? false
+        : (legacyReduce || mascotSettings.isStatic);
+
+    if (_localMachine != null) {
+      _localMachine!.updateSettings(mascotSettings);
+    }
+
+    if (!_usesLocalMachine) {
+      ref.listen<String>(
+        mascotStateMachineProvider.select((s) => s.stateName),
+        (prev, next) {
+          if (next != _lastScheduledStateName && mounted) {
+            _syncTimer();
+          }
+        },
+      );
+    }
 
     final playbackState = _usesLocalMachine
         ? _activeMachine.currentPlayback
@@ -287,26 +312,37 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
 
     final bundle = _bundle;
     MascotFrameSpec? frameSpec;
+    MascotStateSpec? activeSpec;
     if (bundle != null) {
-      final spec = bundle.atlas.stateOrIdle(playbackState.stateName);
+      activeSpec = bundle.atlas.stateOrIdle(playbackState.stateName);
       final idx = reduceMotion
           ? 0
-          : playbackState.stepIndex.clamp(0, spec.frames.length - 1);
-      frameSpec = spec.frames[idx];
+          : playbackState.stepIndex.clamp(0, activeSpec.frames.length - 1);
+      frameSpec = activeSpec.frames[idx];
     }
 
     final bool isExcited = _isExcitedState(playbackState.stateName);
     final bool isSleeping = _isSleepingState(playbackState.stateName);
+    final bool hasEmbeddedSleepFx = activeSpec != null &&
+        activeSpec.effects.any((e) => e == 'fx_zzz' || e == 'fx_dream_bubble');
+
+    // Escala inteira nearest-neighbor exata (64px base): 128px (2.0x) ou 64px (1.0x)
+    final double spriteSize = widget.showBorder
+        ? (widget.size >= 132 ? 128.0 : (widget.size >= 68 ? 64.0 : widget.size))
+        : widget.size;
 
     final Widget spriteCanvas = (bundle != null && frameSpec != null)
-        ? CustomPaint(
-            size: Size.square(widget.size),
-            painter: PixelRegionPainter(
-              image: bundle.spritesheet,
-              srcRect: frameSpec.srcRect,
+        ? SizedBox.square(
+            dimension: spriteSize,
+            child: CustomPaint(
+              size: Size.square(spriteSize),
+              painter: PixelRegionPainter(
+                image: bundle.spritesheet,
+                srcRect: frameSpec.srcRect,
+              ),
             ),
           )
-        : SizedBox.square(dimension: widget.size);
+        : SizedBox.square(dimension: spriteSize);
 
     Widget sapo = RepaintBoundary(
       child: widget.showBorder
@@ -328,8 +364,7 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
                     : null,
               ),
               child: ClipOval(
-                child: Padding(
-                  padding: EdgeInsets.all(widget.size * 0.03),
+                child: Center(
                   child: spriteCanvas,
                 ),
               ),
@@ -356,7 +391,7 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
         clipBehavior: Clip.none,
         children: [
           sapo,
-          if (isSleeping && !reduceMotion && !widget.isHeader)
+          if (isSleeping && !hasEmbeddedSleepFx && !reduceMotion && !widget.isHeader)
             Positioned(
               top: -particleSize * 0.25,
               right: -particleSize * 0.15,

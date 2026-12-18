@@ -1,4 +1,6 @@
-# Catálogo de Animações e Máquina de Estados — Sapinho
+> **Nota Histórica (Arquivado):** Este catálogo documenta os 10 estados / 40 quadros da versão v1.1 (**arquivada**). O catálogo runtime vigente é o **V00-B Oficial** com **51 estados** (41 animações A–F + 10 transições T01–T10, 445 slots / 287 tiles únicos) definido em `assets/pixel_art/mascot/animations/mascot_atlas.json` (`schemaVersion: 2`).
+
+# Catálogo de Animações e Máquina de Estados — Sapinho (v1.1 Arquivada)
 
 O spritesheet runtime [`assets/pixel_art/mascot/spritesheets/sapo_mascot_sheet.png`](../../assets/pixel_art/mascot/spritesheets/sapo_mascot_sheet.png) (`512×320`, grade `8×5`) contém **40 quadros exclusivos** (`64×64`) organizados em **10 estados** com durações variáveis por quadro (`durationMs`), descritos em [`mascot_atlas.json`](../../assets/pixel_art/mascot/animations/mascot_atlas.json).
 

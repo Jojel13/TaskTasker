@@ -296,7 +296,7 @@ class _AlarmRingingScreenState extends ConsumerState<AlarmRingingScreen> with Si
                       onPressed: () => _completeTask(theme),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: theme.accent,
-                        foregroundColor: Colors.white,
+                        foregroundColor: theme.onColor(theme.accent),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),

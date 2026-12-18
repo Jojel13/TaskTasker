@@ -1468,7 +1468,7 @@
     "batch": 4,
     "title": "Dancar (Ritmo Alegre)",
     "description": "Danca ritmica com passos laterais alternados, bracos em balanco oposto, olhos felizes, bochechas rosadas e estrelas.",
-    "loop": true,
+    "loop": false,
     "priority": 7,
     "category": "temporary",
     "frameCount": 12,

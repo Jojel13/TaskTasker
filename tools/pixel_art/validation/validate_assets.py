@@ -127,6 +127,9 @@ def validate_mascot_runtime_and_source(errors: list[str]) -> None:
         seen_durations: set[int] = set()
         checked_tiles: set[tuple[int, int, int, int]] = set()
         for s_name, s_data in states.items():
+            category = s_data.get("category", "")
+            if category in ("temporary", "transition") and bool(s_data.get("loop", False)):
+                fail(errors, f"Non-persistent state '{s_name}' (category={category}) must have loop=false")
             next_st = s_data.get("nextState")
             if next_st not in states:
                 fail(errors, f"State '{s_name}' references invalid nextState '{next_st}'")

@@ -12,9 +12,9 @@ class AppTheme {
   static ThemeData createTheme(AppThemeData theme) {
     final isDark = theme.isDark;
     final brightness = isDark ? Brightness.dark : Brightness.light;
-    final onPrimary = theme.primary.computeLuminance() > 0.5 ? Colors.black : Colors.white;
-    final onSecondary = theme.secondary.computeLuminance() > 0.5 ? Colors.black : Colors.white;
-    final onError = theme.taskRed.computeLuminance() > 0.5 ? Colors.black : Colors.white;
+    final onPrimary = theme.onColor(theme.primary);
+    final onSecondary = theme.onColor(theme.secondary);
+    final onError = theme.onColor(theme.taskRed);
 
     final colorScheme = isDark
         ? ColorScheme.dark(
@@ -96,7 +96,7 @@ class AppTheme {
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: theme.surface,
+        backgroundColor: theme.modalSurface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         titleTextStyle: theme.fontStyleBase(TextStyle(
           color: theme.textPrimary,

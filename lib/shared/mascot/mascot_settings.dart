@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:isar/isar.dart';
+import '../../core/providers/core_providers.dart';
+import '../models/user_profile.dart';
 
 /// Animation intensity mode for Sapinho V00-B (Section 17).
 enum MascotMotionMode {
@@ -62,30 +65,95 @@ class MascotSettings {
 }
 
 class MascotSettingsNotifier extends StateNotifier<MascotSettings> {
-  MascotSettingsNotifier() : super(const MascotSettings());
+  final Isar? _isar;
+  bool _hydrated = false;
+
+  MascotSettingsNotifier({Isar? isar, MascotSettings? initial})
+      : _isar = isar,
+        super(initial ?? const MascotSettings());
+
+  void hydrateFromProfile(UserProfile? profile) {
+    if (profile == null) return;
+    final motionIdx =
+        profile.mascotMotionModeIndex.clamp(0, MascotMotionMode.values.length - 1);
+    final spontIdx = profile.mascotSpontaneityIndex
+        .clamp(0, MascotSpontaneityLevel.values.length - 1);
+    final next = MascotSettings(
+      motionMode: MascotMotionMode.values[motionIdx],
+      touchInteractionsEnabled: profile.mascotTouchEnabled,
+      spontaneity: MascotSpontaneityLevel.values[spontIdx],
+    );
+    if (!_hydrated ||
+        state.motionMode != next.motionMode ||
+        state.touchInteractionsEnabled != next.touchInteractionsEnabled ||
+        state.spontaneity != next.spontaneity) {
+      _hydrated = true;
+      state = next;
+    }
+  }
+
+  Future<void> _persist(MascotSettings next) async {
+    final isar = _isar;
+    if (isar == null || !isar.isOpen) return;
+    try {
+      await isar.writeTxn(() async {
+        final profile = await isar.userProfiles.get(1);
+        if (profile == null) return;
+        profile.mascotMotionModeIndex = next.motionMode.index;
+        profile.mascotTouchEnabled = next.touchInteractionsEnabled;
+        profile.mascotSpontaneityIndex = next.spontaneity.index;
+        await isar.userProfiles.put(profile);
+      });
+    } catch (e) {
+      debugPrint('MascotSettings persist warning: $e');
+    }
+  }
 
   void setMotionMode(MascotMotionMode mode) {
-    state = state.copyWith(motionMode: mode);
+    final next = state.copyWith(motionMode: mode);
+    state = next;
+    _persist(next);
   }
 
   void setTouchInteractionsEnabled(bool enabled) {
-    state = state.copyWith(touchInteractionsEnabled: enabled);
+    final next = state.copyWith(touchInteractionsEnabled: enabled);
+    state = next;
+    _persist(next);
   }
 
   void setSpontaneity(MascotSpontaneityLevel level) {
-    state = state.copyWith(spontaneity: level);
+    final next = state.copyWith(spontaneity: level);
+    state = next;
+    _persist(next);
   }
 
   void toggleStaticQuick() {
-    state = state.copyWith(
+    final next = state.copyWith(
       motionMode: state.isStatic
           ? MascotMotionMode.full
           : MascotMotionMode.staticOnly,
     );
+    state = next;
+    _persist(next);
   }
 }
 
 final mascotSettingsProvider =
-    StateNotifierProvider<MascotSettingsNotifier, MascotSettings>(
-  (ref) => MascotSettingsNotifier(),
-);
+    StateNotifierProvider<MascotSettingsNotifier, MascotSettings>((ref) {
+  Isar? isar;
+  try {
+    isar = ref.read(isarProvider);
+  } catch (_) {
+    isar = null; // Permite ProviderContainer() isolado em testes unitários
+  }
+  final notifier = MascotSettingsNotifier(isar: isar);
+  if (isar != null) {
+    final initial = ref.read(userProfileProvider).valueOrNull;
+    if (initial != null) notifier.hydrateFromProfile(initial);
+    ref.listen<AsyncValue<UserProfile?>>(userProfileProvider, (_, next) {
+      final profile = next.valueOrNull;
+      if (profile != null) notifier.hydrateFromProfile(profile);
+    });
+  }
+  return notifier;
+});

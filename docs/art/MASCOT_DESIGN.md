@@ -1,4 +1,6 @@
-# Design do Mascote "Sapinho" — Direção de Arte e Evolução Visual
+> **Nota Histórica (Arquivado):** Este documento descreve a proposta intermediária v1.1 (contorno colorido `#1B3626`, 40 quadros), **rejeitada** em favor da restauração fiel do **Sapinho V00-B Oficial** (contorno `#000000`, 51 estados, 287 tiles únicos deduplicados). Consulte o manual vigente em [`v00_official/`](v00_official/) e `PIXEL_ART_PIPELINE.md`.
+
+# Design do Mascote "Sapinho" — Direção de Arte e Evolução Visual (v1.1 Arquivada)
 
 ## 1. Preservação de Identidade
 

@@ -26,32 +26,6 @@ class XpDashboardScreen extends ConsumerWidget {
     final profile = ref.watch(userProfileProvider).valueOrNull;
     if (profile == null) return Scaffold(backgroundColor: theme.background);
 
-    final mascotPlayback = ref.watch(mascotStateMachineProvider);
-    final todayRoutine = ref.watch(todayRoutineProvider).valueOrNull;
-    final todayDays = todayRoutine != null
-        ? ref.watch(routineDaysProvider(todayRoutine.id)).valueOrNull
-        : null;
-    final todayTasks = todayDays?.todayTasks ?? const [];
-    final completedToday =
-        todayTasks.where((t) => t.status == TaskStatus.completed).length;
-    final radarTasks = ref.watch(radarProvider).valueOrNull ?? const [];
-    final now = DateTime.now();
-    final overdueCriticalCount =
-        radarTasks.where((info) => info.isCriticalOverdue).length;
-
-    final speech = MascotSpeechEngine.pickMessage(
-      MascotSpeechContext(
-        level: profile.currentLevel,
-        streakDays: profile.streakDays,
-        completedToday: completedToday,
-        totalToday: todayTasks.length,
-        overdueCriticalCount: overdueCriticalCount,
-        hourOfDay: now.hour,
-        currentStateName: mascotPlayback.stateName,
-        variationSeed: mascotPlayback.interactionCount + now.day,
-      ),
-    );
-
     final totalXp = profile.totalXP;
     final level = profile.currentLevel;
     final accumulatedBeforeCurrent = XpService.xpAccumulatedForLevel(level);
@@ -101,8 +75,6 @@ class XpDashboardScreen extends ConsumerWidget {
                 ),
                 onPressed: () {
                   ref.read(mascotSettingsProvider.notifier).toggleStaticQuick();
-                  ref.read(mascotReduceMotionProvider.notifier).state =
-                      !reduced;
                 },
               );
             },
@@ -115,34 +87,19 @@ class XpDashboardScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Mascot interativo animado (128px = escala inteira 2x de 64x64)
-              const SapoMascotWidget(size: 128),
+              // Mascot interativo animado (136px externo -> 128x128px exato = escala inteira 2.0x)
+              const SapoMascotWidget(size: 136),
               const SizedBox(height: 8),
               // Setinha apontando para cima (△)
               CustomPaint(
                 size: const Size(16, 8),
                 painter: _TrianglePainter(color: theme.surfaceVariant.withValues(alpha: 0.8)),
               ),
-              // Balão de fala do Sapo Mascot posicionado abaixo do mascote
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: theme.surfaceVariant.withValues(alpha: 0.8),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: theme.accent.withValues(alpha: 0.35), width: 1.0),
-                  boxShadow: theme.useGlowBorder ? theme.glowShadow(theme.accent, intensity: 0.15) : null,
-                ),
-                child: Text(
-                  speech,
-                  textAlign: TextAlign.center,
-                  style: theme.fontStyleBase(TextStyle(
-                    color: theme.textPrimary,
-                    fontSize: 12,
-                    fontStyle: FontStyle.italic,
-                    fontWeight: FontWeight.w600,
-                  )),
-                ),
+              // Balão de fala isolado: reconstruções de frame do mascote NÃO reconstroem a tela inteira
+              _MascotSpeechBubble(
+                level: level,
+                streakDays: profile.streakDays,
+                theme: theme,
               ),
               const SizedBox(height: 4),
               Text(
@@ -238,7 +195,7 @@ class XpDashboardScreen extends ConsumerWidget {
                       }
                       return HeatMap(
                         datasets: dataset,
-                        colorMode: ColorMode.opacity,
+                        colorMode: ColorMode.color,
                         showText: false,
                         scrollable: true,
                         size: 30,
@@ -251,8 +208,16 @@ class XpDashboardScreen extends ConsumerWidget {
                         defaultColor: theme.surfaceVariant,
                         textColor: theme.textSecondary,
                         onClick: (value) {
+                          final level = dataset[DateTime(value.year, value.month, value.day)] ?? 0;
+                          final label = switch (level) {
+                            4 => '75–100% concluído',
+                            3 => '50–74% concluído',
+                            2 => '25–49% concluído',
+                            1 => '1–24% concluído',
+                            _ => 'Sem atividade registrada',
+                          };
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            content: Text('Atividade no dia ${value.day}/${value.month}'),
+                            content: Text('${value.day}/${value.month}: $label'),
                             duration: const Duration(seconds: 2),
                           ));
                         },
@@ -349,6 +314,70 @@ class XpDashboardScreen extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _MascotSpeechBubble extends ConsumerWidget {
+  final int level;
+  final int streakDays;
+  final AppThemeData theme;
+
+  const _MascotSpeechBubble({
+    required this.level,
+    required this.streakDays,
+    required this.theme,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (stateName, interactionCount) = ref.watch(
+      mascotStateMachineProvider.select((s) => (s.stateName, s.interactionCount)),
+    );
+    final todayRoutine = ref.watch(todayRoutineProvider).valueOrNull;
+    final todayDays = todayRoutine != null
+        ? ref.watch(routineDaysProvider(todayRoutine.id)).valueOrNull
+        : null;
+    final todayTasks = todayDays?.todayTasks ?? const [];
+    final completedToday =
+        todayTasks.where((t) => t.status == TaskStatus.completed).length;
+    final radarTasks = ref.watch(radarProvider).valueOrNull ?? const [];
+    final overdueCriticalCount =
+        radarTasks.where((info) => info.isCriticalOverdue).length;
+    final now = DateTime.now();
+
+    final speech = MascotSpeechEngine.pickMessage(
+      MascotSpeechContext(
+        level: level,
+        streakDays: streakDays,
+        completedToday: completedToday,
+        totalToday: todayTasks.length,
+        overdueCriticalCount: overdueCriticalCount,
+        hourOfDay: now.hour,
+        currentStateName: stateName,
+        variationSeed: interactionCount + now.day,
+      ),
+    );
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: theme.surfaceVariant.withValues(alpha: 0.8),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.accent.withValues(alpha: 0.35), width: 1.0),
+        boxShadow: theme.useGlowBorder ? theme.glowShadow(theme.accent, intensity: 0.15) : null,
+      ),
+      child: Text(
+        speech,
+        textAlign: TextAlign.center,
+        style: theme.fontStyleBase(TextStyle(
+          color: theme.textPrimary,
+          fontSize: 12,
+          fontStyle: FontStyle.italic,
+          fontWeight: FontWeight.w600,
+        )),
       ),
     );
   }

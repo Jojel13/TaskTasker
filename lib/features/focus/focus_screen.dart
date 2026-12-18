@@ -286,7 +286,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
                         label: Text(
                           '$minutes min',
                           style: theme.fontStyleBase(TextStyle(
-                            color: isSelected ? Colors.white : theme.textSecondary,
+                            color: isSelected ? theme.onColor(theme.primary) : theme.textSecondary,
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           )),
@@ -400,7 +400,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
       child: Row(
         children: [
           SapoMascotWidget(
-            size: 48,
+            size: 64,
             isHeader: true,
             showBorder: false,
             forcedState: _isRunning ? 'focus' : null,
@@ -434,7 +434,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
     return ElevatedButton.icon(
       style: ElevatedButton.styleFrom(
         backgroundColor: color,
-        foregroundColor: Colors.white,
+        foregroundColor: theme.onColor(color),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         elevation: 0,

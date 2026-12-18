@@ -1205,17 +1205,10 @@ class _WeekendEditSheetState extends ConsumerState<_WeekendEditSheet> {
             widget.task.id,
             text,
             _subtaskControllers.map((c) => c.text).toList(),
+            color: _selectedColor,
+            dueDate: _selectedDueDate,
+            updateSchedule: true,
           );
-      final isar = ref.read(isarProvider);
-      await isar.writeTxn(() async {
-        final t = await isar.tasks.get(widget.task.id);
-        if (t != null) {
-          t.color = _selectedColor;
-          t.dueDate = _selectedDueDate;
-          t.scheduledDate = _selectedDueDate;
-          await isar.tasks.put(t);
-        }
-      });
       ref.invalidate(weekendTasksProvider);
       ref.invalidate(radarProvider);
       if (mounted) Navigator.pop(context);

@@ -78,10 +78,7 @@ class _TaskCardState extends ConsumerState<TaskCard> {
 
   bool get _isDone => widget.task.status == TaskStatus.completed;
 
-  bool get _isToggleLocked => widget.isReadOnly ||
-      (widget.task.color == TaskColor.red &&
-       widget.task.scheduledDate != null &&
-       widget.task.scheduledDate!.isAfter(DateTime.now()));
+  bool get _isToggleLocked => widget.isReadOnly;
 
   Color _getCardBgColor(AppThemeData theme, TaskColor color) => switch (color) {
     TaskColor.standard => theme.cardStandard,
@@ -594,7 +591,7 @@ class _TaskCardState extends ConsumerState<TaskCard> {
               if (widget.task.hasAlarm && !_isDone)
                 _AlarmBadge(alarmTime: widget.task.alarmTime!),
 
-              if (widget.task.color == TaskColor.red && widget.task.scheduledDate != null) ...[
+              if (!widget.isReadOnly && widget.task.color == TaskColor.red && widget.task.scheduledDate != null) ...[
                 IconButton(
                   icon: Icon(Icons.calendar_month_rounded, size: 16, color: theme.taskRed),
                   onPressed: () async {
@@ -634,6 +631,18 @@ class _TaskCardState extends ConsumerState<TaskCard> {
                 ),
                 _CountdownBadge(scheduledDate: widget.task.scheduledDate!),
               ],
+
+              if (!widget.isReadOnly)
+                SizedBox(
+                  width: 36,
+                  height: 44,
+                  child: IconButton(
+                    tooltip: 'Opções da tarefa',
+                    padding: EdgeInsets.zero,
+                    icon: Icon(Icons.more_vert_rounded, size: 18, color: theme.textSecondary),
+                    onPressed: () => TaskSettingsSheet.show(context, widget.task),
+                  ),
+                ),
 
               if (!widget.isReadOnly || _isDone)
                 Stack(

@@ -124,6 +124,7 @@ class _RoutineCardState extends ConsumerState<RoutineCard> {
     }
 
     return GestureDetector(
+      onTap: widget.onTap,
       onLongPress: _showDeleteDialog,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 250),

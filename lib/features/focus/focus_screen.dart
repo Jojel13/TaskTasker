@@ -6,6 +6,7 @@ import '../../core/providers/core_providers.dart';
 import '../../core/theme/theme_config.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../shared/models/task.dart';
+import '../../core/services/alarm_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../shared/widgets/sapo_mascot_widget.dart';
 
@@ -37,6 +38,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
   @override
   void dispose() {
     _timer?.cancel();
+    AlarmService.cancelFocusEndNotification();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -71,8 +73,13 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
 
   void _startTimer() {
     if (_isRunning) return;
-    _endTime = DateTime.now().add(Duration(seconds: _secondsRemaining));
+    final end = DateTime.now().add(Duration(seconds: _secondsRemaining));
+    _endTime = end;
     setState(() => _isRunning = true);
+    AlarmService.scheduleFocusEndNotification(
+      taskText: widget.task.text,
+      endTime: end,
+    );
 
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       _syncRemainingFromClock();
@@ -82,6 +89,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
   void _pauseTimer() {
     _timer?.cancel();
     _timer = null;
+    AlarmService.cancelFocusEndNotification();
     if (_endTime != null) {
       final diff = _endTime!.difference(DateTime.now()).inSeconds;
       _secondsRemaining = diff > 0 ? diff : 0;
@@ -94,6 +102,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
     _timer?.cancel();
     _timer = null;
     _endTime = null;
+    AlarmService.cancelFocusEndNotification();
     setState(() {
       _isRunning = false;
       _secondsRemaining = _selectedMinutes * 60;
@@ -109,6 +118,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
   }
 
   Future<void> _onFocusCompleted() async {
+    await AlarmService.cancelFocusEndNotification();
     // 1 & 2: Incrementar focusCount e registrar XP via service centralizado
     await ref.read(routineServiceProvider).recordFocusSession(widget.task.id);
     widget.task.focusCount++;
@@ -165,7 +175,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Tarefa concluída!', style: theme.fontStyleBase(const TextStyle(color: Colors.white))),
+                      content: Text('Tarefa concluída!', style: theme.fontStyleBase(TextStyle(color: theme.onColor(theme.accent)))),
                       backgroundColor: theme.accent,
                     ),
                   );
@@ -192,7 +202,40 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
     final minStr = (_secondsRemaining ~/ 60).toString().padLeft(2, '0');
     final secStr = (_secondsRemaining % 60).toString().padLeft(2, '0');
 
-    return Scaffold(
+    return PopScope(
+      canPop: !_isRunning,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop || !_isRunning) return;
+        final leave = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            backgroundColor: theme.modalSurface,
+            title: Text(
+              'Sair do Modo Foco?',
+              style: theme.fontStyleBase(TextStyle(color: theme.textPrimary, fontWeight: FontWeight.bold)),
+            ),
+            content: Text(
+              'A sessão de foco em andamento será encerrada e o lembrete será cancelado.',
+              style: theme.fontStyleBase(TextStyle(color: theme.textSecondary)),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text('Continuar focando', style: theme.fontStyleBase(TextStyle(color: theme.primary))),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text('Sair', style: theme.fontStyleBase(TextStyle(color: theme.taskRed))),
+              ),
+            ],
+          ),
+        );
+        if (leave == true && context.mounted) {
+          _resetTimer();
+          Navigator.pop(context);
+        }
+      },
+      child: Scaffold(
       backgroundColor: theme.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -345,6 +388,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
             ],
           ),
         ),
+      ),
       ),
     );
   }

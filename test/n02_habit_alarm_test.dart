@@ -54,11 +54,11 @@ void main() {
       expect(updated.alarmRepeat, isTrue);
       expect(updated.alarmFullScreen, isTrue);
 
-      // Hoje (10:15 > 08:00) + próximos habitWindowDays (14) dias = 15 agendamentos de hábito
+      // Com alarmRepeat=true: 3 disparos/dia (0, +5, +10m) x (hoje + 14 dias) = 45 agendamentos
       final habitNotifs = env.fakeNotifs.activeScheduled.values
           .where((c) => c.payload == AlarmService.habitPayload('h-alarm-1'))
           .toList();
-      expect(habitNotifs.length, AlarmService.habitWindowDays + 1);
+      expect(habitNotifs.length, (AlarmService.habitWindowDays + 1) * 3);
     });
 
     test('setHabitAlarm com rotina de hoje aberta sincroniza ocorrência ativa sem duplicar alarme de hoje', () async {

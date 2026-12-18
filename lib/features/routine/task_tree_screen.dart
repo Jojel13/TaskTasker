@@ -89,9 +89,14 @@ class _TaskTreeScreenState extends ConsumerState<TaskTreeScreen> {
     );
     ctrl.dispose();
     if (updated == null || updated.isEmpty) return;
-    sub.text = updated;
-    final isar = ref.read(isarProvider);
-    await isar.writeTxn(() => isar.tasks.put(widget.task));
+    final fresh = await ref.read(routineServiceProvider).renameSubtask(
+          widget.task.id,
+          index,
+          updated,
+        );
+    if (fresh != null) {
+      widget.task.subtasks = fresh.subtasks;
+    }
     await _invalidateProviders();
     if (mounted) setState(() {});
   }
@@ -117,51 +122,40 @@ class _TaskTreeScreenState extends ConsumerState<TaskTreeScreen> {
     );
     ctrl.dispose();
     if (updated == null || updated.isEmpty) return;
-    mini.text = updated;
-    final isar = ref.read(isarProvider);
-    await isar.writeTxn(() => isar.tasks.put(widget.task));
+    final fresh = await ref.read(routineServiceProvider).renameMiniTask(
+          widget.task.id,
+          subIndex,
+          miniIndex,
+          updated,
+        );
+    if (fresh != null) {
+      widget.task.subtasks = fresh.subtasks;
+    }
     await _invalidateProviders();
     if (mounted) setState(() {});
   }
 
   void _addSubtask(String text) async {
-    final isar = ref.read(isarProvider);
-    final task = widget.task;
-
-    final sub = Subtask()
-      ..text = text
-      ..createdAt = DateTime.now()
-      ..sortOrder = task.subtasks.length;
-
-    task.subtasks = [...task.subtasks, sub];
-    task.hasSubtasks = true;
-
-    await isar.writeTxn(() async {
-      await isar.tasks.put(task);
-    });
+    final fresh = await ref
+        .read(routineServiceProvider)
+        .addSubtask(widget.task.id, text);
+    if (fresh != null) {
+      widget.task.subtasks = fresh.subtasks;
+      widget.task.hasSubtasks = fresh.hasSubtasks;
+    }
     await _invalidateProviders();
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
   void _addMiniTask(Subtask parentSubtask, int subIndex, String text) async {
-    final isar = ref.read(isarProvider);
-    final task = widget.task;
-
-    final mini = MiniTask()
-      ..text = text
-      ..sortOrder = parentSubtask.miniTasks.length;
-
-    parentSubtask.miniTasks = [...parentSubtask.miniTasks, mini];
-
-    final newSubs = List<Subtask>.from(task.subtasks);
-    newSubs[subIndex] = parentSubtask;
-    task.subtasks = newSubs;
-
-    await isar.writeTxn(() async {
-      await isar.tasks.put(task);
-    });
+    final fresh = await ref
+        .read(routineServiceProvider)
+        .addMiniTask(widget.task.id, subIndex, text);
+    if (fresh != null) {
+      widget.task.subtasks = fresh.subtasks;
+    }
     await _invalidateProviders();
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
   Future<void> _toggleSubtask(int index) async {
@@ -193,80 +187,37 @@ class _TaskTreeScreenState extends ConsumerState<TaskTreeScreen> {
   }
 
   void _deleteSubtask(int index) async {
-    final sub = widget.task.subtasks[index];
-    int xpToDeduct = 0;
-    if (sub.isCompleted) {
-      xpToDeduct += 3;
+    final fresh = await ref
+        .read(routineServiceProvider)
+        .deleteSubtask(widget.task.id, index);
+    if (fresh != null) {
+      widget.task.subtasks = fresh.subtasks;
+      widget.task.hasSubtasks = fresh.hasSubtasks;
     }
-    for (final mini in sub.miniTasks) {
-      if (mini.isCompleted) {
-        xpToDeduct += 5;
-      }
-    }
-
-    final newSubs = List<Subtask>.from(widget.task.subtasks);
-    newSubs.removeAt(index);
-    widget.task.subtasks = newSubs;
-
-    if (widget.task.subtasks.isEmpty) {
-      widget.task.hasSubtasks = false;
-    }
-
-    final isar = ref.read(isarProvider);
-    await isar.writeTxn(() async {
-      await isar.tasks.put(widget.task);
-    });
-
-    if (xpToDeduct > 0) {
-      await ref.read(xpServiceProvider).deductXp(xpToDeduct, 'Subtask deletada (${sub.text})');
-    }
-
     await _invalidateProviders();
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
   void _deleteMiniTask(int subIndex, int miniIndex) async {
-    final sub = widget.task.subtasks[subIndex];
-    final mini = sub.miniTasks[miniIndex];
-    final wasCompleted = mini.isCompleted;
-
-    final newMinis = List<MiniTask>.from(sub.miniTasks);
-    newMinis.removeAt(miniIndex);
-    sub.miniTasks = newMinis;
-
-    final newSubs = List<Subtask>.from(widget.task.subtasks);
-    newSubs[subIndex] = sub;
-    widget.task.subtasks = newSubs;
-
-    final isar = ref.read(isarProvider);
-    await isar.writeTxn(() async {
-      await isar.tasks.put(widget.task);
-    });
-
-    if (wasCompleted) {
-      await ref.read(xpServiceProvider).deductXp(5, 'MiniTask deletada (${mini.text})');
+    final fresh = await ref
+        .read(routineServiceProvider)
+        .deleteMiniTask(widget.task.id, subIndex, miniIndex);
+    if (fresh != null) {
+      widget.task.subtasks = fresh.subtasks;
     }
-
     await _invalidateProviders();
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
   void _reorderSubtasks(int oldIndex, int newIndex) async {
-    final subs = List<Subtask>.from(widget.task.subtasks);
-    final moved = subs.removeAt(oldIndex);
-    subs.insert(newIndex, moved);
-
-    for (int i = 0; i < subs.length; i++) {
-      subs[i].sortOrder = i;
+    final fresh = await ref
+        .read(routineServiceProvider)
+        .reorderSubtasks(widget.task.id, oldIndex, newIndex);
+    if (fresh != null) {
+      widget.task.subtasks = fresh.subtasks;
     }
-
-    widget.task.subtasks = subs;
-    final isar = ref.read(isarProvider);
-    await isar.writeTxn(() async {
-      await isar.tasks.put(widget.task);
-    });
     await _invalidateProviders();
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
   Color _getTaskColor(AppThemeData theme) => switch (widget.task.color) {

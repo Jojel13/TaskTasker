@@ -1,13 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar/isar.dart';
-import 'package:task_tasker/core/providers/core_providers.dart';
 import 'package:task_tasker/core/services/alarm_reconciler.dart';
 import 'package:task_tasker/core/services/alarm_service.dart';
 import 'package:task_tasker/core/services/routine_service.dart';
 import 'package:task_tasker/shared/models/blue_habit.dart';
 import 'package:task_tasker/shared/models/enums.dart';
 import 'package:task_tasker/shared/models/mini_task.dart';
-import 'package:task_tasker/shared/models/routine.dart';
 import 'package:task_tasker/shared/models/subtask.dart';
 import 'package:task_tasker/shared/models/task.dart';
 import 'package:task_tasker/shared/models/user_profile.dart';

@@ -36,7 +36,9 @@ void main() {
       await svc.setAlarm(task, DateTime(2026, 12, 10, 15, 30));
 
       final scheduledForTask = env.fakeNotifs.activeScheduled.values
-          .where((c) => c.payload == 'complete_task_${task.id}')
+          .where((c) =>
+              c.payload == 'complete_task_${task.id}' ||
+              c.payload == 'red_notice_${task.id}')
           .toList();
       expect(scheduledForTask.length, 2);
       expect(

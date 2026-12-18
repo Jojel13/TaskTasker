@@ -104,18 +104,33 @@ class _MainWrapperState extends ConsumerState<MainWrapper> with WidgetsBindingOb
   }
 
   /// Warm start: quando o full-screen intent traz o app para frente,
-  /// verifica se há alarme disparando de task não concluída
+  /// verifica se há alarme fullscreen disparando de task não concluída.
   Future<void> _checkActiveAlarm() async {
     if (_isAlarmScreenOpen || !mounted) return;
     try {
       final active = await NotificationService.instance.plugin.getActiveNotifications();
+      final isar = ref.read(isarProvider);
       for (final n in active) {
         if (n.channelId == AlarmService.alarmChannelId ||
             n.channelId == AlarmService.alarmSilentChannelId) {
           final payload = n.payload;
-          if (payload != null) {
-            _handlePayload(payload);
-            break;
+          if (payload != null && payload.startsWith('complete_task_')) {
+            final idStr = payload.replaceFirst('complete_task_', '');
+            final id = int.tryParse(idStr);
+            if (id != null) {
+              final task = await isar.tasks.get(id);
+              if (task != null &&
+                  task.alarmFullScreen &&
+                  task.status != TaskStatus.completed) {
+                _isAlarmScreenOpen = true;
+                try {
+                  await _handlePayload(payload);
+                } finally {
+                  _isAlarmScreenOpen = false;
+                }
+                break;
+              }
+            }
           }
         }
       }

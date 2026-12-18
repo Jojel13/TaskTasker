@@ -6,11 +6,11 @@ import '../../core/providers/core_providers.dart';
 import '../../core/theme/theme_config.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../shared/mascot/mascot_settings.dart';
-import '../../shared/mascot/mascot_state_controller.dart';
 import '../../shared/models/user_profile.dart';
 import '../../shared/models/routine.dart';
 import '../../shared/models/routine_day.dart';
 import '../../shared/models/enums.dart';
+import '../../core/services/backup_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/alarm_reconciler.dart';
 import '../../core/services/permission_service.dart';
@@ -79,9 +79,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
   
-  void _loadProfileData() {
-    final profile = ref.read(userProfileProvider).valueOrNull;
-    if (profile != null) {
+  Future<void> _loadProfileData() async {
+    final profile = ref.read(userProfileProvider).valueOrNull ??
+        await ref.read(isarProvider).userProfiles.get(1);
+    if (!mounted || profile == null) return;
       _routineNameCtrl.text = profile.routineName;
       _morningCtrl.text = profile.divisionMorningName;
       _afternoonCtrl.text = profile.divisionAfternoonName;
@@ -110,7 +111,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _quietEndHour = profile.quietHoursEndHour;
       _defaultSnoozeMinutes = profile.defaultSnoozeMinutes;
       if (mounted) setState(() {});
-    }
   }
 
   @override
@@ -606,12 +606,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     const Divider(height: 16),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: Text('Lembrete de Planejamento (TT-02)', style: theme.fontStyleBase(TextStyle(color: theme.textPrimary, fontSize: 14))),
+                      title: Text('Lembrete de Planejamento Diário', style: theme.fontStyleBase(TextStyle(color: theme.textPrimary, fontSize: 14))),
                       subtitle: Text('Avisa para abrir ou iniciar sua rotina mesmo sem rotina criada', style: theme.fontStyleBase(TextStyle(color: theme.textSecondary, fontSize: 11))),
                       value: _planningReminderEnabled,
                       activeThumbColor: theme.primary,
                       onChanged: (val) => setState(() => _planningReminderEnabled = val),
                     ),
+                    if (_planningReminderEnabled)
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text('Som do lembrete de planejamento', style: theme.fontStyleBase(TextStyle(color: theme.textPrimary, fontSize: 13))),
+                        value: _planningReminderSound,
+                        activeThumbColor: theme.primary,
+                        onChanged: (val) => setState(() => _planningReminderSound = val),
+                      ),
                     if (_planningReminderEnabled) ...[
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1255,6 +1263,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
+          maintainState: true,
           initiallyExpanded: initiallyExpanded,
           leading: Icon(icon, color: theme.primary, size: 24),
           title: Text(title, style: theme.fontStyleBase(TextStyle(color: theme.textPrimary, fontWeight: FontWeight.bold))),

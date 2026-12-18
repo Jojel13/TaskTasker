@@ -16,6 +16,7 @@ import 'alarm_service.dart';
 import 'notification_service.dart';
 import '../utils/blue_cadence.dart';
 import '../utils/habit_id.dart';
+import 'routine/task_tree_delegate.dart';
 
 /// Recibo imutável de conclusão de tarefa usado para suportar "Desfazer"
 /// de forma atômica, preservando XP, subtarefas, versão e alarmes.
@@ -41,6 +42,7 @@ class RoutineService {
   static const Uuid _uuid = Uuid();
   final Isar _isar;
   final XpService _xp;
+  late final TaskTreeDelegate _tree = TaskTreeDelegate(_isar, _xp, clock: _clock);
   final DateTime Function() _clock;
 
   RoutineService(this._isar, {DateTime Function()? clock})
@@ -1782,8 +1784,42 @@ class RoutineService {
     await _xp.addXp(8, 'Sessão de foco concluída 🎯 (${task.text})');
   }
 
+  // ── TaskTree (delegado coeso em routine/task_tree_delegate.dart) ─────────
+  Future<Task?> renameSubtask(int taskId, int subIndex, String newText) =>
+      _tree.renameSubtask(taskId, subIndex, newText);
+
+  Future<Task?> renameMiniTask(
+    int taskId,
+    int subIndex,
+    int miniIndex,
+    String newText,
+  ) =>
+      _tree.renameMiniTask(taskId, subIndex, miniIndex, newText);
+
+  Future<Task?> addSubtask(int taskId, String text) =>
+      _tree.addSubtask(taskId, text);
+
+  Future<Task?> addMiniTask(int taskId, int subIndex, String text) =>
+      _tree.addMiniTask(taskId, subIndex, text);
+
+  Future<Task?> deleteSubtask(int taskId, int subIndex) =>
+      _tree.deleteSubtask(taskId, subIndex);
+
+  Future<Task?> deleteMiniTask(int taskId, int subIndex, int miniIndex) =>
+      _tree.deleteMiniTask(taskId, subIndex, miniIndex);
+
+  Future<Task?> reorderSubtasks(int taskId, int oldIndex, int newIndex) =>
+      _tree.reorderSubtasks(taskId, oldIndex, newIndex);
+
   /// Atualiza tarefa do backlog de fim de semana
-  Future<void> updateWeekendTask(int taskId, String text, List<String> subtaskTexts) async {
+  Future<void> updateWeekendTask(
+    int taskId,
+    String text,
+    List<String> subtaskTexts, {
+    TaskColor? color,
+    DateTime? dueDate,
+    bool updateSchedule = false,
+  }) async {
     await _isar.writeTxn(() async {
       final task = await _isar.tasks.get(taskId);
       if (task == null) return;
@@ -1794,6 +1830,12 @@ class RoutineService {
           task.subtasks[i].text = subText;
         }
       }
+      if (color != null) task.color = color;
+      if (updateSchedule) {
+        task.dueDate = dueDate;
+        task.scheduledDate = dueDate;
+      }
+      task.version++;
       await _isar.tasks.put(task);
     });
   }

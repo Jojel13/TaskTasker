@@ -191,7 +191,7 @@ void main() {
       final backupSvc = BackupService(env.isar);
       final backupJson = await backupSvc.exportBackupData();
       final decoded = jsonDecode(backupJson) as Map<String, dynamic>;
-      expect(decoded['version'], 4);
+      expect(decoded['version'], 5);
 
       final env2 = await TestEnv.create(name: 'sim14_restore_${DateTime.now().microsecondsSinceEpoch}');
       try {

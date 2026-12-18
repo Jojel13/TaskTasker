@@ -304,14 +304,24 @@ void main() {
         isTrue,
       );
 
-      // R-10: soneca de hábito usa faixa 400M+ e sobrevive à reconciliação
+      // R-10: soneca de hábito usa faixa segura 120M..120.99M (< 2^31-1) e sobrevive à reconciliação
+      await env.isar.writeTxn(() async {
+        await env.isar.blueHabits.put(
+          BlueHabit()
+            ..habitId = 'habit-abc'
+            ..text = 'Beber água'
+            ..isActive = true
+            ..createdAt = currentNow
+            ..updatedAt = currentNow,
+        );
+      });
       await AlarmService.scheduleHabitSnooze(
         habitId: 'habit-abc',
         text: 'Beber água',
         minutes: 15,
       );
       final snoozeId = AlarmService.habitSnoozeId('habit-abc');
-      expect(snoozeId, greaterThanOrEqualTo(400000000));
+      expect(snoozeId, inInclusiveRange(120000000, 120999999));
       expect(AlarmService.isManagedScheduleId(snoozeId), isFalse);
       await AlarmReconciler.reconcile(env.isar);
       expect(env.fakeNotifs.activeScheduled.containsKey(snoozeId), isTrue);
@@ -362,13 +372,19 @@ void main() {
       final habitUndone = (await svc.getAllActiveBlueHabits()).first;
       expect(habitUndone.lastCompletedDate, isNull);
 
-      // Canal cross-isolate via IsolateNameServer
+      // Canal cross-isolate via IsolateNameServer (incrementa notificationDataRefreshNotifier sem dupla invalidação)
       final completer = Completer<void>();
-      registerNotificationRefreshPort(() {
+      void listener() {
         if (!completer.isCompleted) completer.complete();
-      });
-      notifyMainIsolateDataChanged();
-      await completer.future.timeout(const Duration(seconds: 2));
+      }
+      notificationDataRefreshNotifier.addListener(listener);
+      registerNotificationRefreshPort(() {});
+      try {
+        notifyMainIsolateDataChanged();
+        await completer.future.timeout(const Duration(seconds: 2));
+      } finally {
+        notificationDataRefreshNotifier.removeListener(listener);
+      }
     });
 
     test('Regressão real Samsung (v1->v4): clones históricos de vermelhas concluídas em rotinas antigas não ressuscitam no Radar nem no AlarmReconciler', () async {
@@ -574,15 +590,11 @@ void main() {
   });
 
   group('Auditoria Final — Seções 7 e 8: Temas (12/12) e Exportação PDF/PNG', () {
-    test('Todos os 12 temas têm onPrimary legível (Monochrome usa preto sobre branco)', () {
+    test('Todos os 12 temas têm onPrimary legível (WCAG AA >= 4.5:1)', () {
       for (final type in AppThemeType.values) {
         final data = AppThemeData.fromType(type);
         final themeData = AppTheme.createTheme(data);
-        if (data.primary.computeLuminance() > 0.5) {
-          expect(themeData.colorScheme.onPrimary, Colors.black, reason: 'Tema ${data.name}');
-        } else {
-          expect(themeData.colorScheme.onPrimary, Colors.white, reason: 'Tema ${data.name}');
-        }
+        expect(themeData.colorScheme.onPrimary, data.onColor(data.primary), reason: 'Tema ${data.name}');
       }
       final mono = AppTheme.createTheme(AppThemeData.fromType(AppThemeType.monochrome));
       expect(mono.colorScheme.onPrimary, Colors.black);

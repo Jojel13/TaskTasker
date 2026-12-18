@@ -156,7 +156,10 @@ void main() {
       final snoozeTask = Task()
         ..id = 50
         ..text = 'Soneca ativa'
-        ..color = TaskColor.standard;
+        ..color = TaskColor.standard
+        ..status = TaskStatus.active
+        ..createdAt = currentNow;
+      await env.isar.writeTxn(() => env.isar.tasks.put(snoozeTask));
       await AlarmService.scheduleSnooze(snoozeTask, 15);
 
       final report = await AlarmReconciler.reconcile(env.isar);

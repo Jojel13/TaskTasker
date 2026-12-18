@@ -7,6 +7,7 @@ import 'package:isar/isar.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'package:task_tasker/core/database/migration_service.dart';
 import 'package:task_tasker/shared/models/blue_habit.dart';
 import 'package:task_tasker/shared/models/routine.dart';
 import 'package:task_tasker/shared/models/routine_day.dart';
@@ -21,6 +22,7 @@ class ScheduledNotifCall {
   final tz.TZDateTime scheduledDate;
   final String? payload;
   final AndroidNotificationDetails? details;
+  final AndroidScheduleMode? scheduleMode;
 
   ScheduledNotifCall({
     required this.id,
@@ -29,7 +31,11 @@ class ScheduledNotifCall {
     required this.scheduledDate,
     required this.payload,
     required this.details,
+    this.scheduleMode,
   });
+
+  bool get isSilent => details?.silent ?? false;
+  List<AndroidNotificationAction> get actions => details?.actions ?? const [];
 }
 
 class ShownNotifCall {
@@ -63,6 +69,16 @@ class FakeAndroidNotificationsPlugin extends AndroidFlutterLocalNotificationsPlu
     cancelAllCount = 0;
   }
 
+  /// Rejeita IDs que causariam overflow de inteiro Java 32-bit assinado (`id * 16 > 2^31 - 1`).
+  void _assertSafeJavaId(int id) {
+    if (id < 0 || id > 0x7FFFFFFF || (id * 16) > 0x7FFFFFFF) {
+      throw ArgumentError(
+        'ID de notificação inseguro para Java 32-bit (id=$id, id*16=${id * 16}). '
+        'Deve estar entre 0 e 134217727.',
+      );
+    }
+  }
+
   @override
   Future<void> zonedSchedule({
     required int id,
@@ -74,6 +90,7 @@ class FakeAndroidNotificationsPlugin extends AndroidFlutterLocalNotificationsPlu
     String? payload,
     DateTimeComponents? matchDateTimeComponents,
   }) async {
+    _assertSafeJavaId(id);
     final call = ScheduledNotifCall(
       id: id,
       title: title,
@@ -81,6 +98,7 @@ class FakeAndroidNotificationsPlugin extends AndroidFlutterLocalNotificationsPlu
       scheduledDate: scheduledDate,
       payload: payload,
       details: notificationDetails,
+      scheduleMode: scheduleMode,
     );
     activeScheduled[id] = call;
     scheduleHistory.add(call);
@@ -88,6 +106,7 @@ class FakeAndroidNotificationsPlugin extends AndroidFlutterLocalNotificationsPlu
 
   @override
   Future<void> cancel({required int id, String? tag}) async {
+    _assertSafeJavaId(id);
     activeScheduled.remove(id);
     cancelledIds.add(id);
   }
@@ -106,6 +125,7 @@ class FakeAndroidNotificationsPlugin extends AndroidFlutterLocalNotificationsPlu
     AndroidNotificationDetails? notificationDetails,
     String? payload,
   }) async {
+    _assertSafeJavaId(id);
     shown.add(ShownNotifCall(
       id: id,
       title: title,
@@ -187,7 +207,7 @@ class TestEnv {
   static Future<TestEnv> create({
     String? name,
     bool createUserProfile = true,
-    int schemaVersion = 3,
+    int schemaVersion = MigrationService.currentSchemaVersion,
   }) async {
     await _ensureCoreInitialized();
 

@@ -427,6 +427,7 @@ class _RadarActionCard extends ConsumerWidget {
                       ref.invalidate(radarProvider);
                       ref.invalidate(todayRoutineProvider);
                       ref.invalidate(routineDaysProvider);
+                      ref.invalidate(weekendTasksProvider);
                       showAutoDismissUndoSnackBar(
                         context: context,
                         theme: theme,
@@ -436,6 +437,7 @@ class _RadarActionCard extends ConsumerWidget {
                           ref.invalidate(radarProvider);
                           ref.invalidate(todayRoutineProvider);
                           ref.invalidate(routineDaysProvider);
+                          ref.invalidate(weekendTasksProvider);
                         },
                       );
                     }
@@ -526,6 +528,31 @@ class _RadarActionCard extends ConsumerWidget {
                 ),
                 // Ações rápidas com fundo e borda de alto contraste em temas claros e escuros
                 const SizedBox(width: 6),
+                if (task.color == TaskColor.red || taskInfo.isOverdue) ...[
+                  _RadarQuickIconButton(
+                    tooltip: 'Reagendar Data',
+                    icon: Icons.event_repeat_rounded,
+                    iconColor: theme.taskYellow,
+                    backgroundColor: theme.surface.withValues(alpha: theme.isDark ? 0.88 : 0.94),
+                    borderColor: theme.taskYellow.withValues(alpha: 0.45),
+                    onPressed: () async {
+                      final now = DateTime.now();
+                      final initial = due != null && due.isAfter(now) ? due : now;
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: initial,
+                        firstDate: DateTime(now.year, now.month, now.day),
+                        lastDate: DateTime(now.year + 5),
+                      );
+                      if (picked == null || !context.mounted) return;
+                      await ref.read(routineServiceProvider).setTaskRed(task, picked);
+                      ref.invalidate(radarProvider);
+                      ref.invalidate(todayRoutineProvider);
+                      ref.invalidate(routineDaysProvider);
+                    },
+                  ),
+                  const SizedBox(width: 6),
+                ],
                 _RadarQuickIconButton(
                   tooltip: task.hasAlarm ? 'Editar Alarme' : 'Configurar Alarme',
                   icon: task.hasAlarm ? Icons.alarm_on_rounded : Icons.alarm_rounded,

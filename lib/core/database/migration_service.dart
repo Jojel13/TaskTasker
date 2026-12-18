@@ -419,8 +419,6 @@ class MigrationService {
           latest.recurrenceEndDate == null &&
           !latest.isWeekendTask;
       if (!shouldBeActive) {
-        // Não desativa se o usuário reativou/atualizou o hábito após a última task antiga
-        if (habit.updatedAt.isAfter(latest.createdAt)) continue;
         habit.isActive = false;
         habit.recurrenceEndDate ??= latest.recurrenceEndDate ?? latest.createdAt;
         habit.updatedAt = DateTime.now();

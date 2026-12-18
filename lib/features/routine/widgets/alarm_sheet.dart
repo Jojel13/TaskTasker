@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/core_providers.dart';
 import '../../../core/theme/theme_config.dart';
+import '../../../core/services/alarm_service.dart';
 import '../../../core/services/permission_service.dart';
 import '../../../shared/models/blue_habit.dart';
 import '../../../shared/models/task.dart';
@@ -261,14 +262,37 @@ class _AlarmSheetState extends ConsumerState<AlarmSheet> {
 
     return Container(
       decoration: BoxDecoration(
-        color: theme.surface,
+        color: theme.modalSurface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(theme.borderRadius > 24 ? 24 : theme.borderRadius)),
       ),
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 36),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 12, 24, 36),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (AlarmService.usingInexactFallback)
+              Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: theme.taskYellow.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: theme.taskYellow.withValues(alpha: 0.5)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.warning_amber_rounded, size: 16, color: theme.taskYellow),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Alarmes exatos indisponíveis no sistema — o disparo pode ter atraso aproximado. Ative "Alarmes e lembretes" nas Configurações do Android para precisão.',
+                        style: theme.fontStyleBase(TextStyle(color: theme.textPrimary, fontSize: 11)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           // Handle
           Center(
             child: Container(
@@ -687,6 +711,7 @@ class _AlarmSheetState extends ConsumerState<AlarmSheet> {
             ),
           ]),
         ],
+        ),
       ),
     );
   }

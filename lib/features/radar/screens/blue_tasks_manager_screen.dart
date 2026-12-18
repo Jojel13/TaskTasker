@@ -451,7 +451,7 @@ class _EditHabitModalState extends ConsumerState<_EditHabitModal> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(theme.borderRadius > 20 ? 20 : theme.borderRadius)),
         border: Border(top: BorderSide(color: theme.border)),
       ),
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -609,8 +609,8 @@ class _EditHabitModalState extends ConsumerState<_EditHabitModal> {
                 ),
                 onPressed: _isSaving ? null : () => _save(theme),
                 child: _isSaving
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : Text('Salvar Alterações', style: theme.fontStyleBase(const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+                    ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: theme.onColor(theme.taskBlue)))
+                    : Text('Salvar Alterações', style: theme.fontStyleBase(TextStyle(color: theme.onColor(theme.taskBlue), fontWeight: FontWeight.bold))),
               ),
             ),
           ],

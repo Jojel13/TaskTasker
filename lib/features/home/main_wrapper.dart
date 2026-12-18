@@ -153,8 +153,11 @@ class _MainWrapperState extends ConsumerState<MainWrapper> with WidgetsBindingOb
     }
 
     Task? task;
-    if (payload.startsWith('complete_task_')) {
-      final taskId = int.tryParse(payload.replaceFirst('complete_task_', ''));
+    if (payload.startsWith('complete_task_') || payload.startsWith('red_notice_')) {
+      final raw = payload
+          .replaceFirst('complete_task_', '')
+          .replaceFirst('red_notice_', '');
+      final taskId = int.tryParse(raw);
       if (taskId != null) {
         task = await isar.tasks.get(taskId);
       }

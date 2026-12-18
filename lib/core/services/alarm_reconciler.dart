@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:isar/isar.dart';
 import '../../shared/models/blue_habit.dart';
@@ -7,6 +8,7 @@ import '../../shared/models/task.dart';
 import '../../shared/models/user_profile.dart';
 import 'alarm_service.dart';
 import 'notification_service.dart';
+import 'routine/quiet_hours_helper.dart';
 
 /// Resultado estruturado de uma execução idempotente do [AlarmReconciler].
 class AlarmReconcileReport {
@@ -16,6 +18,8 @@ class AlarmReconcileReport {
   final int scheduledPlanningReminders;
   final int scheduledEveningReviews;
   final int cancelledOrphans;
+  final int effectiveHabitWindowDays;
+  final bool usedInexactFallback;
 
   const AlarmReconcileReport({
     required this.scheduledIndependentOrRed,
@@ -24,27 +28,104 @@ class AlarmReconcileReport {
     required this.scheduledPlanningReminders,
     required this.scheduledEveningReviews,
     required this.cancelledOrphans,
+    this.effectiveHabitWindowDays = AlarmService.habitWindowDays,
+    this.usedInexactFallback = false,
   });
 }
 
-/// Serviço centralizado e idempotente de reconciliação de alarmes e lembretes (Fase 4).
+/// Serviço centralizado e idempotente de reconciliação de alarmes e lembretes.
 ///
-/// Compara o estado persistido no Isar com os agendamentos pendentes do plugin,
-/// aplicando regras explícitas por categoria (TT-01, TT-02, TT-06, N-01, N-20)
-/// e cancelando APENAS agendamentos órfãos/inválidos — sem jamais usar `cancelAll()`.
+/// Proteções adicionadas no Ciclo 1 V3:
+/// - Single-flight em memória (`_activeRun` + `_rerunPending`) para evitar que duas
+///   reconciliações simultâneas intercalem a limpeza de órfãos;
+/// - Lockfile cross-isolate (`tasktasker_alarm_reconcile.lock`) no diretório do Isar;
+/// - Orçamento dinâmico abaixo do teto Samsung One UI (500 alarmes);
+/// - Limpeza segura de sonecas órfãs (tarefas concluídas/excluídas ou hábitos inativos);
+/// - Atualização de `tz.local`, `DateTime(y, m, d, 23, 59, 59, 999)` (DST-safe) e
+///   `QuietHoursHelper` compartilhado em todas as categorias.
 class AlarmReconciler {
   AlarmReconciler._();
 
   static DateTime Function() clock = DateTime.now;
+  static const int maxManagedAlarmBudget = 380;
 
-  static Future<AlarmReconcileReport> reconcile(Isar isar) async {
+  static Future<AlarmReconcileReport>? _activeRun;
+  static bool _rerunPending = false;
+  static Isar? _pendingIsar;
+
+  static Future<AlarmReconcileReport> reconcile(Isar isar) {
+    if (_activeRun != null) {
+      _rerunPending = true;
+      _pendingIsar = isar;
+      return _activeRun!;
+    }
+    final completer = _runSerialized(isar);
+    _activeRun = completer;
+    return completer;
+  }
+
+  static Future<AlarmReconcileReport> _runSerialized(Isar initialIsar) async {
+    try {
+      var target = initialIsar;
+      late AlarmReconcileReport lastReport;
+      do {
+        _rerunPending = false;
+        _pendingIsar = null;
+        lastReport = await _withCrossIsolateLock(target, () => _reconcileInternal(target));
+        if (_rerunPending && _pendingIsar != null && _pendingIsar!.isOpen) {
+          target = _pendingIsar!;
+        } else {
+          break;
+        }
+      } while (true);
+      return lastReport;
+    } finally {
+      _activeRun = null;
+    }
+  }
+
+  static Future<AlarmReconcileReport> _withCrossIsolateLock(
+    Isar isar,
+    Future<AlarmReconcileReport> Function() body,
+  ) async {
+    RandomAccessFile? raf;
+    try {
+      final dirPath = isar.directory;
+      if (dirPath != null && dirPath.isNotEmpty) {
+        final lockFile = File('$dirPath/tasktasker_alarm_reconcile.lock');
+        raf = await lockFile.open(mode: FileMode.write);
+        await raf.lock(FileLock.blockingExclusive);
+      }
+    } catch (_) {
+      // Fallback gracioso em plataformas/FS sem file-lock (single-flight em memória continua ativo)
+      raf = null;
+    }
+    try {
+      return await body();
+    } finally {
+      if (raf != null) {
+        try {
+          await raf.unlock();
+        } catch (_) {}
+        try {
+          await raf.close();
+        } catch (_) {}
+      }
+    }
+  }
+
+  static Future<AlarmReconcileReport> _reconcileInternal(Isar isar) async {
+    await AlarmService.refreshLocalTimezone();
     final now = clock();
     final today = DateTime(now.year, now.month, now.day);
+    final todayEnd = DateTime(today.year, today.month, today.day, 23, 59, 59, 999);
     final profile = await isar.userProfiles.get(1);
     final soundEnabled = profile?.alarmSoundEnabled ?? true;
     final notifEnabled = profile?.notifEnabled ?? true;
 
     final desiredIds = <int>{};
+    final activeSnoozeTaskIds = <int>{};
+    final activeSnoozeHabitIds = <String>{};
     int countIndependentOrRed = 0;
     int countRoutineTasks = 0;
     int countHabits = 0;
@@ -58,7 +139,6 @@ class AlarmReconciler {
     final supersededRoutineTaskIds = <Id>{};
 
     Routine? todayRoutine;
-    final todayEnd = today.add(const Duration(hours: 23, minutes: 59));
     final todayRoutineTaskIds = <int>{};
     final todayRoutineHabitIds = <String>{};
 
@@ -95,9 +175,6 @@ class AlarmReconciler {
             todayRoutine.lifecycleState == RoutineLifecycleState.closed);
 
     // ── 2. Tarefas Vermelhas e Alarmes Independentes (TT-01 / TT-06) ───────
-    // Sempre ativos independentemente de existir rotina iniciada hoje.
-    // Exclui snapshots congelados de rotinas anteriores à latestRoutine (clones pré-v4),
-    // deduplica por rootId e exclui qualquer obrigação que já possua cópia concluída (R-11).
     final completedNonBlue = await isar.tasks
         .filter()
         .statusEqualTo(TaskStatus.completed)
@@ -115,13 +192,16 @@ class AlarmReconciler {
         .archivedAtIsNull()
         .findAll();
 
+    for (final t in allActiveTasks) {
+      activeSnoozeTaskIds.add(t.id);
+    }
+
     final latestByRoot = <String, Task>{};
     final independentTasks = <Task>[];
     for (final t in allActiveTasks) {
       if (supersededRoutineTaskIds.contains(t.id)) continue;
       final isRedOrIndep = t.color == TaskColor.red || t.alarmIndependent;
-      if (!isRedOrIndep) continue;
-      if (t.color == TaskColor.blue) continue;
+      if (!isRedOrIndep || t.color == TaskColor.blue) continue;
       if (t.rootId != null && t.rootId!.isNotEmpty) {
         if (completedRootIds.contains(t.rootId!)) continue;
         final existing = latestByRoot[t.rootId!];
@@ -135,94 +215,154 @@ class AlarmReconciler {
     independentTasks.addAll(latestByRoot.values);
 
     for (final t in independentTasks) {
-      if (t.hasAlarm && t.alarmTime!.isAfter(now)) {
-        // R-12: alarmes críticos (vermelhas ou tela cheia) sempre preservam o som
-        // configurado pelo usuário mesmo em horário de silêncio; independentes não-críticos
-        // respeitam o horário de silêncio.
-        final isCritical = t.color == TaskColor.red || t.alarmFullScreen;
-        final effectiveSound = soundEnabled &&
-            (isCritical || profile == null || !_isInQuietHours(profile, t.alarmTime!.hour));
-        await AlarmService.scheduleAlarm(t, soundEnabled: effectiveSound);
-        desiredIds.addAll(AlarmService.alarmSlotIdsForTask(t));
-        countIndependentOrRed++;
-      }
-      if (t.color == TaskColor.red && t.scheduledDate != null) {
-        final redNoticeAt = DateTime(
-          t.scheduledDate!.year,
-          t.scheduledDate!.month,
-          t.scheduledDate!.day,
-          8,
-          0,
-        );
-        if (redNoticeAt.isAfter(now)) {
-          await AlarmService.scheduleRedTaskNotification(t, soundEnabled: soundEnabled);
-          desiredIds.add(AlarmService.redNoticeIdForTask(t.id));
+      try {
+        if (t.hasAlarm && t.alarmTime!.isAfter(now)) {
+          await AlarmService.scheduleAlarm(
+            t,
+            soundEnabled: soundEnabled,
+            profile: profile,
+          );
+          desiredIds.addAll(AlarmService.alarmSlotIdsForTask(t));
+          countIndependentOrRed++;
         }
+        if (t.color == TaskColor.red && t.scheduledDate != null) {
+          final redNoticeAt = DateTime(
+            t.scheduledDate!.year,
+            t.scheduledDate!.month,
+            t.scheduledDate!.day,
+            8,
+            0,
+          );
+          if (redNoticeAt.isAfter(now)) {
+            await AlarmService.scheduleRedTaskNotification(t, soundEnabled: soundEnabled);
+            desiredIds.add(AlarmService.redNoticeIdForTask(t.id));
+          }
+        }
+      } catch (e) {
+        debugPrint('AlarmReconciler independent task error (id=${t.id}): $e');
       }
     }
 
     // ── 3. Alarmes exclusivos da Rotina de Hoje (TT-06) ────────────────────
-    // Só tocam se a rotina de hoje estiver INICIADA pelo usuário.
     if (todayRoutineStarted) {
       for (final t in allActiveTasks) {
         if (!todayRoutineTaskIds.contains(t.id)) continue;
-        if (t.color == TaskColor.red || t.alarmIndependent) continue; // já tratados acima
+        if (t.color == TaskColor.red || t.alarmIndependent) continue;
         if (!t.hasAlarm || !t.alarmTime!.isAfter(now)) continue;
 
-        final isCritical = t.alarmFullScreen;
-        final effectiveSound = soundEnabled &&
-            (isCritical || profile == null || !_isInQuietHours(profile, t.alarmTime!.hour));
-        await AlarmService.scheduleAlarm(t, soundEnabled: effectiveSound);
-        desiredIds.addAll(AlarmService.alarmSlotIdsForTask(t));
-        countRoutineTasks++;
+        try {
+          await AlarmService.scheduleAlarm(
+            t,
+            soundEnabled: soundEnabled,
+            profile: profile,
+          );
+          desiredIds.addAll(AlarmService.alarmSlotIdsForTask(t));
+          countRoutineTasks++;
+        } catch (e) {
+          debugPrint('AlarmReconciler routine task error (id=${t.id}): $e');
+        }
       }
     }
 
-    // ── 4. Hábitos Azuis (janela rolante de 14 dias, respeitando cadência) ─
+    // ── 4. Hábitos Azuis (janela dinâmica dentro do orçamento Samsung) ─────
     final activeHabits = await isar.blueHabits
         .filter()
         .isActiveEqualTo(true)
         .findAll();
 
-    for (final habit in activeHabits) {
-      if (habit.alarmTime == null) continue;
-      final includeToday = !(todayRoutineStarted && todayRoutineHabitIds.contains(habit.habitId));
-      final scheduledIds = await AlarmService.refreshHabitAlarmsForHabit(
-        habit,
-        includeToday: includeToday,
-        soundEnabled: soundEnabled,
-      );
-      desiredIds.addAll(scheduledIds);
-      if (scheduledIds.isNotEmpty) countHabits++;
+    for (final h in activeHabits) {
+      final completedToday = h.lastCompletedDate != null &&
+          h.lastCompletedDate!.year == today.year &&
+          h.lastCompletedDate!.month == today.month &&
+          h.lastCompletedDate!.day == today.day;
+      if (!completedToday) {
+        activeSnoozeHabitIds.add(h.habitId);
+      }
+    }
+
+    final habitsWithAlarm = activeHabits.where((h) => h.alarmTime != null).toList();
+    final avgShotsPerDay = habitsWithAlarm.isEmpty
+        ? 1
+        : habitsWithAlarm.map((h) => h.alarmRepeat ? 3 : 1).reduce((a, b) => a + b);
+    final remainingBudget = (maxManagedAlarmBudget - desiredIds.length - 16).clamp(14, maxManagedAlarmBudget);
+    final effectiveWindowDays = habitsWithAlarm.isEmpty
+        ? AlarmService.habitWindowDays
+        : (remainingBudget ~/ avgShotsPerDay).clamp(3, AlarmService.habitWindowDays);
+
+    for (final habit in habitsWithAlarm) {
+      try {
+        final includeToday = !(todayRoutineStarted && todayRoutineHabitIds.contains(habit.habitId));
+        final scheduledIds = await AlarmService.refreshHabitAlarmsForHabit(
+          habit,
+          includeToday: includeToday,
+          soundEnabled: soundEnabled,
+          profile: profile,
+          windowDays: effectiveWindowDays,
+        );
+        desiredIds.addAll(scheduledIds);
+        if (scheduledIds.isNotEmpty) countHabits++;
+      } catch (e) {
+        debugPrint('AlarmReconciler habit error (id=${habit.habitId}): $e');
+      }
     }
 
     // ── 5. Lembrete de Planejamento Diário (TT-02 — independente de rotina) ─
     if (notifEnabled && profile != null && profile.planningReminderEnabled) {
-      final ids = await AlarmService.schedulePlanningReminders(
-        hour: profile.planningReminderHour,
-        minute: profile.planningReminderMinute,
-        weekdays: profile.planningReminderDays,
-        soundEnabled: profile.planningReminderSound &&
-            !_isInQuietHours(profile, profile.planningReminderHour),
-        skipToday: todayRoutineReviewedOrStarted,
-      );
-      desiredIds.addAll(ids);
-      countPlanning = ids.length;
+      try {
+        final planningAt = DateTime(
+          today.year,
+          today.month,
+          today.day,
+          profile.planningReminderHour,
+          profile.planningReminderMinute,
+        );
+        final ids = await AlarmService.schedulePlanningReminders(
+          hour: profile.planningReminderHour,
+          minute: profile.planningReminderMinute,
+          weekdays: profile.planningReminderDays,
+          soundEnabled: QuietHoursHelper.effectiveSound(
+            profile: profile,
+            at: planningAt,
+            isCritical: false,
+            baseSoundEnabled: profile.planningReminderSound,
+          ),
+          skipToday: todayRoutineReviewedOrStarted,
+        );
+        desiredIds.addAll(ids);
+        countPlanning = ids.length;
+      } catch (e) {
+        debugPrint('AlarmReconciler planning reminder error: $e');
+      }
     }
 
-    // ── 6. Revisão Noturna Opcional (Fase 5) ───────────────────────────────
+    // ── 6. Revisão Noturna Opcional ────────────────────────────────────────
     if (notifEnabled && profile != null && profile.eveningReviewEnabled) {
-      final ids = await AlarmService.scheduleEveningReviewReminders(
-        hour: profile.eveningReviewHour,
-        minute: profile.eveningReviewMinute,
-        soundEnabled: profile.alarmSoundEnabled &&
-            !_isInQuietHours(profile, profile.eveningReviewHour),
-      );
-      desiredIds.addAll(ids);
-      countEvening = ids.length;
+      try {
+        final eveningAt = DateTime(
+          today.year,
+          today.month,
+          today.day,
+          profile.eveningReviewHour,
+          profile.eveningReviewMinute,
+        );
+        final ids = await AlarmService.scheduleEveningReviewReminders(
+          hour: profile.eveningReviewHour,
+          minute: profile.eveningReviewMinute,
+          soundEnabled: QuietHoursHelper.effectiveSound(
+            profile: profile,
+            at: eveningAt,
+            isCritical: false,
+            baseSoundEnabled: profile.alarmSoundEnabled,
+          ),
+        );
+        desiredIds.addAll(ids);
+        countEvening = ids.length;
+      } catch (e) {
+        debugPrint('AlarmReconciler evening review error: $e');
+      }
     }
 
-    // ── 7. Cancelar APENAS agendamentos órfãos / obsoletos (sem cancelAll) ─
+    // ── 7. Cancelar APENAS órfãos, IDs legados e sonecas inválidas ─────────
     int cancelledOrphans = 0;
     try {
       final pending = await NotificationService.instance.plugin.pendingNotificationRequests();
@@ -230,6 +370,24 @@ class AlarmReconciler {
         if (AlarmService.isManagedScheduleId(req.id) && !desiredIds.contains(req.id)) {
           await NotificationService.instance.plugin.cancel(id: req.id);
           cancelledOrphans++;
+          continue;
+        }
+        if (AlarmService.isSnoozeId(req.id)) {
+          final payload = req.payload ?? '';
+          bool keep = false;
+          if (payload.startsWith('complete_task_') || payload.startsWith('red_notice_')) {
+            final tid = int.tryParse(
+              payload.replaceFirst('complete_task_', '').replaceFirst('red_notice_', ''),
+            );
+            keep = tid != null && activeSnoozeTaskIds.contains(tid);
+          } else if (payload.startsWith('habit_alarm_')) {
+            final hid = payload.replaceFirst('habit_alarm_', '');
+            keep = activeSnoozeHabitIds.contains(hid);
+          }
+          if (!keep) {
+            await NotificationService.instance.plugin.cancel(id: req.id);
+            cancelledOrphans++;
+          }
         }
       }
     } catch (e) {
@@ -243,18 +401,8 @@ class AlarmReconciler {
       scheduledPlanningReminders: countPlanning,
       scheduledEveningReviews: countEvening,
       cancelledOrphans: cancelledOrphans,
+      effectiveHabitWindowDays: effectiveWindowDays,
+      usedInexactFallback: AlarmService.usingInexactFallback,
     );
-  }
-
-  static bool _isInQuietHours(UserProfile profile, int hour) {
-    if (!profile.quietHoursEnabled) return false;
-    final start = profile.quietHoursStartHour;
-    final end = profile.quietHoursEndHour;
-    if (start == end) return false;
-    if (start < end) {
-      return hour >= start && hour < end;
-    }
-    // Faixa cruzando meia-noite (ex.: 22h -> 07h)
-    return hour >= start || hour < end;
   }
 }

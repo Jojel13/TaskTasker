@@ -34,7 +34,12 @@ class PermissionService {
   static Future<bool> areNotificationsEnabled() async {
     if (kIsWeb) return false;
     if (Platform.isAndroid) {
-      return await _androidPlugin?.areNotificationsEnabled() ?? true;
+      try {
+        return await _androidPlugin?.areNotificationsEnabled() ?? false;
+      } catch (e) {
+        debugPrint('PermissionService.areNotificationsEnabled error: $e');
+        return false;
+      }
     }
     return true;
   }
@@ -42,10 +47,15 @@ class PermissionService {
   /// Solicita permissão de notificações (POST_NOTIFICATIONS no Android 13+)
   static Future<bool> requestNotifications() async {
     if (kIsWeb) return false;
-    if (Platform.isAndroid) {
-      return await _androidPlugin?.requestNotificationsPermission() ?? false;
-    } else if (Platform.isIOS) {
-      return await _iosPlugin?.requestPermissions(alert: true, badge: true, sound: true) ?? false;
+    try {
+      if (Platform.isAndroid) {
+        return await _androidPlugin?.requestNotificationsPermission() ?? false;
+      } else if (Platform.isIOS) {
+        return await _iosPlugin?.requestPermissions(alert: true, badge: true, sound: true) ?? false;
+      }
+    } catch (e) {
+      debugPrint('PermissionService.requestNotifications error: $e');
+      return false;
     }
     return true;
   }
@@ -53,19 +63,34 @@ class PermissionService {
   /// Verifica se o agendamento exato de alarmes é permitido
   static Future<bool> canScheduleExactAlarms() async {
     if (kIsWeb || !Platform.isAndroid) return true;
-    return await _androidPlugin?.canScheduleExactNotifications() ?? true;
+    try {
+      return await _androidPlugin?.canScheduleExactNotifications() ?? false;
+    } catch (e) {
+      debugPrint('PermissionService.canScheduleExactAlarms error: $e');
+      return false;
+    }
   }
 
-  /// Solicita permissão de alarmes exatos (abre tela do sistema se necessário no Android 12)
+  /// Solicita permissão de alarmes exatos (abre tela do sistema se necessário no Android 12+)
   static Future<bool> requestExactAlarms() async {
     if (kIsWeb || !Platform.isAndroid) return true;
-    return await _androidPlugin?.requestExactAlarmsPermission() ?? false;
+    try {
+      return await _androidPlugin?.requestExactAlarmsPermission() ?? false;
+    } catch (e) {
+      debugPrint('PermissionService.requestExactAlarms error: $e');
+      return false;
+    }
   }
 
   /// Solicita permissão para alarme em tela cheia (Android 14+)
   static Future<bool> requestFullScreenIntent() async {
     if (kIsWeb || !Platform.isAndroid) return true;
-    return await _androidPlugin?.requestFullScreenIntentPermission() ?? false;
+    try {
+      return await _androidPlugin?.requestFullScreenIntentPermission() ?? false;
+    } catch (e) {
+      debugPrint('PermissionService.requestFullScreenIntent error: $e');
+      return false;
+    }
   }
 
   /// Retorna o status de todas as permissões críticas

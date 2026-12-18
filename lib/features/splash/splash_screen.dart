@@ -109,30 +109,29 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
       FlutterNativeSplash.remove();
       final theme = ref.read(currentThemeProvider);
       final messages = _loadingMessages[theme.type] ?? _loadingMessages[AppThemeType.cyberpunkDark]!;
+      final disableAnimations = mounted && (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
 
-      // Inicializa com a primeira mensagem
       if (mounted) {
-        setState(() { _loadingText = messages[0]; });
+        setState(() {
+          _loadingText = messages[0];
+          _progress = disableAnimations ? 1.0 : 0.4;
+        });
       }
 
-      // Phase 1: Boot
-      await Future.delayed(const Duration(milliseconds: 150));
+      if (disableAnimations) {
+        if (mounted) _goToHome(animated: false);
+        return;
+      }
+
+      // Isar e serviços já foram inicializados em main(); transição curta e responsiva
+      await Future.delayed(const Duration(milliseconds: 120));
       if (!mounted) return;
-      setState(() { _progress = 0.3; _loadingText = messages[0]; });
-      
-      // Phase 2: Init ISAR and services
-      await Future.delayed(const Duration(milliseconds: 250));
-      if (!mounted) return;
-      setState(() { _progress = 0.7; _loadingText = messages[1]; });
-      
-      await Future.delayed(const Duration(milliseconds: 250));
-      
-      // Phase 3: Launch
-      if (!mounted) return;
-      setState(() { _progress = 1.0; _loadingText = messages[2]; });
-      
-      await Future.delayed(const Duration(milliseconds: 200));
-      
+      setState(() {
+        _progress = 1.0;
+        _loadingText = messages[2];
+      });
+
+      await Future.delayed(const Duration(milliseconds: 100));
       if (mounted) {
         _goToHome(animated: true);
       }
@@ -151,12 +150,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
         transitionsBuilder: (c, anim, a2, child) {
           if (!animated) return child;
           final fadeTransition = FadeTransition(opacity: anim, child: child);
-          final scaleAnim = Tween<double>(begin: 0.95, end: 1.0).animate(
+          final scaleAnim = Tween<double>(begin: 0.96, end: 1.0).animate(
             CurvedAnimation(parent: anim, curve: Curves.easeOutCubic),
           );
           return ScaleTransition(scale: scaleAnim, child: fadeTransition);
         },
-        transitionDuration: animated ? const Duration(milliseconds: 800) : Duration.zero,
+        transitionDuration: animated ? const Duration(milliseconds: 300) : Duration.zero,
       ),
     );
   }

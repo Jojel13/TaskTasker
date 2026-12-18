@@ -16,6 +16,27 @@ import '../../shared/models/xp_event.dart';
 import '../../shared/mascot/mascot_state_controller.dart';
 import '../theme/theme_config.dart';
 
+// ── Boot Initialization State (Ciclo 1.2) ────────────────────────────────────
+class BootInitializationState {
+  final bool dbFatalError;
+  final String? dbErrorMessage;
+  final bool notificationsDegraded;
+  final bool exactAlarmsFallbackActive;
+  final String? warningMessage;
+
+  const BootInitializationState({
+    this.dbFatalError = false,
+    this.dbErrorMessage,
+    this.notificationsDegraded = false,
+    this.exactAlarmsFallbackActive = false,
+    this.warningMessage,
+  });
+}
+
+final bootStateProvider = StateProvider<BootInitializationState>(
+  (ref) => const BootInitializationState(),
+);
+
 // ── Core ─────────────────────────────────────────────────────────────────────
 final isarProvider = Provider<Isar>((ref) => IsarService.instance);
 

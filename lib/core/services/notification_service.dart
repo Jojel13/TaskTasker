@@ -19,6 +19,7 @@ import '../../shared/models/xp_event.dart';
 import '../services/routine_service.dart';
 import 'alarm_reconciler.dart';
 import 'alarm_service.dart';
+import 'routine/quiet_hours_helper.dart';
 
 /// P3: Notifier global que comunica ao UI qual payload de notificação foi tocado.
 /// Valores: `complete_task_<taskId>`, `habit_alarm_<habitId>`,
@@ -37,8 +38,9 @@ void registerNotificationRefreshPort(void Function() onDataChanged) {
   final port = ReceivePort();
   IsolateNameServer.registerPortWithName(port.sendPort, kNotificationRefreshPortName);
   port.listen((_) {
+    // MainWrapper já escuta notificationDataRefreshNotifier; apenas incrementa
+    // para evitar invalidação dupla de todos os providers.
     notificationDataRefreshNotifier.value++;
-    onDataChanged();
   });
   _mainRefreshPort = port;
 }
@@ -85,8 +87,28 @@ Future<void> notificationTapBackground(NotificationResponse response) async {
     debugPrint('Background cancel notification warning: $e');
   }
 
-  // Silenciar/Dispensar: interrompe o alarme sem concluir a tarefa (Seção 9)
+  // Silenciar/Dispensar: interrompe o alarme e cancela repetições (+5/+10m) sem concluir a tarefa
   if (actionId == 'action_dismiss_alarm') {
+    if (payload != null) {
+      try {
+        if (payload.startsWith('complete_task_')) {
+          final taskId = int.tryParse(payload.replaceFirst('complete_task_', ''));
+          if (taskId != null) await AlarmService.cancelAlarm(taskId);
+        } else if (payload.startsWith('red_notice_')) {
+          final taskId = int.tryParse(payload.replaceFirst('red_notice_', ''));
+          if (taskId != null) await AlarmService.cancelRedTaskNotification(taskId);
+        } else if (payload.startsWith('habit_alarm_')) {
+          final habitId = payload.replaceFirst('habit_alarm_', '');
+          final now = AlarmService.clock();
+          await AlarmService.cancelHabitAlarmForDay(
+            habitId,
+            DateTime(now.year, now.month, now.day),
+          );
+        }
+      } catch (e) {
+        debugPrint('Background dismiss cancel warning: $e');
+      }
+    }
     return;
   }
 
@@ -102,9 +124,32 @@ Future<void> notificationTapBackground(NotificationResponse response) async {
   );
 }
 
-/// Processa ações inline (`action_complete_task` e `action_snooze_task`) tanto em
-/// foreground quanto em isolate background, com suporte a [isarOverride] em testes.
+Future<void> _notifActionQueue = Future<void>.value();
+
+/// Processa ações inline (`action_complete_task` e `action_snooze_task`) de forma
+/// serializada (evita corrida de `Isar.open`/`close` no isolate background persistente).
 Future<bool> handleNotificationAction({
+  required String actionId,
+  required String payload,
+  int? notificationId,
+  Isar? isarOverride,
+  DateTime Function()? clock,
+}) {
+  final prev = _notifActionQueue;
+  final current = prev.catchError((_) {}).then(
+        (_) => _handleNotificationActionImpl(
+          actionId: actionId,
+          payload: payload,
+          notificationId: notificationId,
+          isarOverride: isarOverride,
+          clock: clock,
+        ),
+      );
+  _notifActionQueue = current.then((_) {}, onError: (_) {});
+  return current;
+}
+
+Future<bool> _handleNotificationActionImpl({
   required String actionId,
   required String payload,
   int? notificationId,
@@ -140,9 +185,13 @@ Future<bool> handleNotificationAction({
     final soundEnabled = profile?.alarmSoundEnabled ?? true;
     final snoozeMinutes = profile?.defaultSnoozeMinutes ?? 15;
 
+    final isRedNotice = payload.startsWith('red_notice_');
     Task? task;
-    if (payload.startsWith('complete_task_')) {
-      final taskId = int.tryParse(payload.replaceFirst('complete_task_', ''));
+    if (payload.startsWith('complete_task_') || isRedNotice) {
+      final rawId = isRedNotice
+          ? payload.replaceFirst('red_notice_', '')
+          : payload.replaceFirst('complete_task_', '');
+      final taskId = int.tryParse(rawId);
       if (taskId != null) task = await isar.tasks.get(taskId);
     } else if (payload.startsWith('habit_alarm_')) {
       final habitId = payload.replaceFirst('habit_alarm_', '');
@@ -156,7 +205,6 @@ Future<bool> handleNotificationAction({
       } else if (actionId == 'action_snooze_task') {
         final habit = await isar.blueHabits.filter().habitIdEqualTo(habitId).findFirst();
         if (habit != null) {
-          // R-10: usa faixa dedicada 400M+ para nunca colidir com Task.id
           await AlarmService.scheduleHabitSnooze(
             habitId: habitId,
             text: habit.text,
@@ -176,12 +224,17 @@ Future<bool> handleNotificationAction({
       notifyMainIsolateDataChanged();
       return true;
     } else if (actionId == 'action_snooze_task') {
-      await AlarmService.cancelAlarm(task.id);
+      if (isRedNotice) {
+        // Adiar o aviso das 8h de tarefa vermelha NÃO apaga o alarme individual posterior!
+        await AlarmService.cancelRedTaskNotification(task.id);
+      } else {
+        await AlarmService.cancelAlarmSlotsOnly(task.id);
+      }
       await AlarmService.scheduleSnooze(
         task,
         snoozeMinutes,
         soundEnabled: soundEnabled,
-        payload: payload,
+        payload: isRedNotice ? 'complete_task_${task.id}' : payload,
       );
       return true;
     }
@@ -199,6 +252,7 @@ Future<bool> handleNotificationAction({
 @pragma('vm:entry-point')
 void callbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
+    Isar? isar;
     try {
       try {
         WidgetsFlutterBinding.ensureInitialized();
@@ -207,34 +261,30 @@ void callbackDispatcher() {
 
       final notifService = NotificationService.instance;
       await notifService.initializeForBackground();
-      
-      // Init ISAR in background isolate
+
       final dir = await getApplicationDocumentsDirectory();
-      final isar = await Isar.open(
+      isar = await Isar.open(
         [BlueHabitSchema, RoutineSchema, RoutineDaySchema, TaskSchema, UserProfileSchema, XPEventSchema],
         directory: dir.path,
         name: 'tasktasker_db',
       );
-      
+
       final profile = await isar.userProfiles.get(1);
 
-      // R-09: reconciliar alarmes/hábitos/vermelhas ANTES do early-return de notifEnabled,
-      // para manter a janela rolante de 14 dias dos hábitos azuis ativa mesmo com
-      // lembretes periódicos desativados.
-      try {
-        await AlarmService.initialize();
-        await AlarmReconciler.reconcile(isar);
-      } catch (e) {
-        debugPrint('Background AlarmReconciler warning: $e');
+      // Só reconcilia em background se a UI principal não estiver registrada viva,
+      // reduzindo contenção de SharedPreferences entre isolates (além do lockfile).
+      if (IsolateNameServer.lookupPortByName(kNotificationRefreshPortName) == null) {
+        try {
+          await AlarmService.initialize();
+          await AlarmReconciler.reconcile(isar);
+        } catch (e) {
+          debugPrint('Background AlarmReconciler warning: $e');
+        }
       }
 
-      if (profile != null && !profile.notifEnabled) {
-        await isar.close();
-        return true;
-      }
-
+      // N-15: tratar weekly_summary_task ANTES do early-return de !notifEnabled
+      // para nunca quebrar definitivamente a cadeia semanal ao silenciar notificações.
       if (task == "weekly_summary_task") {
-        // AVISO-09: respeitar notifEnabled também para o resumo semanal
         if (profile == null || profile.notifEnabled) {
           await notifService.showWeeklySummaryNotification();
         }
@@ -245,38 +295,40 @@ void callbackDispatcher() {
           initialDelay: delay,
           existingWorkPolicy: ExistingWorkPolicy.replace,
         );
-        await isar.close();
         return true;
       }
-      
+
+      if (profile != null && !profile.notifEnabled) {
+        return true;
+      }
+
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
+      final todayEnd = DateTime(today.year, today.month, today.day, 23, 59, 59, 999);
 
-      // Respeitar horário de silêncio nos lembretes periódicos
-      if (profile != null && profile.quietHoursEnabled) {
-        final s = profile.quietHoursStartHour;
-        final e = profile.quietHoursEndHour;
-        final inQuiet = s < e ? (now.hour >= s && now.hour < e) : (now.hour >= s || now.hour < e);
-        if (inQuiet) {
-          await isar.close();
-          return true;
-        }
+      if (QuietHoursHelper.isHourInQuietHours(profile, now.hour)) {
+        return true;
       }
-      
-      // Find today's routine
-      final routine = await isar.routines.filter().dateEqualTo(today).findFirst();
-      if (routine != null) {
+
+      final routine = await isar.routines
+          .filter()
+          .dateBetween(today, todayEnd)
+          .findFirst();
+      // TT-06: lembrete periódico só dispara se a rotina foi iniciada pelo usuário.
+      if (routine != null && routine.lifecycleState == RoutineLifecycleState.started) {
         await routine.days.load();
-        
+
         int totalRemaining = 0;
         int urgentCount = 0;
-        List<String> activeTaskTexts = [];
+        final List<String> activeTaskTexts = [];
         TaskColor dominantColor = TaskColor.standard;
-        
+
         for (final day in routine.days) {
+          // N-06: "Para Amanhã" nunca entra no restante/urgentes de hoje.
+          if (day.division == DivisionType.tomorrow) continue;
           await day.tasks.load();
           for (final t in day.tasks) {
-            if (t.status != TaskStatus.completed) {
+            if (t.status != TaskStatus.completed && t.archivedAt == null) {
               totalRemaining++;
               if (t.color == TaskColor.red) {
                 urgentCount++;
@@ -290,59 +342,50 @@ void callbackDispatcher() {
                   dominantColor = TaskColor.blue;
                 }
               }
-              
+
               if (activeTaskTexts.length < 3) {
                 activeTaskTexts.add('• ${t.text}');
               }
             }
           }
         }
-        
+
         if (totalRemaining > 0) {
-          Color ledColor;
-          switch (dominantColor) {
-            case TaskColor.red:
-              ledColor = const Color(0xFFFF3B30);
-              break;
-            case TaskColor.yellow:
-              ledColor = const Color(0xFFFFCC00);
-              break;
-            case TaskColor.blue:
-            case TaskColor.standard:
-              ledColor = const Color(0xFF007AFF);
-              break;
-          }
-          
-          String periodStr = 'dia';
-          if (now.hour >= 6 && now.hour < 12) {
-            periodStr = 'manhã';
-          } else if (now.hour >= 12 && now.hour < 18) {
-            periodStr = 'tarde';
-          } else {
-            periodStr = 'noite';
-          }
-          
-          String title = 'Como está sua rotina nesta $periodStr?';
-          String summary = '$totalRemaining tasks restantes • $urgentCount urgentes';
-          if (urgentCount == 0) {
-            summary = '$totalRemaining tasks restantes';
-          }
-          
+          final Color ledColor = switch (dominantColor) {
+            TaskColor.red => const Color(0xFFFF3B30),
+            TaskColor.yellow => const Color(0xFFFFCC00),
+            TaskColor.blue || TaskColor.standard => const Color(0xFF007AFF),
+          };
+
+          final String periodStr = (now.hour >= 6 && now.hour < 12)
+              ? 'manhã'
+              : (now.hour >= 12 && now.hour < 18)
+                  ? 'tarde'
+                  : 'noite';
+
+          final title = 'Como está sua rotina nesta $periodStr?';
+          final summary = urgentCount == 0
+              ? '$totalRemaining tasks restantes'
+              : '$totalRemaining tasks restantes • $urgentCount urgentes';
+
           await notifService.showRichDailyNotification(
-            id: 5000 + now.hour, // faixa fixa: não colide com 888/998/999 nem alarmes
+            id: 5000 + now.hour,
             title: title,
             summary: summary,
             lines: activeTaskTexts,
             ledColor: ledColor,
+            payload: 'open_today_routine',
           );
         }
       }
-      
-      await isar.close();
     } catch (e) {
       debugPrint('Error in background task: $e');
+    } finally {
+      if (isar != null && isar.isOpen) {
+        await isar.close();
+      }
     }
-    return Future.value(true);
+    return true;
   });
 }
 
@@ -452,6 +495,7 @@ class NotificationService {
     final payload = response.payload;
     if (payload != null &&
         (payload.startsWith('complete_task_') ||
+            payload.startsWith('red_notice_') ||
             payload.startsWith('habit_alarm_') ||
             payload == 'open_today_routine' ||
             payload == 'open_daily_review')) {
@@ -466,6 +510,7 @@ class NotificationService {
     if (details?.didNotificationLaunchApp == true && details?.notificationResponse?.payload != null) {
       final payload = details!.notificationResponse!.payload!;
       if (payload.startsWith('complete_task_') ||
+          payload.startsWith('red_notice_') ||
           payload.startsWith('habit_alarm_') ||
           payload == 'open_today_routine' ||
           payload == 'open_daily_review') {
@@ -573,12 +618,17 @@ class NotificationService {
     );
   }
 
+  void ensureWeeklySummaryScheduled() {
+    _scheduleWeeklySummaryTask();
+  }
+
   Future<void> showRichDailyNotification({
     required int id,
     required String title,
     required String summary,
     required List<String> lines,
     required Color ledColor,
+    String? payload,
   }) async {
     if (!_initialized) return;
 
@@ -612,6 +662,7 @@ class NotificationService {
       title: title,
       body: summary,
       notificationDetails: platformChannelSpecifics,
+      payload: payload,
     );
   }
 }
@@ -621,10 +672,14 @@ Duration calculateDelayUntilNextMonday9AM(DateTime now) {
   if (daysUntilNextMonday == 0 && now.hour >= 9) {
     daysUntilNextMonday = 7;
   }
-  
-  final nextMonday = DateTime(now.year, now.month, now.day)
-      .add(Duration(days: daysUntilNextMonday));
-      
-  final targetTime = DateTime(nextMonday.year, nextMonday.month, nextMonday.day, 9, 0);
-  return targetTime.difference(now);
+
+  final nextMonday = DateTime(now.year, now.month, now.day + daysUntilNextMonday);
+  var targetTime = DateTime(nextMonday.year, nextMonday.month, nextMonday.day, 9, 0);
+  var diff = targetTime.difference(now);
+  // Evita disparo duplo se WorkManager acordar poucos minutos/segundos antes das 09:00
+  if (diff < const Duration(hours: 1)) {
+    targetTime = DateTime(nextMonday.year, nextMonday.month, nextMonday.day + 7, 9, 0);
+    diff = targetTime.difference(now);
+  }
+  return diff;
 }

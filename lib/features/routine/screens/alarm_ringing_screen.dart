@@ -29,9 +29,21 @@ class _AlarmRingingScreenState extends ConsumerState<AlarmRingingScreen> with Si
   DateTime _currentTime = DateTime.now();
   bool _actionInProgress = false;
 
+  static const MethodChannel _lockscreenChannel =
+      MethodChannel('com.tasktasker.task_tasker/lockscreen');
+
+  static Future<void> _setLockscreenMode(bool enable) async {
+    try {
+      await _lockscreenChannel.invokeMethod('setAlarmLockscreenMode', {'enable': enable});
+    } catch (_) {
+      // Ignorado em testes ou plataformas desktop sem canal nativo Android.
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _setLockscreenMode(true);
     // Manter tela acesa durante o alarme
     WakelockPlus.enable();
     // Tela cheia imersiva (esconde barras do sistema)
@@ -64,6 +76,7 @@ class _AlarmRingingScreenState extends ConsumerState<AlarmRingingScreen> with Si
     _clockTimer.cancel();
     _vibrationTimer.cancel();
     _pulseController.dispose();
+    _setLockscreenMode(false);
     // Liberar wake lock e restaurar UI normal
     WakelockPlus.disable();
     SystemChrome.setEnabledSystemUIMode(

@@ -1,27 +1,86 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
+import 'package:crypto/crypto.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:isar/isar.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:file_picker/file_picker.dart';
-
-import '../database/migration_service.dart';
-import 'alarm_reconciler.dart';
 
 import '../../shared/models/blue_habit.dart';
+import '../../shared/models/enums.dart';
+import '../../shared/models/mini_task.dart';
 import '../../shared/models/routine.dart';
 import '../../shared/models/routine_day.dart';
-import '../../shared/models/task.dart';
 import '../../shared/models/subtask.dart';
-import '../../shared/models/mini_task.dart';
+import '../../shared/models/task.dart';
 import '../../shared/models/user_profile.dart';
 import '../../shared/models/xp_event.dart';
-import '../../shared/models/enums.dart';
+import '../database/migration_service.dart';
+import 'alarm_reconciler.dart';
+import 'alarm_service.dart';
+import 'image_service.dart';
+
+enum BackupOperationStatus { success, cancelled, error }
+
+class BackupOperationResult {
+  final BackupOperationStatus status;
+  final String message;
+  final int attachmentsRestored;
+  final int missingAttachmentsCleared;
+
+  const BackupOperationResult({
+    required this.status,
+    required this.message,
+    this.attachmentsRestored = 0,
+    this.missingAttachmentsCleared = 0,
+  });
+
+  bool get isSuccess => status == BackupOperationStatus.success;
+}
+
+class _ParsedBackupPayload {
+  final UserProfile? userProfile;
+  final bool hasBlueHabitsField;
+  final List<BlueHabit> blueHabits;
+  final List<Task> tasks;
+  final List<RoutineDay> days;
+  final List<Routine> routines;
+  final List<XPEvent> xpEvents;
+  final Map<int, List<int>> dayTaskLinks;
+  final Map<int, List<int>> routineDayLinks;
+  final Map<String, dynamic>? mascotSettings;
+
+  const _ParsedBackupPayload({
+    required this.userProfile,
+    required this.hasBlueHabitsField,
+    required this.blueHabits,
+    required this.tasks,
+    required this.days,
+    required this.routines,
+    required this.xpEvents,
+    required this.dayTaskLinks,
+    required this.routineDayLinks,
+    this.mascotSettings,
+  });
+}
 
 class BackupService {
+  static const int currentBackupDataVersion = 5;
+  static const String completeBackupFormat = 'tasktasker.backup.zip';
+  static const int completeBackupFormatVersion = 1;
+  static const String _attachmentsPrefix = 'attachments/';
+
   final Isar isar;
   BackupService(this.isar);
+
+  /// Callback opcional usado pela UI/Riverpod para exportar ou restaurar
+  /// preferências do mascote (V3 Ciclo 2 persistirá no UserProfile / SharedPreferences).
+  static Map<String, dynamic> Function()? mascotSettingsExporter;
+  static Future<void> Function(Map<String, dynamic> settings)? mascotSettingsImporter;
 
   // ── Serialization ──────────────────────────────────────────────────────────
 
@@ -60,7 +119,7 @@ class BackupService {
       'isInboxTask': task.isInboxTask,
       'alarmIndependent': task.alarmIndependent,
       'version': task.version,
-      'subtasks': task.subtasks.map((s) => _subtaskToJson(s)).toList(),
+      'subtasks': task.subtasks.map(_subtaskToJson).toList(),
     };
   }
 
@@ -71,7 +130,7 @@ class BackupService {
       'isCompleted': sub.isCompleted,
       'completedAt': sub.completedAt?.toIso8601String(),
       'sortOrder': sub.sortOrder,
-      'miniTasks': sub.miniTasks.map((m) => _miniTaskToJson(m)).toList(),
+      'miniTasks': sub.miniTasks.map(_miniTaskToJson).toList(),
     };
   }
 
@@ -174,34 +233,45 @@ class BackupService {
     };
   }
 
-  // ── Deserialization ────────────────────────────────────────────────────────
+  // ── Safe Deserialization Helpers ───────────────────────────────────────────
+
+  T _enumByNameSafe<T extends Enum>(List<T> values, Object? raw, T fallback) {
+    if (raw is! String) return fallback;
+    for (final v in values) {
+      if (v.name == raw) return v;
+    }
+    return fallback;
+  }
 
   Task _taskFromJson(Map<String, dynamic> json) {
+    final rawImage = json['imageFileName'] as String?;
+    final safeImage = (rawImage != null && ImageService.isSafeFileName(rawImage)) ? rawImage : null;
+
     final task = Task()
       ..id = json['id'] as int
       ..text = json['text'] as String
       ..createdAt = DateTime.parse(json['createdAt'] as String)
-      ..sortOrder = json['sortOrder'] as int
-      ..color = TaskColor.values.byName(json['color'] as String)
-      ..status = TaskStatus.values.byName(json['status'] as String)
+      ..sortOrder = (json['sortOrder'] as num?)?.toInt() ?? 0
+      ..color = _enumByNameSafe(TaskColor.values, json['color'], TaskColor.standard)
+      ..status = _enumByNameSafe(TaskStatus.values, json['status'], TaskStatus.active)
       ..scheduledDate = json['scheduledDate'] != null ? DateTime.parse(json['scheduledDate'] as String) : null
       ..completedOnDate = json['completedOnDate'] != null ? DateTime.parse(json['completedOnDate'] as String) : null
-      ..imageFileName = json['imageFileName'] as String?
-      ..frequency = FrequencyType.values.byName(json['frequency'] as String)
-      ..frequencyDays = (json['frequencyDays'] as List).cast<int>()
+      ..imageFileName = safeImage
+      ..frequency = _enumByNameSafe(FrequencyType.values, json['frequency'], FrequencyType.daily)
+      ..frequencyDays = ((json['frequencyDays'] as List?) ?? const []).cast<int>()
       ..lastAppearedDate = json['lastAppearedDate'] != null ? DateTime.parse(json['lastAppearedDate'] as String) : null
       ..alarmTime = json['alarmTime'] != null ? DateTime.parse(json['alarmTime'] as String) : null
       ..alarmRepeat = json['alarmRepeat'] as bool? ?? false
       ..alarmFullScreen = json['alarmFullScreen'] as bool? ?? false
-      ..focusCount = json['focusCount'] as int? ?? 0
-      ..hasImage = json['hasImage'] as bool? ?? false
+      ..focusCount = (json['focusCount'] as num?)?.toInt() ?? 0
+      ..hasImage = safeImage != null && (json['hasImage'] as bool? ?? false)
       ..hasSubtasks = json['hasSubtasks'] as bool? ?? false
       ..habitId = json['habitId'] as String?
       ..cadenceAnchor = json['cadenceAnchor'] != null ? DateTime.parse(json['cadenceAnchor'] as String) : null
       ..isRecurrenceActive = json['isRecurrenceActive'] as bool? ?? true
       ..recurrenceEndDate = json['recurrenceEndDate'] != null ? DateTime.parse(json['recurrenceEndDate'] as String) : null
       ..isWeekendTask = json['isWeekendTask'] as bool? ?? false
-      ..weekendOriginId = json['weekendOriginId'] as int?
+      ..weekendOriginId = (json['weekendOriginId'] as num?)?.toInt()
       ..rootId = json['rootId'] as String?
       ..occurrenceDate = json['occurrenceDate'] != null ? DateTime.parse(json['occurrenceDate'] as String) : null
       ..plannedDate = json['plannedDate'] != null ? DateTime.parse(json['plannedDate'] as String) : null
@@ -210,7 +280,7 @@ class BackupService {
       ..archivedAt = json['archivedAt'] != null ? DateTime.parse(json['archivedAt'] as String) : null
       ..isInboxTask = json['isInboxTask'] as bool? ?? false
       ..alarmIndependent = json['alarmIndependent'] as bool? ?? false
-      ..version = json['version'] as int? ?? 1;
+      ..version = (json['version'] as num?)?.toInt() ?? 1;
 
     if (json['subtasks'] != null) {
       task.subtasks = (json['subtasks'] as List)
@@ -223,10 +293,10 @@ class BackupService {
   Subtask _subtaskFromJson(Map<String, dynamic> json) {
     final sub = Subtask()
       ..text = json['text'] as String
-      ..createdAt = DateTime.parse(json['createdAt'] as String)
-      ..isCompleted = json['isCompleted'] as bool
+      ..createdAt = json['createdAt'] != null ? DateTime.parse(json['createdAt'] as String) : DateTime.now()
+      ..isCompleted = json['isCompleted'] as bool? ?? false
       ..completedAt = json['completedAt'] != null ? DateTime.parse(json['completedAt'] as String) : null
-      ..sortOrder = json['sortOrder'] as int;
+      ..sortOrder = (json['sortOrder'] as num?)?.toInt() ?? 0;
 
     if (json['miniTasks'] != null) {
       sub.miniTasks = (json['miniTasks'] as List)
@@ -239,90 +309,87 @@ class BackupService {
   MiniTask _miniTaskFromJson(Map<String, dynamic> json) {
     return MiniTask()
       ..text = json['text'] as String
-      ..isCompleted = json['isCompleted'] as bool
+      ..isCompleted = json['isCompleted'] as bool? ?? false
       ..completedAt = json['completedAt'] != null ? DateTime.parse(json['completedAt'] as String) : null
-      ..sortOrder = json['sortOrder'] as int;
+      ..sortOrder = (json['sortOrder'] as num?)?.toInt() ?? 0;
   }
 
   RoutineDay _routineDayFromJson(Map<String, dynamic> json) {
     return RoutineDay()
       ..id = json['id'] as int
-      ..division = DivisionType.values.byName(json['division'] as String)
-      ..customName = json['customName'] as String;
+      ..division = _enumByNameSafe(DivisionType.values, json['division'], DivisionType.morning)
+      ..customName = json['customName'] as String? ?? 'Divisão';
   }
 
   Routine _routineFromJson(Map<String, dynamic> json) {
-    final lcName = json['lifecycleState'] as String?;
-    final lifecycle = lcName != null
-        ? RoutineLifecycleState.values.firstWhere(
-            (e) => e.name == lcName,
-            orElse: () => RoutineLifecycleState.started,
-          )
-        : RoutineLifecycleState.started;
     return Routine()
       ..id = json['id'] as int
-      ..name = json['name'] as String
+      ..name = json['name'] as String? ?? 'Minha Rotina'
       ..date = DateTime.parse(json['date'] as String)
-      ..createdAt = DateTime.parse(json['createdAt'] as String)
-      ..lifecycleState = lifecycle
+      ..createdAt = json['createdAt'] != null ? DateTime.parse(json['createdAt'] as String) : DateTime.parse(json['date'] as String)
+      ..lifecycleState = _enumByNameSafe(
+        RoutineLifecycleState.values,
+        json['lifecycleState'],
+        RoutineLifecycleState.started,
+      )
       ..autoPrepared = json['autoPrepared'] as bool? ?? false;
   }
 
   UserProfile _userProfileFromJson(Map<String, dynamic> json) {
     return UserProfile()
-      ..id = json['id'] as int
-      ..routineName = json['routineName'] as String
-      ..totalXP = json['totalXP'] as int
-      ..currentLevel = json['currentLevel'] as int
-      ..streakDays = json['streakDays'] as int
-      ..streakRecord = json['streakRecord'] as int
+      ..id = (json['id'] as num?)?.toInt() ?? 1
+      ..routineName = json['routineName'] as String? ?? 'Minha Rotina'
+      ..totalXP = (json['totalXP'] as num?)?.toInt() ?? 0
+      ..currentLevel = (json['currentLevel'] as num?)?.toInt() ?? 1
+      ..streakDays = (json['streakDays'] as num?)?.toInt() ?? 0
+      ..streakRecord = (json['streakRecord'] as num?)?.toInt() ?? 0
       ..lastOpenedDate = json['lastOpenedDate'] != null ? DateTime.parse(json['lastOpenedDate'] as String) : null
       ..lastRoutineDate = json['lastRoutineDate'] != null ? DateTime.parse(json['lastRoutineDate'] as String) : null
       ..lastWeekendInjection = json['lastWeekendInjection'] != null ? DateTime.parse(json['lastWeekendInjection'] as String) : null
-      ..divisionMorningName = json['divisionMorningName'] as String
-      ..divisionAfternoonName = json['divisionAfternoonName'] as String
-      ..divisionNightName = json['divisionNightName'] as String
-      ..divisionTomorrowName = json['divisionTomorrowName'] as String
-      ..notifMorningOffsetMin = json['notifMorningOffsetMin'] as int
-      ..notifAfternoonOffsetMin = json['notifAfternoonOffsetMin'] as int
-      ..notifNightOffsetMin = json['notifNightOffsetMin'] as int
-      ..notificationFrequencyHours = json['notificationFrequencyHours'] as int
-      ..appTheme = AppThemeType.values.byName(json['appTheme'] as String)
+      ..divisionMorningName = json['divisionMorningName'] as String? ?? 'Manhã'
+      ..divisionAfternoonName = json['divisionAfternoonName'] as String? ?? 'Tarde'
+      ..divisionNightName = json['divisionNightName'] as String? ?? 'Noite'
+      ..divisionTomorrowName = json['divisionTomorrowName'] as String? ?? 'Para Amanhã'
+      ..notifMorningOffsetMin = (json['notifMorningOffsetMin'] as num?)?.toInt() ?? 0
+      ..notifAfternoonOffsetMin = (json['notifAfternoonOffsetMin'] as num?)?.toInt() ?? 0
+      ..notifNightOffsetMin = (json['notifNightOffsetMin'] as num?)?.toInt() ?? 0
+      ..notificationFrequencyHours = (json['notificationFrequencyHours'] as num?)?.toInt() ?? 6
+      ..appTheme = _enumByNameSafe(AppThemeType.values, json['appTheme'], AppThemeType.cyberpunkDark)
       ..notifEnabled = json['notifEnabled'] as bool? ?? true
       ..alarmSoundEnabled = json['alarmSoundEnabled'] as bool? ?? true
       ..brightnessOverride = json['brightnessOverride'] as bool? ?? false
       ..useBrightnessOverride = json['useBrightnessOverride'] as bool? ?? false
       ..planningReminderEnabled = json['planningReminderEnabled'] as bool? ?? true
-      ..planningReminderHour = json['planningReminderHour'] as int? ?? 8
-      ..planningReminderMinute = json['planningReminderMinute'] as int? ?? 0
+      ..planningReminderHour = (json['planningReminderHour'] as num?)?.toInt() ?? 8
+      ..planningReminderMinute = (json['planningReminderMinute'] as num?)?.toInt() ?? 0
       ..planningReminderDays = (json['planningReminderDays'] as List?)?.cast<int>() ?? [1, 2, 3, 4, 5, 6, 7]
       ..planningReminderSound = json['planningReminderSound'] as bool? ?? true
       ..eveningReviewEnabled = json['eveningReviewEnabled'] as bool? ?? false
-      ..eveningReviewHour = json['eveningReviewHour'] as int? ?? 21
-      ..eveningReviewMinute = json['eveningReviewMinute'] as int? ?? 0
+      ..eveningReviewHour = (json['eveningReviewHour'] as num?)?.toInt() ?? 21
+      ..eveningReviewMinute = (json['eveningReviewMinute'] as num?)?.toInt() ?? 0
       ..quietHoursEnabled = json['quietHoursEnabled'] as bool? ?? false
-      ..quietHoursStartHour = json['quietHoursStartHour'] as int? ?? 22
-      ..quietHoursEndHour = json['quietHoursEndHour'] as int? ?? 7
-      ..defaultSnoozeMinutes = json['defaultSnoozeMinutes'] as int? ?? 15
-      ..schemaVersion = json['schemaVersion'] as int? ?? 1;
+      ..quietHoursStartHour = (json['quietHoursStartHour'] as num?)?.toInt() ?? 22
+      ..quietHoursEndHour = (json['quietHoursEndHour'] as num?)?.toInt() ?? 7
+      ..defaultSnoozeMinutes = (json['defaultSnoozeMinutes'] as num?)?.toInt() ?? 15
+      ..schemaVersion = (json['schemaVersion'] as num?)?.toInt() ?? 1;
   }
 
   XPEvent _xpEventFromJson(Map<String, dynamic> json) {
     return XPEvent()
       ..id = json['id'] as int
       ..earnedAt = DateTime.parse(json['earnedAt'] as String)
-      ..amount = json['amount'] as int
-      ..description = json['description'] as String;
+      ..amount = (json['amount'] as num?)?.toInt() ?? 0
+      ..description = json['description'] as String? ?? '';
   }
 
   BlueHabit _blueHabitFromJson(Map<String, dynamic> json) {
     return BlueHabit()
-      ..id = json['id'] as int? ?? Isar.autoIncrement
+      ..id = (json['id'] as num?)?.toInt() ?? Isar.autoIncrement
       ..habitId = json['habitId'] as String
       ..text = json['text'] as String
-      ..frequency = FrequencyType.values.byName(json['frequency'] as String? ?? 'daily')
+      ..frequency = _enumByNameSafe(FrequencyType.values, json['frequency'], FrequencyType.daily)
       ..frequencyDays = (json['frequencyDays'] as List? ?? const []).cast<int>()
-      ..targetDivision = DivisionType.values.byName(json['targetDivision'] as String? ?? 'morning')
+      ..targetDivision = _enumByNameSafe(DivisionType.values, json['targetDivision'], DivisionType.morning)
       ..alarmTime = json['alarmTime'] != null ? DateTime.parse(json['alarmTime'] as String) : null
       ..alarmRepeat = json['alarmRepeat'] as bool? ?? false
       ..alarmFullScreen = json['alarmFullScreen'] as bool? ?? true
@@ -334,191 +401,520 @@ class BackupService {
       ..updatedAt = json['updatedAt'] != null ? DateTime.parse(json['updatedAt'] as String) : DateTime.now();
   }
 
-  // ── Operations ─────────────────────────────────────────────────────────────
-
-  /// Exporta o banco de dados inteiro em formato JSON em string
-  Future<String> exportBackupData() async {
-    final profile = await isar.userProfiles.get(1);
-    final routines = await isar.routines.where().findAll();
-    for (final r in routines) {
-      await r.days.load();
+  _ParsedBackupPayload _parseAndValidateJson(String jsonString) {
+    final decoded = jsonDecode(jsonString);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Formato de backup inválido: objeto JSON esperado.');
     }
-    
-    final routineDays = await isar.routineDays.where().findAll();
-    for (final d in routineDays) {
-      await d.tasks.load();
+    final rawVersion = decoded['version'];
+    if (rawVersion is! int || rawVersion < 1) {
+      throw const FormatException('Formato de backup inválido: versão ausente.');
     }
-    
-    // Para as tasks, blueHabits e xpevents, precisamos carregar e serializar
-    final tasks = await isar.tasks.where().findAll();
-    final blueHabits = await isar.blueHabits.where().findAll();
-    final xpEvents = await isar.xPEvents.where().findAll();
-
-    final backup = {
-      'version': 4,
-      'exportedAt': DateTime.now().toIso8601String(),
-      'userProfile': profile != null ? _userProfileToJson(profile) : null,
-      'blueHabits': blueHabits.map((h) => _blueHabitToJson(h)).toList(),
-      'routines': routines.map((r) => _routineToJson(r)).toList(),
-      'routineDays': routineDays.map((d) => _routineDayToJson(d)).toList(),
-      'tasks': tasks.map((t) => _taskToJson(t)).toList(),
-      'xpEvents': xpEvents.map((e) => _xpEventToJson(e)).toList(),
-    };
-
-    return jsonEncode(backup);
-  }
-
-  /// Gera o arquivo de backup e abre o popup de compartilhamento (Share) nativo do sistema
-  Future<bool> shareBackupFile() async {
-    try {
-      final jsonString = await exportBackupData();
-      final tempDir = await getTemporaryDirectory();
-      final backupFile = File('${tempDir.path}/tasktasker_backup.json');
-      await backupFile.writeAsString(jsonString);
-
-      final result = await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(backupFile.path)],
-          text: 'Backup do TaskTasker',
-        ),
+    if (rawVersion > currentBackupDataVersion) {
+      throw FormatException(
+        'Backup criado por versão mais nova do app (v$rawVersion > v$currentBackupDataVersion).',
       );
-      
-      return result.status == ShareResultStatus.success;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  /// Restaura o banco de dados Isar a partir de uma string JSON
-  Future<void> importBackupData(String jsonString) async {
-    final data = jsonDecode(jsonString) as Map<String, dynamic>;
-    if (data['version'] == null) {
-      throw const FormatException('Formato de backup inválido.');
-    }
-    
-    final int version = data['version'] as int;
-    if (version < 2) {
-      debugPrint('Aviso: Importando backup de versão antiga ($version). Alguns campos podem usar valores padrão.');
     }
 
-    final Map<String, dynamic>? profileJson = data['userProfile'] as Map<String, dynamic>?;
-    final bool hasBlueHabitsField = data.containsKey('blueHabits') && data['blueHabits'] != null;
-    final List<dynamic>? blueHabitsJson = data['blueHabits'] as List<dynamic>?;
-    final List<dynamic>? routinesJson = data['routines'] as List<dynamic>?;
-    final List<dynamic>? routineDaysJson = data['routineDays'] as List<dynamic>?;
-    final List<dynamic>? tasksJson = data['tasks'] as List<dynamic>?;
-    final List<dynamic>? xpEventsJson = data['xpEvents'] as List<dynamic>?;
+    final profileJson = decoded['userProfile'] as Map<String, dynamic>?;
+    final hasBlueHabitsField = decoded.containsKey('blueHabits') && decoded['blueHabits'] != null;
+    final blueHabitsJson = decoded['blueHabits'] as List<dynamic>?;
+    final routinesJson = decoded['routines'] as List<dynamic>?;
+    final routineDaysJson = decoded['routineDays'] as List<dynamic>?;
+    final tasksJson = decoded['tasks'] as List<dynamic>?;
+    final xpEventsJson = decoded['xpEvents'] as List<dynamic>?;
 
-    // Instancia e valida todos os modelos ANTES de alterar o banco (evita restauração parcial)
     final userProfile = profileJson != null ? _userProfileFromJson(profileJson) : null;
-    final blueHabitsList = blueHabitsJson != null
+    final blueHabits = blueHabitsJson != null
         ? blueHabitsJson.map((h) => _blueHabitFromJson(h as Map<String, dynamic>)).toList()
         : <BlueHabit>[];
-    final tasksList = tasksJson != null ? tasksJson.map((t) => _taskFromJson(t as Map<String, dynamic>)).toList() : <Task>[];
-    final daysList = routineDaysJson != null ? routineDaysJson.map((d) => _routineDayFromJson(d as Map<String, dynamic>)).toList() : <RoutineDay>[];
-    final routinesList = routinesJson != null ? routinesJson.map((r) => _routineFromJson(r as Map<String, dynamic>)).toList() : <Routine>[];
-    final xpEventsList = xpEventsJson != null ? xpEventsJson.map((e) => _xpEventFromJson(e as Map<String, dynamic>)).toList() : <XPEvent>[];
+    final tasks = tasksJson != null
+        ? tasksJson.map((t) => _taskFromJson(t as Map<String, dynamic>)).toList()
+        : <Task>[];
+    final days = routineDaysJson != null
+        ? routineDaysJson.map((d) => _routineDayFromJson(d as Map<String, dynamic>)).toList()
+        : <RoutineDay>[];
+    final routines = routinesJson != null
+        ? routinesJson.map((r) => _routineFromJson(r as Map<String, dynamic>)).toList()
+        : <Routine>[];
+    final xpEvents = xpEventsJson != null
+        ? xpEventsJson.map((e) => _xpEventFromJson(e as Map<String, dynamic>)).toList()
+        : <XPEvent>[];
 
-    // Pré-valida os IDs de relacionamentos antes de abrir a transação
     final dayTaskLinks = <int, List<int>>{};
     if (routineDaysJson != null) {
       for (final dayJson in routineDaysJson) {
         final map = dayJson as Map<String, dynamic>;
-        dayTaskLinks[map['id'] as int] = (map['taskIds'] as List).cast<int>();
+        dayTaskLinks[map['id'] as int] = ((map['taskIds'] as List?) ?? const []).cast<int>();
       }
     }
     final routineDayLinks = <int, List<int>>{};
     if (routinesJson != null) {
       for (final routineJson in routinesJson) {
         final map = routineJson as Map<String, dynamic>;
-        routineDayLinks[map['id'] as int] = (map['dayIds'] as List).cast<int>();
+        routineDayLinks[map['id'] as int] = ((map['dayIds'] as List?) ?? const []).cast<int>();
       }
     }
 
-    // Backups legados sem o campo 'blueHabits' precisam rodar _migrateToV3 mesmo se schemaVersion >= 3
     if (!hasBlueHabitsField && userProfile != null && userProfile.schemaVersion >= 3) {
       userProfile.schemaVersion = 2;
     }
 
-    // Transação única e atômica: limpa, restaura entidades e reconstrói relacionamentos
-    await isar.writeTxn(() async {
-      // 1. Limpar todas as tabelas (incluindo blueHabits)
-      await isar.userProfiles.clear();
-      await isar.blueHabits.clear();
-      await isar.routines.clear();
-      await isar.routineDays.clear();
-      await isar.tasks.clear();
-      await isar.xPEvents.clear();
+    final rawMascot = decoded['mascotSettings'];
+    final mascotSettings = rawMascot is Map<String, dynamic> ? rawMascot : null;
 
-      // 2. Inserir os registros com os IDs originais
-      if (userProfile != null) {
-        await isar.userProfiles.put(userProfile);
-      }
-      if (blueHabitsList.isNotEmpty) {
-        await isar.blueHabits.putAll(blueHabitsList);
-      }
-      if (tasksList.isNotEmpty) {
-        await isar.tasks.putAll(tasksList);
-      }
-      if (daysList.isNotEmpty) {
-        await isar.routineDays.putAll(daysList);
-      }
-      if (routinesList.isNotEmpty) {
-        await isar.routines.putAll(routinesList);
-      }
-      if (xpEventsList.isNotEmpty) {
-        await isar.xPEvents.putAll(xpEventsList);
-      }
+    return _ParsedBackupPayload(
+      userProfile: userProfile,
+      hasBlueHabitsField: hasBlueHabitsField,
+      blueHabits: blueHabits,
+      tasks: tasks,
+      days: days,
+      routines: routines,
+      xpEvents: xpEvents,
+      dayTaskLinks: dayTaskLinks,
+      routineDayLinks: routineDayLinks,
+      mascotSettings: mascotSettings,
+    );
+  }
 
-      // 3. Reconstruir os relacionamentos (IsarLinks) na mesma transação
-      for (final entry in dayTaskLinks.entries) {
-        final dayObj = await isar.routineDays.get(entry.key);
-        if (dayObj != null) {
-          final tasks = await isar.tasks.getAll(entry.value);
-          dayObj.tasks.addAll(tasks.whereType<Task>());
-          await dayObj.tasks.save();
-        }
-      }
+  // ── Export (Snapshot Atômico) ──────────────────────────────────────────────
 
-      for (final entry in routineDayLinks.entries) {
-        final routineObj = await isar.routines.get(entry.key);
-        if (routineObj != null) {
-          final days = await isar.routineDays.getAll(entry.value);
-          routineObj.days.addAll(days.whereType<RoutineDay>());
-          await routineObj.days.save();
-        }
+  /// Exporta o banco inteiro em JSON leve dentro de uma única transação de leitura
+  /// (snapshot consistente contra escritas concorrentes em background).
+  Future<String> exportBackupData() async {
+    return isar.txn(() async {
+      final profile = await isar.userProfiles.get(1);
+      final routines = await isar.routines.where().findAll();
+      for (final r in routines) {
+        await r.days.load();
       }
+      final routineDays = await isar.routineDays.where().findAll();
+      for (final d in routineDays) {
+        await d.tasks.load();
+      }
+      final tasks = await isar.tasks.where().findAll();
+      final blueHabits = await isar.blueHabits.where().findAll();
+      final xpEvents = await isar.xPEvents.where().findAll();
+
+      final backup = <String, dynamic>{
+        'version': currentBackupDataVersion,
+        'exportedAt': DateTime.now().toIso8601String(),
+        'userProfile': profile != null ? _userProfileToJson(profile) : null,
+        'blueHabits': blueHabits.map(_blueHabitToJson).toList(),
+        'routines': routines.map(_routineToJson).toList(),
+        'routineDays': routineDays.map(_routineDayToJson).toList(),
+        'tasks': tasks.map(_taskToJson).toList(),
+        'xpEvents': xpEvents.map(_xpEventToJson).toList(),
+        if (mascotSettingsExporter != null) 'mascotSettings': mascotSettingsExporter!(),
+      };
+      return jsonEncode(backup);
     });
+  }
 
-    // 4. Executar migrações caso o backup seja de versão anterior
+  /// Gera backup completo portátil em `.zip` contendo:
+  /// - `manifest.json` (versão, formato, SHA-256 de `backup.json` e de cada anexo)
+  /// - `backup.json` (dados estruturados v5)
+  /// - `attachments/<safeFileName>` (bytes reais de todas as imagens em `task_images/`)
+  Future<Uint8List> exportCompleteBackupBytes() async {
+    final jsonString = await exportBackupData();
+    final jsonBytes = Uint8List.fromList(utf8.encode(jsonString));
+    final parsed = _parseAndValidateJson(jsonString);
+
+    final referencedImages = parsed.tasks
+        .map((t) => t.imageFileName)
+        .whereType<String>()
+        .where(ImageService.isSafeFileName)
+        .toSet();
+    final storedImages = await ImageService.readAllStoredImages(referencedImages);
+
+    final archive = Archive();
+    final attachmentsMeta = <Map<String, dynamic>>[];
+
+    for (final entry in storedImages.entries) {
+      final bytes = entry.value;
+      final digest = sha256.convert(bytes).toString();
+      attachmentsMeta.add({
+        'fileName': entry.key,
+        'bytes': bytes.length,
+        'sha256': digest,
+      });
+      archive.addFile(ArchiveFile.bytes('$_attachmentsPrefix${entry.key}', bytes));
+    }
+
+    final manifest = <String, dynamic>{
+      'format': completeBackupFormat,
+      'formatVersion': completeBackupFormatVersion,
+      'dataVersion': currentBackupDataVersion,
+      'exportedAt': DateTime.now().toIso8601String(),
+      'dataFile': 'backup.json',
+      'dataBytes': jsonBytes.length,
+      'dataSha256': sha256.convert(jsonBytes).toString(),
+      'attachments': attachmentsMeta,
+      'counts': {
+        'routines': parsed.routines.length,
+        'tasks': parsed.tasks.length,
+        'blueHabits': parsed.blueHabits.length,
+        'xpEvents': parsed.xpEvents.length,
+        'attachments': attachmentsMeta.length,
+      },
+    };
+    final manifestBytes = Uint8List.fromList(utf8.encode(jsonEncode(manifest)));
+
+    archive.addFile(ArchiveFile.bytes('manifest.json', manifestBytes));
+    archive.addFile(ArchiveFile.bytes('backup.json', jsonBytes));
+
+    final encoded = ZipEncoder().encode(archive);
+    return Uint8List.fromList(encoded);
+  }
+
+  Future<bool> shareBackupFile() async {
+    try {
+      final jsonString = await exportBackupData();
+      final tempDir = await getTemporaryDirectory();
+      final backupFile = File('${tempDir.path}/tasktasker_backup.json');
+      await backupFile.writeAsString(jsonString);
+      final result = await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(backupFile.path)],
+          text: 'Backup leve do TaskTasker (.json)',
+        ),
+      );
+      return result.status == ShareResultStatus.success;
+    } catch (e) {
+      debugPrint('shareBackupFile error: $e');
+      return false;
+    }
+  }
+
+  Future<bool> shareCompleteBackupFile() async {
+    try {
+      final zipBytes = await exportCompleteBackupBytes();
+      final tempDir = await getTemporaryDirectory();
+      final stamp = DateTime.now().toIso8601String().split('T').first;
+      final backupFile = File('${tempDir.path}/tasktasker_backup_completo_$stamp.zip');
+      await backupFile.writeAsBytes(zipBytes, flush: true);
+      final result = await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(backupFile.path)],
+          text: 'Backup completo do TaskTasker (.zip com anexos)',
+        ),
+      );
+      return result.status == ShareResultStatus.success;
+    } catch (e) {
+      debugPrint('shareCompleteBackupFile error: $e');
+      return false;
+    }
+  }
+
+  // ── Restore (Atômico e Protegido contra Corrupção / Zip-Slip) ─────────────
+
+  Future<BackupOperationResult> _commitParsedPayload(
+    _ParsedBackupPayload payload, {
+    required Map<String, Uint8List>? stagedAttachments,
+    required bool isCompleteArchive,
+  }) async {
+    int missingCleared = 0;
+
+    // 1. Preparar diretório de imagens ANTES da transação se for backup completo
+    Directory? liveImagesDir;
+    Directory? stagingDir;
+    Directory? previousBackupDir;
+
+    try {
+      if (isCompleteArchive && stagedAttachments != null) {
+        final supportDir = await ImageService.supportDirProvider();
+        liveImagesDir = Directory('${supportDir.path}/task_images');
+        final stamp = DateTime.now().microsecondsSinceEpoch;
+        stagingDir = Directory('${supportDir.path}/task_images_staging_$stamp');
+        previousBackupDir = Directory('${supportDir.path}/task_images_prev_$stamp');
+        await stagingDir.create(recursive: true);
+
+        for (final entry in stagedAttachments.entries) {
+          final target = File('${stagingDir.path}/${entry.key}');
+          await target.writeAsBytes(entry.value, flush: true);
+        }
+      }
+
+      // 2. Validar referências de imagem (nunca deixar hasImage=true quebrado).
+      // Em restore de backup JSON leve sem acesso ao canal de suporte (ex.: testes headless),
+      // preserva os metadados originais de imagem se o sistema de arquivos não estiver disponível.
+      for (final task in payload.tasks) {
+        final fname = task.imageFileName;
+        if (fname == null || !ImageService.isSafeFileName(fname)) {
+          if (task.hasImage || task.imageFileName != null) {
+            task.imageFileName = null;
+            task.hasImage = false;
+            missingCleared++;
+          }
+          continue;
+        }
+        bool? exists;
+        if (isCompleteArchive) {
+          exists = stagedAttachments?.containsKey(fname) ?? false;
+        } else {
+          try {
+            exists = await ImageService.isValidStoredImage(fname);
+          } catch (_) {
+            exists = null;
+          }
+        }
+        if (exists == false) {
+          task.imageFileName = null;
+          task.hasImage = false;
+          missingCleared++;
+        } else if (exists == true) {
+          task.hasImage = true;
+        }
+      }
+
+      // 3. Garantir UserProfile singleton válido (evita travar app se JSON tiver null)
+      final safeProfile = payload.userProfile ?? (UserProfile()..id = 1);
+      safeProfile.id = 1;
+
+      // 4. Troca atômica do diretório task_images (com rollback se writeTxn falhar)
+      bool swappedDir = false;
+      if (isCompleteArchive && liveImagesDir != null && stagingDir != null && previousBackupDir != null) {
+        if (await liveImagesDir.exists()) {
+          await liveImagesDir.rename(previousBackupDir.path);
+        }
+        await stagingDir.rename(liveImagesDir.path);
+        swappedDir = true;
+      }
+
+      try {
+        await isar.writeTxn(() async {
+          await isar.userProfiles.clear();
+          await isar.blueHabits.clear();
+          await isar.routines.clear();
+          await isar.routineDays.clear();
+          await isar.tasks.clear();
+          await isar.xPEvents.clear();
+
+          await isar.userProfiles.put(safeProfile);
+          if (payload.blueHabits.isNotEmpty) {
+            await isar.blueHabits.putAll(payload.blueHabits);
+          }
+          if (payload.tasks.isNotEmpty) {
+            await isar.tasks.putAll(payload.tasks);
+          }
+          if (payload.days.isNotEmpty) {
+            await isar.routineDays.putAll(payload.days);
+          }
+          if (payload.routines.isNotEmpty) {
+            await isar.routines.putAll(payload.routines);
+          }
+          if (payload.xpEvents.isNotEmpty) {
+            await isar.xPEvents.putAll(payload.xpEvents);
+          }
+
+          for (final entry in payload.dayTaskLinks.entries) {
+            final dayObj = await isar.routineDays.get(entry.key);
+            if (dayObj != null) {
+              final linked = await isar.tasks.getAll(entry.value);
+              dayObj.tasks.addAll(linked.whereType<Task>());
+              await dayObj.tasks.save();
+            }
+          }
+          for (final entry in payload.routineDayLinks.entries) {
+            final routineObj = await isar.routines.get(entry.key);
+            if (routineObj != null) {
+              final linked = await isar.routineDays.getAll(entry.value);
+              routineObj.days.addAll(linked.whereType<RoutineDay>());
+              await routineObj.days.save();
+            }
+          }
+        });
+      } catch (e) {
+        // Rollback de imagens caso a transação Isar falhe
+        if (swappedDir && liveImagesDir != null && previousBackupDir != null) {
+          try {
+            if (await liveImagesDir.exists()) {
+              await liveImagesDir.delete(recursive: true);
+            }
+            if (await previousBackupDir.exists()) {
+              await previousBackupDir.rename(liveImagesDir.path);
+            }
+          } catch (_) {}
+        }
+        rethrow;
+      }
+
+      if (previousBackupDir != null && await previousBackupDir.exists()) {
+        try {
+          await previousBackupDir.delete(recursive: true);
+        } catch (_) {}
+      }
+    } finally {
+      if (stagingDir != null && await stagingDir.exists()) {
+        try {
+          await stagingDir.delete(recursive: true);
+        } catch (_) {}
+      }
+    }
+
+    if (payload.mascotSettings != null && mascotSettingsImporter != null) {
+      try {
+        await mascotSettingsImporter!(payload.mascotSettings!);
+      } catch (e) {
+        debugPrint('Erro ao restaurar preferências do mascote: $e');
+      }
+    }
+
     await MigrationService.run(isar);
 
-    // 5. Reconciliar alarmes de forma segura e idempotente (sem cancelAll indiscriminado)
+    // Cancela sonecas pré-restore (slot 3 e hábitos) antes de reconciliar
     try {
+      await AlarmService.cancelAllSnoozes();
       await AlarmReconciler.reconcile(isar);
     } catch (e) {
       debugPrint('Erro ao reconciliar alarmes após importar backup: $e');
     }
+
+    final restoredCount = stagedAttachments?.length ?? 0;
+    final extra = missingCleared > 0
+        ? ' ($missingCleared referência(s) de imagem ausente(s) saneada(s))'
+        : '';
+    return BackupOperationResult(
+      status: BackupOperationStatus.success,
+      message: isCompleteArchive
+          ? 'Backup completo restaurado com $restoredCount anexo(s)$extra.'
+          : 'Backup JSON restaurado com sucesso$extra.',
+      attachmentsRestored: restoredCount,
+      missingAttachmentsCleared: missingCleared,
+    );
   }
 
-  /// Abre o seletor de arquivos, lê o arquivo backup JSON e restaura os dados
-  Future<bool> importBackupFromFile() async {
+  /// Restaura o banco Isar a partir de uma string JSON leve (retrocompatível v1–v5).
+  Future<void> importBackupData(String jsonString) async {
+    final payload = _parseAndValidateJson(jsonString);
+    await _commitParsedPayload(
+      payload,
+      stagedAttachments: null,
+      isCompleteArchive: false,
+    );
+  }
+
+  /// Restaura um backup completo `.zip` validando estrutura, Zip-Slip e SHA-256
+  /// de `backup.json` e de cada anexo **antes** de tocar no banco ou em disco.
+  Future<BackupOperationResult> importCompleteBackupBytes(Uint8List zipBytes) async {
+    final archive = ZipDecoder().decodeBytes(zipBytes, verify: true);
+    ArchiveFile? manifestEntry;
+    ArchiveFile? dataEntry;
+    final attachmentEntries = <String, ArchiveFile>{};
+
+    for (final entry in archive.files) {
+      if (!entry.isFile) continue;
+      final normalized = entry.name.replaceAll('\\', '/');
+      if (normalized.startsWith('/') ||
+          normalized.contains('..') ||
+          normalized.contains(':')) {
+        throw FormatException('Caminho inseguro detectado no ZIP: ${entry.name}');
+      }
+      if (normalized == 'manifest.json') {
+        manifestEntry = entry;
+      } else if (normalized == 'backup.json') {
+        dataEntry = entry;
+      } else if (normalized.startsWith(_attachmentsPrefix)) {
+        final fileName = normalized.substring(_attachmentsPrefix.length);
+        if (!ImageService.isSafeFileName(fileName)) {
+          throw FormatException('Nome de anexo inválido no ZIP: ${entry.name}');
+        }
+        attachmentEntries[fileName] = entry;
+      }
+    }
+
+    if (manifestEntry == null || dataEntry == null) {
+      throw const FormatException('Backup ZIP inválido: manifest.json ou backup.json ausente.');
+    }
+
+    final manifestMap = jsonDecode(utf8.decode(manifestEntry.readBytes() ?? const []))
+        as Map<String, dynamic>;
+    if (manifestMap['format'] != completeBackupFormat) {
+      throw const FormatException('Backup ZIP inválido: formato não reconhecido.');
+    }
+    final formatVersion = manifestMap['formatVersion'];
+    if (formatVersion is! int || formatVersion > completeBackupFormatVersion) {
+      throw FormatException('Versão de manifesto ZIP não suportada: $formatVersion.');
+    }
+
+    final dataBytes = Uint8List.fromList(dataEntry.readBytes() ?? const []);
+    final expectedDataSha = manifestMap['dataSha256'] as String?;
+    final actualDataSha = sha256.convert(dataBytes).toString();
+    if (expectedDataSha == null || expectedDataSha != actualDataSha) {
+      throw const FormatException('Integridade falhou: SHA-256 de backup.json divergente.');
+    }
+
+    final parsed = _parseAndValidateJson(utf8.decode(dataBytes));
+
+    final attachmentsMeta = (manifestMap['attachments'] as List?) ?? const [];
+    final verifiedAttachments = <String, Uint8List>{};
+    for (final rawMeta in attachmentsMeta) {
+      final meta = rawMeta as Map<String, dynamic>;
+      final fileName = meta['fileName'] as String?;
+      final expectedSha = meta['sha256'] as String?;
+      if (fileName == null || !ImageService.isSafeFileName(fileName) || expectedSha == null) {
+        throw const FormatException('Metadados de anexo inválidos no manifesto.');
+      }
+      final entry = attachmentEntries[fileName];
+      if (entry == null) {
+        throw FormatException('Anexo declarado no manifesto não encontrado no ZIP: $fileName.');
+      }
+      final bytes = Uint8List.fromList(entry.readBytes() ?? const []);
+      final actualSha = sha256.convert(bytes).toString();
+      if (actualSha != expectedSha) {
+        throw FormatException('Integridade falhou: SHA-256 divergente para anexo $fileName.');
+      }
+      verifiedAttachments[fileName] = bytes;
+    }
+
+    return _commitParsedPayload(
+      parsed,
+      stagedAttachments: verifiedAttachments,
+      isCompleteArchive: true,
+    );
+  }
+
+  /// Abre o seletor aceitando `.zip` (backup completo) e `.json` (backup leve),
+  /// diferenciando cancelamento de erro com mensagem explícita.
+  Future<BackupOperationResult> importBackupFromFileDetailed() async {
     try {
       final result = await FilePicker.pickFiles(
         type: FileType.custom,
-        allowedExtensions: ['json'],
+        allowedExtensions: ['zip', 'json'],
       );
-
       if (result == null || result.files.single.path == null) {
-        return false; // Cancelado
+        return const BackupOperationResult(
+          status: BackupOperationStatus.cancelled,
+          message: 'Importação cancelada.',
+        );
       }
 
-      final file = File(result.files.single.path!);
-      final content = await file.readAsString();
-      await importBackupData(content);
-      return true;
+      final filePath = result.files.single.path!;
+      final file = File(filePath);
+      if (filePath.toLowerCase().endsWith('.zip')) {
+        final bytes = await file.readAsBytes();
+        return await importCompleteBackupBytes(bytes);
+      } else {
+        final content = await file.readAsString();
+        final payload = _parseAndValidateJson(content);
+        return await _commitParsedPayload(
+          payload,
+          stagedAttachments: null,
+          isCompleteArchive: false,
+        );
+      }
     } catch (e) {
-      return false;
+      debugPrint('importBackupFromFileDetailed error: $e');
+      return BackupOperationResult(
+        status: BackupOperationStatus.error,
+        message: 'Falha ao restaurar backup: $e',
+      );
     }
+  }
+
+  /// Mantido por retrocompatibilidade com chamadas booleanas existentes.
+  Future<bool> importBackupFromFile() async {
+    final res = await importBackupFromFileDetailed();
+    return res.isSuccess;
   }
 }

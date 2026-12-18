@@ -236,20 +236,39 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _exportBackupFile() async {
     setState(() => _isBackupLoading = true);
     final success = await ref.read(backupServiceProvider).shareBackupFile();
+    if (!mounted) return;
     setState(() => _isBackupLoading = false);
 
-    if (mounted) {
-      final theme = ref.read(currentThemeProvider);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(success
-              ? 'Backup compartilhado com sucesso!'
-              : 'Exportação concluída ou cancelada.',
-              style: theme.fontStyleBase(const TextStyle(color: Colors.white))),
-          backgroundColor: success ? theme.accent : theme.taskRed,
+    final theme = ref.read(currentThemeProvider);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          success ? 'Backup leve (.json) compartilhado!' : 'Exportação cancelada ou falhou.',
+          style: theme.fontStyleBase(TextStyle(color: theme.onColor(success ? theme.accent : theme.taskRed))),
         ),
-      );
-    }
+        backgroundColor: success ? theme.accent : theme.taskRed,
+      ),
+    );
+  }
+
+  void _exportCompleteBackupFile() async {
+    setState(() => _isBackupLoading = true);
+    final success = await ref.read(backupServiceProvider).shareCompleteBackupFile();
+    if (!mounted) return;
+    setState(() => _isBackupLoading = false);
+
+    final theme = ref.read(currentThemeProvider);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          success
+              ? 'Backup completo (.zip com fotos) compartilhado!'
+              : 'Exportação do backup completo cancelada ou falhou.',
+          style: theme.fontStyleBase(TextStyle(color: theme.onColor(success ? theme.accent : theme.taskRed))),
+        ),
+        backgroundColor: success ? theme.accent : theme.taskRed,
+      ),
+    );
   }
 
   void _importBackupFile() async {
@@ -257,10 +276,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: theme.surface,
+        backgroundColor: theme.modalSurface,
         title: Text('Confirmar Importação', style: theme.fontStyleBase(TextStyle(color: theme.taskRed))),
         content: Text(
-          'A importação substituirá permanentemente todos os seus dados atuais (rotinas, tarefas, níveis e XP) pelos dados do backup. Deseja continuar?',
+          'A importação aceita backups completos (.zip com fotos) e leves (.json), e substituirá todos os seus dados atuais pelos dados do backup. Deseja continuar?',
           style: theme.fontStyleBase(TextStyle(color: theme.textPrimary)),
         ),
         actions: [
@@ -276,34 +295,38 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
     );
 
-    if (confirm != true) return;
-    if (!mounted) return;
+    if (confirm != true || !mounted) return;
 
     setState(() => _isBackupLoading = true);
-    final success = await ref.read(backupServiceProvider).importBackupFromFile();
+    final res = await ref.read(backupServiceProvider).importBackupFromFileDetailed();
     if (!mounted) return;
     setState(() => _isBackupLoading = false);
 
-    if (mounted) {
-      if (success) {
-        invalidateAllCoreDataProviders(ref.invalidate);
-        ref.invalidate(analyticsProvider);
+    if (res.status == BackupOperationStatus.cancelled) return;
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Backup importado com sucesso! Recarregando...', style: theme.fontStyleBase(const TextStyle(color: Colors.white))),
-            backgroundColor: theme.accent,
+    if (res.isSuccess) {
+      invalidateAllCoreDataProviders(ref.invalidate);
+      ref.invalidate(analyticsProvider);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            res.message,
+            style: theme.fontStyleBase(TextStyle(color: theme.onColor(theme.accent))),
           ),
-        );
-        Navigator.pop(context);
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Falha ao importar backup. Verifique o arquivo selecionado.', style: theme.fontStyleBase(const TextStyle(color: Colors.white))),
-            backgroundColor: theme.taskRed,
+          backgroundColor: theme.accent,
+        ),
+      );
+      Navigator.pop(context);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            res.message,
+            style: theme.fontStyleBase(TextStyle(color: theme.onColor(theme.taskRed))),
           ),
-        );
-      }
+          backgroundColor: theme.taskRed,
+        ),
+      );
     }
   }
 
@@ -866,10 +889,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       )
                     else ...[
                       Text(
-                        'Salve seus dados para recuperá-los em caso de formatação ou troca de aparelho. Fotos físicas não são salvas no backup de texto.',
+                        'Use o Backup Completo (.ZIP) para preservar dados, configurações e todas as fotos anexadas com verificação SHA-256. O backup leve (.JSON) não inclui fotos físicas.',
                         style: theme.fontStyleBase(TextStyle(color: theme.textSecondary, fontSize: 13)),
                       ),
                       const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: theme.primary,
+                            foregroundColor: theme.onColor(theme.primary),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          ),
+                          icon: const Icon(Icons.folder_zip_rounded, size: 18),
+                          label: Text(
+                            'Backup Completo (.ZIP com fotos)',
+                            style: theme.fontStyleBase(const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                          ),
+                          onPressed: _exportCompleteBackupFile,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
                       Row(
                         children: [
                           Expanded(
@@ -882,7 +923,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                               ),
                               icon: const Icon(Icons.share_rounded, size: 18),
-                              label: Text('Exportar Arquivo', style: theme.fontStyleBase(const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
+                              label: Text('Leve (.JSON)', style: theme.fontStyleBase(const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
                               onPressed: _exportBackupFile,
                             ),
                           ),
@@ -897,7 +938,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                               ),
                               icon: const Icon(Icons.file_open_rounded, size: 18),
-                              label: Text('Importar Arquivo', style: theme.fontStyleBase(const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
+                              label: Text('Importar .ZIP/.JSON', style: theme.fontStyleBase(const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
                               onPressed: _importBackupFile,
                             ),
                           ),
@@ -945,7 +986,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: theme.primary,
-                      foregroundColor: Colors.white,
+                      foregroundColor: theme.onColor(theme.primary),
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(theme.borderRadius > 12 ? 12 : theme.borderRadius)),
                     ),

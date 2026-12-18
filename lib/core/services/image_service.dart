@@ -12,7 +12,19 @@ class ImageService {
   static Future<XFile?> Function({required bool fromCamera})? pickOverride;
   static Future<File?> Function(String sourcePath, String targetPath)? compressOverride;
 
-  static Future<Directory> _ensureImagesDir() async {
+  /// Impede path traversal (`../`, `/`, `\`, caracteres nulos ou drive letter Windows).
+  static bool isSafeFileName(String fileName) {
+    final trimmed = fileName.trim();
+    if (trimmed.isEmpty) return false;
+    if (trimmed == '.' || trimmed == '..') return false;
+    if (trimmed.contains('/') || trimmed.contains('\\') || trimmed.contains('\u0000')) {
+      return false;
+    }
+    if (trimmed.contains('..') || trimmed.contains(':')) return false;
+    return true;
+  }
+
+  static Future<Directory> ensureImagesDir() async {
     final dir = await supportDirProvider();
     final imagesDir = Directory('${dir.path}/task_images');
     if (!await imagesDir.exists()) {
@@ -21,8 +33,10 @@ class ImageService {
     return imagesDir;
   }
 
+  static Future<Directory> _ensureImagesDir() => ensureImagesDir();
+
   static Future<bool> isValidStoredImage(String fileName) async {
-    if (fileName.trim().isEmpty) return false;
+    if (!isSafeFileName(fileName)) return false;
     final imagesDir = await _ensureImagesDir();
     final file = File('${imagesDir.path}/$fileName');
     if (!await file.exists()) return false;
@@ -68,7 +82,6 @@ class ImageService {
         }
       }
 
-      // Valida arquivo gerado antes de promover para o nome definitivo
       if (!await tempTargetFile.exists() || await tempTargetFile.length() == 0) {
         if (await tempTargetFile.exists()) await tempTargetFile.delete();
         return null;
@@ -89,6 +102,7 @@ class ImageService {
   }
 
   static Future<File?> getImageFile(String fileName) async {
+    if (!isSafeFileName(fileName)) return null;
     final imagesDir = await _ensureImagesDir();
     final file = File('${imagesDir.path}/$fileName');
     if (await file.exists()) {
@@ -98,6 +112,7 @@ class ImageService {
   }
 
   static Future<void> deleteImage(String fileName) async {
+    if (!isSafeFileName(fileName)) return;
     try {
       final imagesDir = await _ensureImagesDir();
       final file = File('${imagesDir.path}/$fileName');
@@ -110,6 +125,7 @@ class ImageService {
   }
 
   static Future<String?> copyImage(String sourceFileName) async {
+    if (!isSafeFileName(sourceFileName)) return null;
     try {
       final imagesDir = await _ensureImagesDir();
       final sourceFile = File('${imagesDir.path}/$sourceFileName');
@@ -125,5 +141,19 @@ class ImageService {
       debugPrint('Erro ao copiar imagem: $e');
       return null;
     }
+  }
+
+  /// Lista todos os arquivos de imagem regulares (ignora `.tmp` e nomes inseguros).
+  static Future<Map<String, Uint8List>> readAllStoredImages(Iterable<String> fileNames) async {
+    final imagesDir = await _ensureImagesDir();
+    final result = <String, Uint8List>{};
+    for (final name in fileNames.toSet()) {
+      if (!isSafeFileName(name)) continue;
+      final file = File('${imagesDir.path}/$name');
+      if (await file.exists() && await file.length() > 0) {
+        result[name] = await file.readAsBytes();
+      }
+    }
+    return result;
   }
 }

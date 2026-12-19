@@ -106,19 +106,20 @@ class _AlarmRingingScreenState extends ConsumerState<AlarmRingingScreen> with Si
   Future<void> _snoozeAlarm(AppThemeData theme) async {
     if (_actionInProgress) return;
     setState(() => _actionInProgress = true);
-    final snoozeTime = DateTime.now().add(const Duration(minutes: 5));
+    final profile = ref.read(userProfileProvider).valueOrNull;
+    final snoozeMin = (profile?.defaultSnoozeMinutes ?? 15).clamp(5, 120);
+    final snoozeTime = DateTime.now().add(Duration(minutes: snoozeMin));
     await AlarmService.cancelAlarm(widget.task.id);
-    
-    final profile = ref.read(userProfileProvider).value;
+
     final soundEnabled = profile?.alarmSoundEnabled ?? true;
-    await AlarmService.scheduleSnooze(widget.task, 5, soundEnabled: soundEnabled);
-    
+    await AlarmService.scheduleSnooze(widget.task, snoozeMin, soundEnabled: soundEnabled);
+
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Soneca ativada para as ${DateFormat('HH:mm').format(snoozeTime)}',
-            style: theme.fontStyleBase(const TextStyle(color: Colors.white)),
+            'Soneca ($snoozeMin min) ativada para as ${DateFormat('HH:mm').format(snoozeTime)}',
+            style: theme.fontStyleBase(TextStyle(color: theme.onColor(theme.secondary))),
           ),
           backgroundColor: theme.secondary,
         ),

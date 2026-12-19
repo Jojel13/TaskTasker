@@ -1,5 +1,7 @@
 # TASKTASKER — AUDITORIA DO MASCOTE SAPINHO `V00-B`, MÁQUINA DE ESTADOS E GAMIFICAÇÃO
 
+> **Atualização Pós-Implementação (commit `0e05002`):** Ambos os soft-locks `P0` foram eliminados (`f05_dance` com `loop: false` no manifesto/exportador/validador; contrato de término explícito `isTemporary` com teto de `8000ms` para `e03_write` e `e05_organize_tasks`; Step 7 `t10_celebrate_to_idle` antes do Step 6). Gatilhos contextuais ricos conectados (`notifyXpEvent`, `notifyCompletionUndone`, `notifyRoutineStarted`→`c08_determined`, `e04_think`, `t01→t02`, `t05`/`d02`→`sleep`), `MascotSpeechEngine` restrito a `inFocusMode=true`, cache leve separado (`loadEffects()` ~`13 KiB`), `MascotSettings` persistido no Isar + backup, `_MascotSpeechBubble` isolado com `.select` e escala inteira exata (`128×128` = `2.0×` / `64×64` = `1.0×`). Todas as 51 animações, `.ase` e recursos históricos foram integralmente preservados.
+
 **Data:** 16 de dezembro de 2026  
 **Escopo auditado:** `lib/shared/mascot/*`, `lib/shared/widgets/sapo_mascot_widget.dart`, `pixel_effect_sprite.dart`, `xp_bar.dart`, `lib/features/dashboard/xp_dashboard_screen.dart`, `focus_screen.dart`, `weekly_summary_screen.dart`, `home_screen.dart`, `settings_screen.dart`, `mascot_debug_lab_screen.dart`, `assets/pixel_art/mascot/animations/mascot_atlas.json`, `sapo_mascot_sheet.png`, `export_runtime_v00b.py`, 8 pranchas de contato e captura real `flutter_v00b_dark_light_capture.png`.
 

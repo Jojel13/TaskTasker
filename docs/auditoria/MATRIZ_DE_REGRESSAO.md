@@ -1,5 +1,7 @@
 # TASKTASKER — MATRIZ DE REGRESSÃO E REAUDITORIA INTEGRAL (V3)
 
+> **Atualização Pós-Implementação (`feat/v3-alternativa-b-estabilizacao`):** Os achados `P0` e `P1` locais (`ActionBroadcastReceiver`, Splash/boot resiliente, overflow 32-bit `id * 16`, lock cross-isolate, sonecas, `N-15`, backup `.ZIP` com anexos e SHA-256, imutabilidade histórica, FDS parcial/cores, anti-farming XP, `e03_write`/`f05_dance` soft-locks, 36 variantes WCAG AA, `TaskTreeDelegate` sem `writeTxn` na UI e `Isolate.spawn` real) foram corrigidos e validados por **132/132 testes automatizados**. Itens que dependem do aparelho Samsung físico permanecem explicitamente como *Implementado, aguardando validação física*.
+
 **Data:** 16 de dezembro de 2026  
 **Base verificada:** `0ab0585` (`feat/sapinho-v00b-integracao`)  
 

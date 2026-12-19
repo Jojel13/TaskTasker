@@ -1,5 +1,7 @@
 # TASKTASKER — ROADMAP V3, PLANO ANTI-REGRESSÃO E CHECKLIST DE HOMOLOGAÇÃO NO SAMSUNG
 
+> **Atualização Pós-Implementação (`feat/v3-alternativa-b-estabilizacao`):** **Alternativa B Revisada** executada até o Ciclo 4 (build release + auditoria de manifesto/assinatura/CI) e planejamento do Ciclo 5 entregue em [`PLANEJAMENTO_CICLO5_EXPANSAO.md`](./PLANEJAMENTO_CICLO5_EXPANSAO.md). A homologação física no Samsung permanece pendente porque o aparelho não estava conectado via USB (`flutter devices` listou apenas Windows e Edge).
+
 **Data:** 16 de dezembro de 2026  
 **Branch de referência:** `feat/sapinho-v00b-integracao` (`0ab0585`)
 

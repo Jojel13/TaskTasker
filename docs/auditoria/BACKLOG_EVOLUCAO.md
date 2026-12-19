@@ -1,5 +1,7 @@
 # TASKTASKER — BACKLOG PRIORIZADO DE EVOLUÇÃO (V3)
 
+> **Atualização Pós-Implementação (`feat/v3-alternativa-b-estabilizacao`):** Os itens `P0` e `P1` dos Ciclos 1–3 foram entregues nos commits `972a746`, `8ca74b0`, `9d599e4`, `0e05002` e `57a6a7f`. Itens futuros de expansão offline (`home_widget`, `receive_sharing_intent`, importador JSON/Markdown ChatGPT e campo `awardedXp`) foram detalhados sem alterar código de produção em [`PLANEJAMENTO_CICLO5_EXPANSAO.md`](./PLANEJAMENTO_CICLO5_EXPANSAO.md).
+
 **Data:** 16 de dezembro de 2026  
 **Base:** `feat/sapinho-v00b-integracao` (`0ab0585`)
 

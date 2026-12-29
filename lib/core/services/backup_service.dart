@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../shared/models/blue_habit.dart';
+import '../../shared/models/calendar_import_record.dart';
 import '../../shared/models/enums.dart';
 import '../../shared/models/mini_task.dart';
 import '../../shared/models/routine.dart';
@@ -46,6 +47,7 @@ class _ParsedBackupPayload {
   final UserProfile? userProfile;
   final bool hasBlueHabitsField;
   final List<BlueHabit> blueHabits;
+  final List<CalendarImportRecord> calendarImportRecords;
   final List<Task> tasks;
   final List<RoutineDay> days;
   final List<Routine> routines;
@@ -58,6 +60,7 @@ class _ParsedBackupPayload {
     required this.userProfile,
     required this.hasBlueHabitsField,
     required this.blueHabits,
+    this.calendarImportRecords = const [],
     required this.tasks,
     required this.days,
     required this.routines,
@@ -69,7 +72,7 @@ class _ParsedBackupPayload {
 }
 
 class BackupService {
-  static const int currentBackupDataVersion = 5;
+  static const int currentBackupDataVersion = 6;
   static const String completeBackupFormat = 'tasktasker.backup.zip';
   static const int completeBackupFormatVersion = 1;
   static const String _attachmentsPrefix = 'attachments/';
@@ -203,6 +206,13 @@ class BackupService {
       'mascotMotionModeIndex': p.mascotMotionModeIndex,
       'mascotTouchEnabled': p.mascotTouchEnabled,
       'mascotSpontaneityIndex': p.mascotSpontaneityIndex,
+      'calendarBridgeEnabled': p.calendarBridgeEnabled,
+      'linkedCalendarId': p.linkedCalendarId,
+      'linkedCalendarName': p.linkedCalendarName,
+      'linkedCalendarAccount': p.linkedCalendarAccount,
+      'linkedCalendarAccountType': p.linkedCalendarAccountType,
+      'linkedCalendarOwnerAccount': p.linkedCalendarOwnerAccount,
+      'lastCalendarSyncAt': p.lastCalendarSyncAt?.toIso8601String(),
       'schemaVersion': p.schemaVersion,
     };
   }
@@ -233,6 +243,23 @@ class BackupService {
       'lastCompletedDate': h.lastCompletedDate?.toIso8601String(),
       'createdAt': h.createdAt.toIso8601String(),
       'updatedAt': h.updatedAt.toIso8601String(),
+    };
+  }
+
+  Map<String, dynamic> _calendarImportRecordToJson(CalendarImportRecord r) {
+    return {
+      'id': r.id,
+      'externalKey': r.externalKey,
+      'calendarId': r.calendarId,
+      'contentFingerprint': r.contentFingerprint,
+      'linkedRootId': r.linkedRootId,
+      'linkedHabitId': r.linkedHabitId,
+      'locallyModified': r.locallyModified,
+      'userDeleted': r.userDeleted,
+      'deferredUntilDate': r.deferredUntilDate?.toIso8601String(),
+      'deferredPayloadJson': r.deferredPayloadJson,
+      'importedAt': r.importedAt.toIso8601String(),
+      'updatedAt': r.updatedAt.toIso8601String(),
     };
   }
 
@@ -377,6 +404,15 @@ class BackupService {
       ..mascotMotionModeIndex = (json['mascotMotionModeIndex'] as num?)?.toInt() ?? 0
       ..mascotTouchEnabled = json['mascotTouchEnabled'] as bool? ?? true
       ..mascotSpontaneityIndex = (json['mascotSpontaneityIndex'] as num?)?.toInt() ?? 1
+      ..calendarBridgeEnabled = json['calendarBridgeEnabled'] as bool? ?? false
+      ..linkedCalendarId = json['linkedCalendarId'] as String?
+      ..linkedCalendarName = json['linkedCalendarName'] as String?
+      ..linkedCalendarAccount = json['linkedCalendarAccount'] as String?
+      ..linkedCalendarAccountType = json['linkedCalendarAccountType'] as String?
+      ..linkedCalendarOwnerAccount = json['linkedCalendarOwnerAccount'] as String?
+      ..lastCalendarSyncAt = json['lastCalendarSyncAt'] != null
+          ? DateTime.parse(json['lastCalendarSyncAt'] as String)
+          : null
       ..schemaVersion = (json['schemaVersion'] as num?)?.toInt() ?? 1;
   }
 
@@ -407,6 +443,28 @@ class BackupService {
       ..updatedAt = json['updatedAt'] != null ? DateTime.parse(json['updatedAt'] as String) : DateTime.now();
   }
 
+  CalendarImportRecord _calendarImportRecordFromJson(Map<String, dynamic> json) {
+    return CalendarImportRecord()
+      ..id = (json['id'] as num?)?.toInt() ?? Isar.autoIncrement
+      ..externalKey = json['externalKey'] as String
+      ..calendarId = (json['calendarId'] as String?) ?? ''
+      ..contentFingerprint = (json['contentFingerprint'] as String?) ?? ''
+      ..linkedRootId = json['linkedRootId'] as String?
+      ..linkedHabitId = json['linkedHabitId'] as String?
+      ..locallyModified = json['locallyModified'] as bool? ?? false
+      ..userDeleted = json['userDeleted'] as bool? ?? false
+      ..deferredUntilDate = json['deferredUntilDate'] != null
+          ? DateTime.parse(json['deferredUntilDate'] as String)
+          : null
+      ..deferredPayloadJson = json['deferredPayloadJson'] as String?
+      ..importedAt = json['importedAt'] != null
+          ? DateTime.parse(json['importedAt'] as String)
+          : DateTime.now()
+      ..updatedAt = json['updatedAt'] != null
+          ? DateTime.parse(json['updatedAt'] as String)
+          : DateTime.now();
+  }
+
   _ParsedBackupPayload _parseAndValidateJson(String jsonString) {
     final decoded = jsonDecode(jsonString);
     if (decoded is! Map<String, dynamic>) {
@@ -425,6 +483,7 @@ class BackupService {
     final profileJson = decoded['userProfile'] as Map<String, dynamic>?;
     final hasBlueHabitsField = decoded.containsKey('blueHabits') && decoded['blueHabits'] != null;
     final blueHabitsJson = decoded['blueHabits'] as List<dynamic>?;
+    final calendarRecordsJson = decoded['calendarImportRecords'] as List<dynamic>?;
     final routinesJson = decoded['routines'] as List<dynamic>?;
     final routineDaysJson = decoded['routineDays'] as List<dynamic>?;
     final tasksJson = decoded['tasks'] as List<dynamic>?;
@@ -434,6 +493,11 @@ class BackupService {
     final blueHabits = blueHabitsJson != null
         ? blueHabitsJson.map((h) => _blueHabitFromJson(h as Map<String, dynamic>)).toList()
         : <BlueHabit>[];
+    final calendarImportRecords = calendarRecordsJson != null
+        ? calendarRecordsJson
+            .map((r) => _calendarImportRecordFromJson(r as Map<String, dynamic>))
+            .toList()
+        : <CalendarImportRecord>[];
     final tasks = tasksJson != null
         ? tasksJson.map((t) => _taskFromJson(t as Map<String, dynamic>)).toList()
         : <Task>[];
@@ -473,6 +537,7 @@ class BackupService {
       userProfile: userProfile,
       hasBlueHabitsField: hasBlueHabitsField,
       blueHabits: blueHabits,
+      calendarImportRecords: calendarImportRecords,
       tasks: tasks,
       days: days,
       routines: routines,
@@ -500,6 +565,7 @@ class BackupService {
       }
       final tasks = await isar.tasks.where().findAll();
       final blueHabits = await isar.blueHabits.where().findAll();
+      final calendarRecords = await isar.calendarImportRecords.where().findAll();
       final xpEvents = await isar.xPEvents.where().findAll();
 
       final backup = <String, dynamic>{
@@ -507,6 +573,7 @@ class BackupService {
         'exportedAt': DateTime.now().toIso8601String(),
         'userProfile': profile != null ? _userProfileToJson(profile) : null,
         'blueHabits': blueHabits.map(_blueHabitToJson).toList(),
+        'calendarImportRecords': calendarRecords.map(_calendarImportRecordToJson).toList(),
         'routines': routines.map(_routineToJson).toList(),
         'routineDays': routineDays.map(_routineDayToJson).toList(),
         'tasks': tasks.map(_taskToJson).toList(),
@@ -560,6 +627,7 @@ class BackupService {
         'routines': parsed.routines.length,
         'tasks': parsed.tasks.length,
         'blueHabits': parsed.blueHabits.length,
+        'calendarImportRecords': parsed.calendarImportRecords.length,
         'xpEvents': parsed.xpEvents.length,
         'attachments': attachmentsMeta.length,
       },
@@ -691,6 +759,7 @@ class BackupService {
         await isar.writeTxn(() async {
           await isar.userProfiles.clear();
           await isar.blueHabits.clear();
+          await isar.calendarImportRecords.clear();
           await isar.routines.clear();
           await isar.routineDays.clear();
           await isar.tasks.clear();
@@ -699,6 +768,9 @@ class BackupService {
           await isar.userProfiles.put(safeProfile);
           if (payload.blueHabits.isNotEmpty) {
             await isar.blueHabits.putAll(payload.blueHabits);
+          }
+          if (payload.calendarImportRecords.isNotEmpty) {
+            await isar.calendarImportRecords.putAll(payload.calendarImportRecords);
           }
           if (payload.tasks.isNotEmpty) {
             await isar.tasks.putAll(payload.tasks);

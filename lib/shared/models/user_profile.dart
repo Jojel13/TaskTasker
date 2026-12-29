@@ -62,6 +62,15 @@ class UserProfile {
   bool mascotTouchEnabled = true;
   int mascotSpontaneityIndex = 1; // 0=calm, 1=balanced, 2=lively
 
+  // ─── Ponte ChatGPT Plus ↔ Google Calendar (Schema v6) ────────
+  bool calendarBridgeEnabled = false;
+  String? linkedCalendarId;
+  String? linkedCalendarName;
+  String? linkedCalendarAccount;
+  String? linkedCalendarAccountType;
+  String? linkedCalendarOwnerAccount;
+  DateTime? lastCalendarSyncAt;
+
   // ─── Migrações ───────────────────────────────────────────────
   int schemaVersion = 1;
 }

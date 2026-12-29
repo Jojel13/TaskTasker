@@ -33,173 +33,208 @@ const UserProfileSchema = CollectionSchema(
       name: r'brightnessOverride',
       type: IsarType.bool,
     ),
-    r'currentLevel': PropertySchema(
+    r'calendarBridgeEnabled': PropertySchema(
       id: 3,
+      name: r'calendarBridgeEnabled',
+      type: IsarType.bool,
+    ),
+    r'currentLevel': PropertySchema(
+      id: 4,
       name: r'currentLevel',
       type: IsarType.long,
     ),
     r'defaultSnoozeMinutes': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'defaultSnoozeMinutes',
       type: IsarType.long,
     ),
     r'divisionAfternoonName': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'divisionAfternoonName',
       type: IsarType.string,
     ),
     r'divisionMorningName': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'divisionMorningName',
       type: IsarType.string,
     ),
     r'divisionNightName': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'divisionNightName',
       type: IsarType.string,
     ),
     r'divisionTomorrowName': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'divisionTomorrowName',
       type: IsarType.string,
     ),
     r'eveningReviewEnabled': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'eveningReviewEnabled',
       type: IsarType.bool,
     ),
     r'eveningReviewHour': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'eveningReviewHour',
       type: IsarType.long,
     ),
     r'eveningReviewMinute': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'eveningReviewMinute',
       type: IsarType.long,
     ),
+    r'lastCalendarSyncAt': PropertySchema(
+      id: 13,
+      name: r'lastCalendarSyncAt',
+      type: IsarType.dateTime,
+    ),
     r'lastOpenedDate': PropertySchema(
-      id: 12,
+      id: 14,
       name: r'lastOpenedDate',
       type: IsarType.dateTime,
     ),
     r'lastRoutineDate': PropertySchema(
-      id: 13,
+      id: 15,
       name: r'lastRoutineDate',
       type: IsarType.dateTime,
     ),
     r'lastWeekendInjection': PropertySchema(
-      id: 14,
+      id: 16,
       name: r'lastWeekendInjection',
       type: IsarType.dateTime,
     ),
+    r'linkedCalendarAccount': PropertySchema(
+      id: 17,
+      name: r'linkedCalendarAccount',
+      type: IsarType.string,
+    ),
+    r'linkedCalendarAccountType': PropertySchema(
+      id: 18,
+      name: r'linkedCalendarAccountType',
+      type: IsarType.string,
+    ),
+    r'linkedCalendarId': PropertySchema(
+      id: 19,
+      name: r'linkedCalendarId',
+      type: IsarType.string,
+    ),
+    r'linkedCalendarName': PropertySchema(
+      id: 20,
+      name: r'linkedCalendarName',
+      type: IsarType.string,
+    ),
+    r'linkedCalendarOwnerAccount': PropertySchema(
+      id: 21,
+      name: r'linkedCalendarOwnerAccount',
+      type: IsarType.string,
+    ),
     r'mascotMotionModeIndex': PropertySchema(
-      id: 15,
+      id: 22,
       name: r'mascotMotionModeIndex',
       type: IsarType.long,
     ),
     r'mascotSpontaneityIndex': PropertySchema(
-      id: 16,
+      id: 23,
       name: r'mascotSpontaneityIndex',
       type: IsarType.long,
     ),
     r'mascotTouchEnabled': PropertySchema(
-      id: 17,
+      id: 24,
       name: r'mascotTouchEnabled',
       type: IsarType.bool,
     ),
     r'notifAfternoonOffsetMin': PropertySchema(
-      id: 18,
+      id: 25,
       name: r'notifAfternoonOffsetMin',
       type: IsarType.long,
     ),
     r'notifEnabled': PropertySchema(
-      id: 19,
+      id: 26,
       name: r'notifEnabled',
       type: IsarType.bool,
     ),
     r'notifMorningOffsetMin': PropertySchema(
-      id: 20,
+      id: 27,
       name: r'notifMorningOffsetMin',
       type: IsarType.long,
     ),
     r'notifNightOffsetMin': PropertySchema(
-      id: 21,
+      id: 28,
       name: r'notifNightOffsetMin',
       type: IsarType.long,
     ),
     r'notificationFrequencyHours': PropertySchema(
-      id: 22,
+      id: 29,
       name: r'notificationFrequencyHours',
       type: IsarType.long,
     ),
     r'planningReminderDays': PropertySchema(
-      id: 23,
+      id: 30,
       name: r'planningReminderDays',
       type: IsarType.longList,
     ),
     r'planningReminderEnabled': PropertySchema(
-      id: 24,
+      id: 31,
       name: r'planningReminderEnabled',
       type: IsarType.bool,
     ),
     r'planningReminderHour': PropertySchema(
-      id: 25,
+      id: 32,
       name: r'planningReminderHour',
       type: IsarType.long,
     ),
     r'planningReminderMinute': PropertySchema(
-      id: 26,
+      id: 33,
       name: r'planningReminderMinute',
       type: IsarType.long,
     ),
     r'planningReminderSound': PropertySchema(
-      id: 27,
+      id: 34,
       name: r'planningReminderSound',
       type: IsarType.bool,
     ),
     r'quietHoursEnabled': PropertySchema(
-      id: 28,
+      id: 35,
       name: r'quietHoursEnabled',
       type: IsarType.bool,
     ),
     r'quietHoursEndHour': PropertySchema(
-      id: 29,
+      id: 36,
       name: r'quietHoursEndHour',
       type: IsarType.long,
     ),
     r'quietHoursStartHour': PropertySchema(
-      id: 30,
+      id: 37,
       name: r'quietHoursStartHour',
       type: IsarType.long,
     ),
     r'routineName': PropertySchema(
-      id: 31,
+      id: 38,
       name: r'routineName',
       type: IsarType.string,
     ),
     r'schemaVersion': PropertySchema(
-      id: 32,
+      id: 39,
       name: r'schemaVersion',
       type: IsarType.long,
     ),
     r'streakDays': PropertySchema(
-      id: 33,
+      id: 40,
       name: r'streakDays',
       type: IsarType.long,
     ),
     r'streakRecord': PropertySchema(
-      id: 34,
+      id: 41,
       name: r'streakRecord',
       type: IsarType.long,
     ),
     r'totalXP': PropertySchema(
-      id: 35,
+      id: 42,
       name: r'totalXP',
       type: IsarType.long,
     ),
     r'useBrightnessOverride': PropertySchema(
-      id: 36,
+      id: 43,
       name: r'useBrightnessOverride',
       type: IsarType.bool,
     )
@@ -228,6 +263,36 @@ int _userProfileEstimateSize(
   bytesCount += 3 + object.divisionMorningName.length * 3;
   bytesCount += 3 + object.divisionNightName.length * 3;
   bytesCount += 3 + object.divisionTomorrowName.length * 3;
+  {
+    final value = object.linkedCalendarAccount;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.linkedCalendarAccountType;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.linkedCalendarId;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.linkedCalendarName;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.linkedCalendarOwnerAccount;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   bytesCount += 3 + object.planningReminderDays.length * 8;
   bytesCount += 3 + object.routineName.length * 3;
   return bytesCount;
@@ -242,40 +307,47 @@ void _userProfileSerialize(
   writer.writeBool(offsets[0], object.alarmSoundEnabled);
   writer.writeByte(offsets[1], object.appTheme.index);
   writer.writeBool(offsets[2], object.brightnessOverride);
-  writer.writeLong(offsets[3], object.currentLevel);
-  writer.writeLong(offsets[4], object.defaultSnoozeMinutes);
-  writer.writeString(offsets[5], object.divisionAfternoonName);
-  writer.writeString(offsets[6], object.divisionMorningName);
-  writer.writeString(offsets[7], object.divisionNightName);
-  writer.writeString(offsets[8], object.divisionTomorrowName);
-  writer.writeBool(offsets[9], object.eveningReviewEnabled);
-  writer.writeLong(offsets[10], object.eveningReviewHour);
-  writer.writeLong(offsets[11], object.eveningReviewMinute);
-  writer.writeDateTime(offsets[12], object.lastOpenedDate);
-  writer.writeDateTime(offsets[13], object.lastRoutineDate);
-  writer.writeDateTime(offsets[14], object.lastWeekendInjection);
-  writer.writeLong(offsets[15], object.mascotMotionModeIndex);
-  writer.writeLong(offsets[16], object.mascotSpontaneityIndex);
-  writer.writeBool(offsets[17], object.mascotTouchEnabled);
-  writer.writeLong(offsets[18], object.notifAfternoonOffsetMin);
-  writer.writeBool(offsets[19], object.notifEnabled);
-  writer.writeLong(offsets[20], object.notifMorningOffsetMin);
-  writer.writeLong(offsets[21], object.notifNightOffsetMin);
-  writer.writeLong(offsets[22], object.notificationFrequencyHours);
-  writer.writeLongList(offsets[23], object.planningReminderDays);
-  writer.writeBool(offsets[24], object.planningReminderEnabled);
-  writer.writeLong(offsets[25], object.planningReminderHour);
-  writer.writeLong(offsets[26], object.planningReminderMinute);
-  writer.writeBool(offsets[27], object.planningReminderSound);
-  writer.writeBool(offsets[28], object.quietHoursEnabled);
-  writer.writeLong(offsets[29], object.quietHoursEndHour);
-  writer.writeLong(offsets[30], object.quietHoursStartHour);
-  writer.writeString(offsets[31], object.routineName);
-  writer.writeLong(offsets[32], object.schemaVersion);
-  writer.writeLong(offsets[33], object.streakDays);
-  writer.writeLong(offsets[34], object.streakRecord);
-  writer.writeLong(offsets[35], object.totalXP);
-  writer.writeBool(offsets[36], object.useBrightnessOverride);
+  writer.writeBool(offsets[3], object.calendarBridgeEnabled);
+  writer.writeLong(offsets[4], object.currentLevel);
+  writer.writeLong(offsets[5], object.defaultSnoozeMinutes);
+  writer.writeString(offsets[6], object.divisionAfternoonName);
+  writer.writeString(offsets[7], object.divisionMorningName);
+  writer.writeString(offsets[8], object.divisionNightName);
+  writer.writeString(offsets[9], object.divisionTomorrowName);
+  writer.writeBool(offsets[10], object.eveningReviewEnabled);
+  writer.writeLong(offsets[11], object.eveningReviewHour);
+  writer.writeLong(offsets[12], object.eveningReviewMinute);
+  writer.writeDateTime(offsets[13], object.lastCalendarSyncAt);
+  writer.writeDateTime(offsets[14], object.lastOpenedDate);
+  writer.writeDateTime(offsets[15], object.lastRoutineDate);
+  writer.writeDateTime(offsets[16], object.lastWeekendInjection);
+  writer.writeString(offsets[17], object.linkedCalendarAccount);
+  writer.writeString(offsets[18], object.linkedCalendarAccountType);
+  writer.writeString(offsets[19], object.linkedCalendarId);
+  writer.writeString(offsets[20], object.linkedCalendarName);
+  writer.writeString(offsets[21], object.linkedCalendarOwnerAccount);
+  writer.writeLong(offsets[22], object.mascotMotionModeIndex);
+  writer.writeLong(offsets[23], object.mascotSpontaneityIndex);
+  writer.writeBool(offsets[24], object.mascotTouchEnabled);
+  writer.writeLong(offsets[25], object.notifAfternoonOffsetMin);
+  writer.writeBool(offsets[26], object.notifEnabled);
+  writer.writeLong(offsets[27], object.notifMorningOffsetMin);
+  writer.writeLong(offsets[28], object.notifNightOffsetMin);
+  writer.writeLong(offsets[29], object.notificationFrequencyHours);
+  writer.writeLongList(offsets[30], object.planningReminderDays);
+  writer.writeBool(offsets[31], object.planningReminderEnabled);
+  writer.writeLong(offsets[32], object.planningReminderHour);
+  writer.writeLong(offsets[33], object.planningReminderMinute);
+  writer.writeBool(offsets[34], object.planningReminderSound);
+  writer.writeBool(offsets[35], object.quietHoursEnabled);
+  writer.writeLong(offsets[36], object.quietHoursEndHour);
+  writer.writeLong(offsets[37], object.quietHoursStartHour);
+  writer.writeString(offsets[38], object.routineName);
+  writer.writeLong(offsets[39], object.schemaVersion);
+  writer.writeLong(offsets[40], object.streakDays);
+  writer.writeLong(offsets[41], object.streakRecord);
+  writer.writeLong(offsets[42], object.totalXP);
+  writer.writeBool(offsets[43], object.useBrightnessOverride);
 }
 
 UserProfile _userProfileDeserialize(
@@ -290,41 +362,48 @@ UserProfile _userProfileDeserialize(
       _UserProfileappThemeValueEnumMap[reader.readByteOrNull(offsets[1])] ??
           AppThemeType.cyberpunkDark;
   object.brightnessOverride = reader.readBool(offsets[2]);
-  object.currentLevel = reader.readLong(offsets[3]);
-  object.defaultSnoozeMinutes = reader.readLong(offsets[4]);
-  object.divisionAfternoonName = reader.readString(offsets[5]);
-  object.divisionMorningName = reader.readString(offsets[6]);
-  object.divisionNightName = reader.readString(offsets[7]);
-  object.divisionTomorrowName = reader.readString(offsets[8]);
-  object.eveningReviewEnabled = reader.readBool(offsets[9]);
-  object.eveningReviewHour = reader.readLong(offsets[10]);
-  object.eveningReviewMinute = reader.readLong(offsets[11]);
+  object.calendarBridgeEnabled = reader.readBool(offsets[3]);
+  object.currentLevel = reader.readLong(offsets[4]);
+  object.defaultSnoozeMinutes = reader.readLong(offsets[5]);
+  object.divisionAfternoonName = reader.readString(offsets[6]);
+  object.divisionMorningName = reader.readString(offsets[7]);
+  object.divisionNightName = reader.readString(offsets[8]);
+  object.divisionTomorrowName = reader.readString(offsets[9]);
+  object.eveningReviewEnabled = reader.readBool(offsets[10]);
+  object.eveningReviewHour = reader.readLong(offsets[11]);
+  object.eveningReviewMinute = reader.readLong(offsets[12]);
   object.id = id;
-  object.lastOpenedDate = reader.readDateTimeOrNull(offsets[12]);
-  object.lastRoutineDate = reader.readDateTimeOrNull(offsets[13]);
-  object.lastWeekendInjection = reader.readDateTimeOrNull(offsets[14]);
-  object.mascotMotionModeIndex = reader.readLong(offsets[15]);
-  object.mascotSpontaneityIndex = reader.readLong(offsets[16]);
-  object.mascotTouchEnabled = reader.readBool(offsets[17]);
-  object.notifAfternoonOffsetMin = reader.readLong(offsets[18]);
-  object.notifEnabled = reader.readBool(offsets[19]);
-  object.notifMorningOffsetMin = reader.readLong(offsets[20]);
-  object.notifNightOffsetMin = reader.readLong(offsets[21]);
-  object.notificationFrequencyHours = reader.readLong(offsets[22]);
-  object.planningReminderDays = reader.readLongList(offsets[23]) ?? [];
-  object.planningReminderEnabled = reader.readBool(offsets[24]);
-  object.planningReminderHour = reader.readLong(offsets[25]);
-  object.planningReminderMinute = reader.readLong(offsets[26]);
-  object.planningReminderSound = reader.readBool(offsets[27]);
-  object.quietHoursEnabled = reader.readBool(offsets[28]);
-  object.quietHoursEndHour = reader.readLong(offsets[29]);
-  object.quietHoursStartHour = reader.readLong(offsets[30]);
-  object.routineName = reader.readString(offsets[31]);
-  object.schemaVersion = reader.readLong(offsets[32]);
-  object.streakDays = reader.readLong(offsets[33]);
-  object.streakRecord = reader.readLong(offsets[34]);
-  object.totalXP = reader.readLong(offsets[35]);
-  object.useBrightnessOverride = reader.readBool(offsets[36]);
+  object.lastCalendarSyncAt = reader.readDateTimeOrNull(offsets[13]);
+  object.lastOpenedDate = reader.readDateTimeOrNull(offsets[14]);
+  object.lastRoutineDate = reader.readDateTimeOrNull(offsets[15]);
+  object.lastWeekendInjection = reader.readDateTimeOrNull(offsets[16]);
+  object.linkedCalendarAccount = reader.readStringOrNull(offsets[17]);
+  object.linkedCalendarAccountType = reader.readStringOrNull(offsets[18]);
+  object.linkedCalendarId = reader.readStringOrNull(offsets[19]);
+  object.linkedCalendarName = reader.readStringOrNull(offsets[20]);
+  object.linkedCalendarOwnerAccount = reader.readStringOrNull(offsets[21]);
+  object.mascotMotionModeIndex = reader.readLong(offsets[22]);
+  object.mascotSpontaneityIndex = reader.readLong(offsets[23]);
+  object.mascotTouchEnabled = reader.readBool(offsets[24]);
+  object.notifAfternoonOffsetMin = reader.readLong(offsets[25]);
+  object.notifEnabled = reader.readBool(offsets[26]);
+  object.notifMorningOffsetMin = reader.readLong(offsets[27]);
+  object.notifNightOffsetMin = reader.readLong(offsets[28]);
+  object.notificationFrequencyHours = reader.readLong(offsets[29]);
+  object.planningReminderDays = reader.readLongList(offsets[30]) ?? [];
+  object.planningReminderEnabled = reader.readBool(offsets[31]);
+  object.planningReminderHour = reader.readLong(offsets[32]);
+  object.planningReminderMinute = reader.readLong(offsets[33]);
+  object.planningReminderSound = reader.readBool(offsets[34]);
+  object.quietHoursEnabled = reader.readBool(offsets[35]);
+  object.quietHoursEndHour = reader.readLong(offsets[36]);
+  object.quietHoursStartHour = reader.readLong(offsets[37]);
+  object.routineName = reader.readString(offsets[38]);
+  object.schemaVersion = reader.readLong(offsets[39]);
+  object.streakDays = reader.readLong(offsets[40]);
+  object.streakRecord = reader.readLong(offsets[41]);
+  object.totalXP = reader.readLong(offsets[42]);
+  object.useBrightnessOverride = reader.readBool(offsets[43]);
   return object;
 }
 
@@ -343,11 +422,11 @@ P _userProfileDeserializeProp<P>(
     case 2:
       return (reader.readBool(offset)) as P;
     case 3:
-      return (reader.readLong(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 4:
       return (reader.readLong(offset)) as P;
     case 5:
-      return (reader.readString(offset)) as P;
+      return (reader.readLong(offset)) as P;
     case 6:
       return (reader.readString(offset)) as P;
     case 7:
@@ -355,60 +434,74 @@ P _userProfileDeserializeProp<P>(
     case 8:
       return (reader.readString(offset)) as P;
     case 9:
-      return (reader.readBool(offset)) as P;
+      return (reader.readString(offset)) as P;
     case 10:
-      return (reader.readLong(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 11:
       return (reader.readLong(offset)) as P;
     case 12:
-      return (reader.readDateTimeOrNull(offset)) as P;
+      return (reader.readLong(offset)) as P;
     case 13:
       return (reader.readDateTimeOrNull(offset)) as P;
     case 14:
       return (reader.readDateTimeOrNull(offset)) as P;
     case 15:
-      return (reader.readLong(offset)) as P;
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 16:
-      return (reader.readLong(offset)) as P;
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 17:
-      return (reader.readBool(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 18:
-      return (reader.readLong(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 19:
-      return (reader.readBool(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 20:
-      return (reader.readLong(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 21:
-      return (reader.readLong(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 22:
       return (reader.readLong(offset)) as P;
     case 23:
-      return (reader.readLongList(offset) ?? []) as P;
+      return (reader.readLong(offset)) as P;
     case 24:
       return (reader.readBool(offset)) as P;
     case 25:
       return (reader.readLong(offset)) as P;
     case 26:
-      return (reader.readLong(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 27:
-      return (reader.readBool(offset)) as P;
+      return (reader.readLong(offset)) as P;
     case 28:
-      return (reader.readBool(offset)) as P;
+      return (reader.readLong(offset)) as P;
     case 29:
       return (reader.readLong(offset)) as P;
     case 30:
-      return (reader.readLong(offset)) as P;
+      return (reader.readLongList(offset) ?? []) as P;
     case 31:
-      return (reader.readString(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 32:
       return (reader.readLong(offset)) as P;
     case 33:
       return (reader.readLong(offset)) as P;
     case 34:
-      return (reader.readLong(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 35:
-      return (reader.readLong(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 36:
+      return (reader.readLong(offset)) as P;
+    case 37:
+      return (reader.readLong(offset)) as P;
+    case 38:
+      return (reader.readString(offset)) as P;
+    case 39:
+      return (reader.readLong(offset)) as P;
+    case 40:
+      return (reader.readLong(offset)) as P;
+    case 41:
+      return (reader.readLong(offset)) as P;
+    case 42:
+      return (reader.readLong(offset)) as P;
+    case 43:
       return (reader.readBool(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -607,6 +700,16 @@ extension UserProfileQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
         property: r'brightnessOverride',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      calendarBridgeEnabledEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'calendarBridgeEnabled',
         value: value,
       ));
     });
@@ -1445,6 +1548,80 @@ extension UserProfileQueryFilter
   }
 
   QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      lastCalendarSyncAtIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'lastCalendarSyncAt',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      lastCalendarSyncAtIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'lastCalendarSyncAt',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      lastCalendarSyncAtEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'lastCalendarSyncAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      lastCalendarSyncAtGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'lastCalendarSyncAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      lastCalendarSyncAtLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'lastCalendarSyncAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      lastCalendarSyncAtBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'lastCalendarSyncAt',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
       lastOpenedDateIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNull(
@@ -1662,6 +1839,781 @@ extension UserProfileQueryFilter
         includeLower: includeLower,
         upper: upper,
         includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'linkedCalendarAccount',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'linkedCalendarAccount',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'linkedCalendarAccount',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'linkedCalendarAccount',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'linkedCalendarAccount',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'linkedCalendarAccount',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'linkedCalendarAccount',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'linkedCalendarAccount',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'linkedCalendarAccount',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountMatches(String pattern,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'linkedCalendarAccount',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'linkedCalendarAccount',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'linkedCalendarAccount',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountTypeIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'linkedCalendarAccountType',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountTypeIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'linkedCalendarAccountType',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountTypeEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'linkedCalendarAccountType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountTypeGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'linkedCalendarAccountType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountTypeLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'linkedCalendarAccountType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountTypeBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'linkedCalendarAccountType',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountTypeStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'linkedCalendarAccountType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountTypeEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'linkedCalendarAccountType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountTypeContains(String value,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'linkedCalendarAccountType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountTypeMatches(String pattern,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'linkedCalendarAccountType',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountTypeIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'linkedCalendarAccountType',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarAccountTypeIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'linkedCalendarAccountType',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarIdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'linkedCalendarId',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarIdIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'linkedCalendarId',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarIdEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'linkedCalendarId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarIdGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'linkedCalendarId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarIdLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'linkedCalendarId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarIdBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'linkedCalendarId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarIdStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'linkedCalendarId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarIdEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'linkedCalendarId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarIdContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'linkedCalendarId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarIdMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'linkedCalendarId',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarIdIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'linkedCalendarId',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarIdIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'linkedCalendarId',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarNameIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'linkedCalendarName',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarNameIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'linkedCalendarName',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarNameEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'linkedCalendarName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarNameGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'linkedCalendarName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarNameLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'linkedCalendarName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarNameBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'linkedCalendarName',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarNameStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'linkedCalendarName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarNameEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'linkedCalendarName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarNameContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'linkedCalendarName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarNameMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'linkedCalendarName',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarNameIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'linkedCalendarName',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarNameIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'linkedCalendarName',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarOwnerAccountIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'linkedCalendarOwnerAccount',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarOwnerAccountIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'linkedCalendarOwnerAccount',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarOwnerAccountEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'linkedCalendarOwnerAccount',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarOwnerAccountGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'linkedCalendarOwnerAccount',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarOwnerAccountLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'linkedCalendarOwnerAccount',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarOwnerAccountBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'linkedCalendarOwnerAccount',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarOwnerAccountStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'linkedCalendarOwnerAccount',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarOwnerAccountEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'linkedCalendarOwnerAccount',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarOwnerAccountContains(String value,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'linkedCalendarOwnerAccount',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarOwnerAccountMatches(String pattern,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'linkedCalendarOwnerAccount',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarOwnerAccountIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'linkedCalendarOwnerAccount',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterFilterCondition>
+      linkedCalendarOwnerAccountIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'linkedCalendarOwnerAccount',
+        value: '',
       ));
     });
   }
@@ -2838,6 +3790,20 @@ extension UserProfileQuerySortBy
     });
   }
 
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByCalendarBridgeEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'calendarBridgeEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByCalendarBridgeEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'calendarBridgeEnabled', Sort.desc);
+    });
+  }
+
   QueryBuilder<UserProfile, UserProfile, QAfterSortBy> sortByCurrentLevel() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'currentLevel', Sort.asc);
@@ -2963,6 +3929,20 @@ extension UserProfileQuerySortBy
     });
   }
 
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByLastCalendarSyncAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastCalendarSyncAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByLastCalendarSyncAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastCalendarSyncAt', Sort.desc);
+    });
+  }
+
   QueryBuilder<UserProfile, UserProfile, QAfterSortBy> sortByLastOpenedDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastOpenedDate', Sort.asc);
@@ -3000,6 +3980,76 @@ extension UserProfileQuerySortBy
       sortByLastWeekendInjectionDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastWeekendInjection', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByLinkedCalendarAccount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarAccount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByLinkedCalendarAccountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarAccount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByLinkedCalendarAccountType() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarAccountType', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByLinkedCalendarAccountTypeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarAccountType', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByLinkedCalendarId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByLinkedCalendarIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByLinkedCalendarName() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarName', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByLinkedCalendarNameDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarName', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByLinkedCalendarOwnerAccount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarOwnerAccount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      sortByLinkedCalendarOwnerAccountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarOwnerAccount', Sort.desc);
     });
   }
 
@@ -3331,6 +4381,20 @@ extension UserProfileQuerySortThenBy
     });
   }
 
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByCalendarBridgeEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'calendarBridgeEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByCalendarBridgeEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'calendarBridgeEnabled', Sort.desc);
+    });
+  }
+
   QueryBuilder<UserProfile, UserProfile, QAfterSortBy> thenByCurrentLevel() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'currentLevel', Sort.asc);
@@ -3468,6 +4532,20 @@ extension UserProfileQuerySortThenBy
     });
   }
 
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByLastCalendarSyncAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastCalendarSyncAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByLastCalendarSyncAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastCalendarSyncAt', Sort.desc);
+    });
+  }
+
   QueryBuilder<UserProfile, UserProfile, QAfterSortBy> thenByLastOpenedDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastOpenedDate', Sort.asc);
@@ -3505,6 +4583,76 @@ extension UserProfileQuerySortThenBy
       thenByLastWeekendInjectionDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastWeekendInjection', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByLinkedCalendarAccount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarAccount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByLinkedCalendarAccountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarAccount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByLinkedCalendarAccountType() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarAccountType', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByLinkedCalendarAccountTypeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarAccountType', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByLinkedCalendarId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByLinkedCalendarIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByLinkedCalendarName() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarName', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByLinkedCalendarNameDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarName', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByLinkedCalendarOwnerAccount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarOwnerAccount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QAfterSortBy>
+      thenByLinkedCalendarOwnerAccountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'linkedCalendarOwnerAccount', Sort.desc);
     });
   }
 
@@ -3816,6 +4964,13 @@ extension UserProfileQueryWhereDistinct
     });
   }
 
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByCalendarBridgeEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'calendarBridgeEnabled');
+    });
+  }
+
   QueryBuilder<UserProfile, UserProfile, QDistinct> distinctByCurrentLevel() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'currentLevel');
@@ -3882,6 +5037,13 @@ extension UserProfileQueryWhereDistinct
     });
   }
 
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByLastCalendarSyncAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'lastCalendarSyncAt');
+    });
+  }
+
   QueryBuilder<UserProfile, UserProfile, QDistinct> distinctByLastOpenedDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'lastOpenedDate');
@@ -3899,6 +5061,46 @@ extension UserProfileQueryWhereDistinct
       distinctByLastWeekendInjection() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'lastWeekendInjection');
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByLinkedCalendarAccount({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'linkedCalendarAccount',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByLinkedCalendarAccountType({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'linkedCalendarAccountType',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct> distinctByLinkedCalendarId(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'linkedCalendarId',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByLinkedCalendarName({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'linkedCalendarName',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<UserProfile, UserProfile, QDistinct>
+      distinctByLinkedCalendarOwnerAccount({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'linkedCalendarOwnerAccount',
+          caseSensitive: caseSensitive);
     });
   }
 
@@ -4080,6 +5282,13 @@ extension UserProfileQueryProperty
     });
   }
 
+  QueryBuilder<UserProfile, bool, QQueryOperations>
+      calendarBridgeEnabledProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'calendarBridgeEnabled');
+    });
+  }
+
   QueryBuilder<UserProfile, int, QQueryOperations> currentLevelProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'currentLevel');
@@ -4142,6 +5351,13 @@ extension UserProfileQueryProperty
   }
 
   QueryBuilder<UserProfile, DateTime?, QQueryOperations>
+      lastCalendarSyncAtProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'lastCalendarSyncAt');
+    });
+  }
+
+  QueryBuilder<UserProfile, DateTime?, QQueryOperations>
       lastOpenedDateProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'lastOpenedDate');
@@ -4159,6 +5375,41 @@ extension UserProfileQueryProperty
       lastWeekendInjectionProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'lastWeekendInjection');
+    });
+  }
+
+  QueryBuilder<UserProfile, String?, QQueryOperations>
+      linkedCalendarAccountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'linkedCalendarAccount');
+    });
+  }
+
+  QueryBuilder<UserProfile, String?, QQueryOperations>
+      linkedCalendarAccountTypeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'linkedCalendarAccountType');
+    });
+  }
+
+  QueryBuilder<UserProfile, String?, QQueryOperations>
+      linkedCalendarIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'linkedCalendarId');
+    });
+  }
+
+  QueryBuilder<UserProfile, String?, QQueryOperations>
+      linkedCalendarNameProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'linkedCalendarName');
+    });
+  }
+
+  QueryBuilder<UserProfile, String?, QQueryOperations>
+      linkedCalendarOwnerAccountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'linkedCalendarOwnerAccount');
     });
   }
 

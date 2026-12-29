@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers/core_providers.dart';
 import '../../core/services/alarm_reconciler.dart';
+import '../../core/services/calendar/calendar_ui_helper.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/alarm_service.dart';
 import 'home_screen.dart';
@@ -50,6 +51,9 @@ class _MainWrapperState extends ConsumerState<MainWrapper> with WidgetsBindingOb
   Future<void> _prepareTodayRoutineAndReconcile() async {
     try {
       await ref.read(routineServiceProvider).ensureTodayRoutinePrepared();
+      if (mounted) {
+        await runCalendarSyncWithFeedback(context: context, ref: ref, manual: false);
+      }
       await AlarmReconciler.reconcile(ref.read(isarProvider));
     } catch (e) {
       debugPrint('Auto-prepare routine warning: $e');

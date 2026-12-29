@@ -4,6 +4,7 @@ import '../../../shared/models/mini_task.dart';
 import '../../../shared/models/subtask.dart';
 import '../../../shared/models/task.dart';
 import '../xp_service.dart';
+import 'calendar_sync_delegate.dart';
 
 /// Delegado coeso responsável por mutações estruturais na árvore de tarefas
 /// (TaskTree: subtarefas e mini-tarefas), garantindo transações atômicas,
@@ -30,6 +31,7 @@ class TaskTreeDelegate {
       fresh.subtasks = subs;
       fresh.version++;
       await _isar.tasks.put(fresh);
+      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, fresh.rootId, _clock());
       updated = fresh;
     });
     return updated;
@@ -57,6 +59,7 @@ class TaskTreeDelegate {
       fresh.subtasks = subs;
       fresh.version++;
       await _isar.tasks.put(fresh);
+      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, fresh.rootId, _clock());
       updated = fresh;
     });
     return updated;
@@ -77,6 +80,7 @@ class TaskTreeDelegate {
       fresh.hasSubtasks = true;
       fresh.version++;
       await _isar.tasks.put(fresh);
+      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, fresh.rootId, _clock());
       updated = fresh;
     });
     return updated;
@@ -100,6 +104,7 @@ class TaskTreeDelegate {
       fresh.subtasks = subs;
       fresh.version++;
       await _isar.tasks.put(fresh);
+      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, fresh.rootId, _clock());
       updated = fresh;
     });
     return updated;
@@ -128,6 +133,7 @@ class TaskTreeDelegate {
       fresh.hasSubtasks = subs.isNotEmpty;
       fresh.version++;
       await _isar.tasks.put(fresh);
+      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, fresh.rootId, _clock());
 
       if (xpToDeduct > 0) {
         await _xp.applyXpInTxn(
@@ -159,6 +165,7 @@ class TaskTreeDelegate {
       fresh.subtasks = subs;
       fresh.version++;
       await _isar.tasks.put(fresh);
+      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, fresh.rootId, _clock());
 
       if (removed.isCompleted) {
         await _xp.applyXpInTxn(
@@ -191,6 +198,7 @@ class TaskTreeDelegate {
       fresh.subtasks = subs;
       fresh.version++;
       await _isar.tasks.put(fresh);
+      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, fresh.rootId, _clock());
       updated = fresh;
     });
     return updated;

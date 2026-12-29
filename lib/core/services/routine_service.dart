@@ -16,6 +16,7 @@ import 'alarm_service.dart';
 import 'notification_service.dart';
 import '../utils/blue_cadence.dart';
 import '../utils/habit_id.dart';
+import 'routine/calendar_sync_delegate.dart';
 import 'routine/task_tree_delegate.dart';
 
 /// Recibo imutável de conclusão de tarefa usado para suportar "Desfazer"
@@ -674,6 +675,7 @@ class RoutineService {
 
       task.version++;
       await _isar.tasks.put(task);
+      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, task.rootId, now);
       await _syncWeekendSubtasksInTxn(task);
       if (parentCompletedNow != null && task.color == TaskColor.blue && task.habitId != null) {
         await _syncBlueHabitCompletionDateInTxn(task.habitId!, completed: parentCompletedNow!, now: now);
@@ -745,6 +747,7 @@ class RoutineService {
 
       task.version++;
       await _isar.tasks.put(task);
+      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, task.rootId, now);
       await _syncWeekendSubtasksInTxn(task);
       if (parentCompletedNow != null && task.color == TaskColor.blue && task.habitId != null) {
         await _syncBlueHabitCompletionDateInTxn(task.habitId!, completed: parentCompletedNow!, now: now);
@@ -800,6 +803,7 @@ class RoutineService {
             'Task deletada (${freshTask.color.name})',
           );
         }
+        await CalendarSyncDelegate.markDeletedByRootIdInTxn(_isar, freshTask.rootId, now);
         await _isar.tasks.delete(taskId);
         deleted = true;
       }
@@ -859,6 +863,10 @@ class RoutineService {
           existingTasks[i].sortOrder = i;
         }
         await _isar.tasks.putAll(existingTasks);
+        await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, task.rootId, _clock());
+        if (task.color == TaskColor.blue && task.habitId != null) {
+          await CalendarSyncDelegate.markModifiedByHabitIdInTxn(_isar, task.habitId, _clock());
+        }
 
         newDay.tasks.clear();
         newDay.tasks.addAll(existingTasks);
@@ -1251,6 +1259,10 @@ class RoutineService {
       }
 
       await _isar.tasks.put(task);
+      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, task.rootId, now);
+      if (task.color == TaskColor.blue && task.habitId != null) {
+        await CalendarSyncDelegate.markModifiedByHabitIdInTxn(_isar, task.habitId, now);
+      }
 
       // Sincronização bidirecional de origem/cópias (FDS e rootId permanente) SEM duplicar XP
       syncedIds = await _syncLinkedTasksInTxn(task, completed: desired, now: now);
@@ -1413,7 +1425,10 @@ class RoutineService {
     }
 
     task.color = next;
-    await _isar.writeTxn(() => _isar.tasks.put(task));
+    await _isar.writeTxn(() async {
+      await _isar.tasks.put(task);
+      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, task.rootId, _clock());
+    });
   }
 
   /// Desvincula e desativa um [BlueHabit] quando sua tarefa atual deixa de ser azul
@@ -1467,7 +1482,10 @@ class RoutineService {
       );
     }
     // BUG-07: salvar no banco ANTES de agendar alarme para garantir consistência
-    await _isar.writeTxn(() => _isar.tasks.put(task));
+    await _isar.writeTxn(() async {
+      await _isar.tasks.put(task);
+      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, task.rootId, _clock());
+    });
     // Ler preferência de som do usuário antes de agendar
     final profile = await _isar.userProfiles.get(1);
     if (task.hasAlarm) {
@@ -1498,7 +1516,10 @@ class RoutineService {
     task.scheduledDate = null;
     task.dueDate = null;
     task.alarmIndependent = false;
-    await _isar.writeTxn(() => _isar.tasks.put(task));
+    await _isar.writeTxn(() async {
+      await _isar.tasks.put(task);
+      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, task.rootId, _clock());
+    });
     await AlarmService.cancelRedTaskNotification(task.id);
   }
 
@@ -1520,7 +1541,13 @@ class RoutineService {
     task.alarmFullScreen = fullScreen;
     task.alarmIndependent = independent ?? (task.color == TaskColor.red || task.alarmIndependent);
     task.version++;
-    await _isar.writeTxn(() => _isar.tasks.put(task));
+    await _isar.writeTxn(() async {
+      await _isar.tasks.put(task);
+      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, task.rootId, _clock());
+      if (task.color == TaskColor.blue && task.habitId != null) {
+        await CalendarSyncDelegate.markModifiedByHabitIdInTxn(_isar, task.habitId, _clock());
+      }
+    });
 
     final profile = await _isar.userProfiles.get(1);
     final soundEnabled = profile?.alarmSoundEnabled ?? true;
@@ -1559,7 +1586,13 @@ class RoutineService {
     task.alarmTime = null;
     task.alarmRepeat = false;
     task.alarmFullScreen = false;
-    await _isar.writeTxn(() => _isar.tasks.put(task));
+    await _isar.writeTxn(() async {
+      await _isar.tasks.put(task);
+      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, task.rootId, _clock());
+      if (task.color == TaskColor.blue && task.habitId != null) {
+        await CalendarSyncDelegate.markModifiedByHabitIdInTxn(_isar, task.habitId, _clock());
+      }
+    });
 
     // Se for azul com hábito, cancelar alarmes futuros e atualizar BlueHabit
     if (task.color == TaskColor.blue && task.habitId != null) {
@@ -1614,6 +1647,7 @@ class RoutineService {
 
     await _isar.writeTxn(() async {
       await _isar.blueHabits.put(habit);
+      await CalendarSyncDelegate.markModifiedByHabitIdInTxn(_isar, habitId, now);
       if (todayTask != null) {
         todayTask.alarmTime = normalizedTodayAlarm;
         todayTask.alarmRepeat = repeat;
@@ -1656,6 +1690,7 @@ class RoutineService {
     await AlarmService.cancelHabitAlarms(habitId);
 
     await _isar.writeTxn(() async {
+      await CalendarSyncDelegate.markModifiedByHabitIdInTxn(_isar, habitId, _clock());
       if (habit != null) {
         habit.alarmTime = null;
         habit.alarmRepeat = false;
@@ -1686,9 +1721,11 @@ class RoutineService {
       if (task == null) return;
       task.text = trimmed;
       await _isar.tasks.put(task);
+      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, task.rootId, _clock());
       updatedTask = task;
 
       if (task.color == TaskColor.blue && task.habitId != null) {
+        await CalendarSyncDelegate.markModifiedByHabitIdInTxn(_isar, task.habitId, _clock());
         final habit = await _isar.blueHabits
             .filter()
             .habitIdEqualTo(task.habitId!)
@@ -1837,6 +1874,7 @@ class RoutineService {
       }
       task.version++;
       await _isar.tasks.put(task);
+      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, task.rootId, _clock());
     });
   }
 
@@ -2128,6 +2166,7 @@ class RoutineService {
 
     await _isar.writeTxn(() async {
       await _isar.blueHabits.put(habit);
+      await CalendarSyncDelegate.markModifiedByHabitIdInTxn(_isar, targetHabitId, _clock());
     });
 
     // Atualiza a tarefa de HOJE se ela existir na rotina de hoje e ainda não estiver concluída
@@ -2187,12 +2226,15 @@ class RoutineService {
         .filter()
         .habitIdEqualTo(targetHabitId)
         .findFirst();
-    if (habit != null) {
-      habit.isActive = false;
-      habit.recurrenceEndDate = today;
-      habit.updatedAt = now;
-      await _isar.writeTxn(() => _isar.blueHabits.put(habit));
-    }
+    await _isar.writeTxn(() async {
+      if (habit != null) {
+        habit.isActive = false;
+        habit.recurrenceEndDate = today;
+        habit.updatedAt = now;
+        await _isar.blueHabits.put(habit);
+      }
+      await CalendarSyncDelegate.markDeletedByHabitIdInTxn(_isar, targetHabitId, now);
+    });
 
     await AlarmService.cancelHabitAlarms(targetHabitId);
 
@@ -2365,6 +2407,7 @@ class RoutineService {
       task.alarmFullScreen = false;
       task.version++;
       await _isar.tasks.put(task);
+      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, task.rootId, _clock());
     });
   }
 
@@ -2388,6 +2431,7 @@ class RoutineService {
           parentDay.tasks.remove(task);
           await parentDay.tasks.save();
         }
+        await CalendarSyncDelegate.markDeletedByRootIdInTxn(_isar, task.rootId, _clock());
         await _isar.tasks.delete(taskId);
       }
     });
@@ -2455,6 +2499,7 @@ class RoutineService {
       task.sortOrder = maxSort + 1;
       task.version++;
       await _isar.tasks.put(task);
+      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, task.rootId, _clock());
       targetDay.tasks.add(task);
       await targetDay.tasks.save();
     });

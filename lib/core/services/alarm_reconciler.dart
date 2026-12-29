@@ -1,12 +1,15 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:isar/isar.dart';
 import '../../shared/models/blue_habit.dart';
+import '../../shared/models/calendar_import_record.dart';
 import '../../shared/models/enums.dart';
 import '../../shared/models/routine.dart';
 import '../../shared/models/task.dart';
 import '../../shared/models/user_profile.dart';
 import 'alarm_service.dart';
+import 'calendar/calendar_event_parser.dart';
 import 'notification_service.dart';
 import 'routine/quiet_hours_helper.dart';
 
@@ -360,6 +363,36 @@ class AlarmReconciler {
       } catch (e) {
         debugPrint('AlarmReconciler evening review error: $e');
       }
+    }
+
+    // ── 6.5. Tarefas `#branca` futuras diferidas da agenda com alarme ──────
+    try {
+      final deferredRecords = await isar.calendarImportRecords
+          .filter()
+          .userDeletedEqualTo(false)
+          .and()
+          .deferredUntilDateIsNotNull()
+          .findAll();
+      for (final rec in deferredRecords) {
+        if (rec.deferredPayloadJson == null) continue;
+        final map = jsonDecode(rec.deferredPayloadJson!) as Map<String, dynamic>;
+        final parsed = ParsedCalendarEvent.fromDeferredJson(map);
+        if (parsed.alarmTime != null && parsed.alarmTime!.isAfter(now)) {
+          final ids = await AlarmService.scheduleDeferredWhiteTaskAlarm(
+            recordId: rec.id,
+            title: parsed.cleanTitle,
+            alarmTime: parsed.alarmTime!,
+            alarmRepeat: parsed.alarmRepeat,
+            alarmFullScreen: parsed.alarmFullScreen,
+            soundEnabled: soundEnabled,
+            profile: profile,
+          );
+          desiredIds.addAll(ids);
+          if (ids.isNotEmpty) countIndependentOrRed++;
+        }
+      }
+    } catch (e) {
+      debugPrint('AlarmReconciler deferred calendar white alarm error: $e');
     }
 
     // ── 7. Cancelar APENAS órfãos, IDs legados e sonecas inválidas ─────────

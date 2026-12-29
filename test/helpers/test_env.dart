@@ -9,6 +9,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'package:task_tasker/core/database/migration_service.dart';
 import 'package:task_tasker/shared/models/blue_habit.dart';
+import 'package:task_tasker/shared/models/calendar_import_record.dart';
 import 'package:task_tasker/shared/models/routine.dart';
 import 'package:task_tasker/shared/models/routine_day.dart';
 import 'package:task_tasker/shared/models/task.dart';
@@ -220,6 +221,7 @@ class TestEnv {
     final isar = await Isar.open(
       [
         BlueHabitSchema,
+        CalendarImportRecordSchema,
         RoutineSchema,
         RoutineDaySchema,
         TaskSchema,

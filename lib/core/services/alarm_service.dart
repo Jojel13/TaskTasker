@@ -27,6 +27,8 @@ import 'routine/quiet_hours_helper.dart';
 ///   `100_000_000 .. 115_840_047` (`hash % 330_000`)
 /// - Soneca dedicada de hábito azul:
 ///   `120_000_000 .. 120_999_999` (`hash % 1_000_000`)
+/// - Tarefas brancas futuras diferidas da agenda (`CalendarImportRecord`):
+///   `125_000_000 .. 127_700_002` (`recordId % 900_000`)
 class AlarmService {
   static FlutterLocalNotificationsPlugin get _plugin =>
       NotificationService.instance.plugin;
@@ -61,6 +63,8 @@ class AlarmService {
   static const int _habitHashModulo = 330000;
   static const int _habitSnoozeBaseId = 120000000;
   static const int _habitSnoozeModulo = 1000000;
+  static const int _deferredCalBaseId = 125000000;
+  static const int _deferredCalModulo = 900000;
 
   // ─── Inicialização & Timezone ─────────────────────────────────────
 
@@ -442,12 +446,64 @@ class AlarmService {
   static bool isManagedScheduleId(int id) {
     if (id >= 20001 && id <= 20017) return true; // planejamento + revisão noturna
     if (id >= _habitBaseId && id < _habitSnoozeBaseId) return true; // hábitos azuis
+    if (id >= _deferredCalBaseId && id < 128000000) return true; // brancas futuras diferidas
     if (id >= 300000000 && id < 400000000) return true; // legado 300M+ (limpeza segura)
     if (id >= _taskBaseId && id < _habitBaseId) {
       final slot = (id - _taskBaseId) % 10;
       return slot != 3; // preserva slot 3 (soneca ativa do usuário)
     }
     return false;
+  }
+
+  /// Agenda alarme de segurança para tarefa `#branca` futura ainda na fila diferida,
+  /// garantindo disparo pontual mesmo se o app não for aberto na manhã do dia D.
+  static Future<List<int>> scheduleDeferredWhiteTaskAlarm({
+    required int recordId,
+    required String title,
+    required DateTime alarmTime,
+    required bool alarmRepeat,
+    required bool alarmFullScreen,
+    required bool soundEnabled,
+    UserProfile? profile,
+  }) async {
+    final safeRec = recordId == -9223372036854775808 ? 0 : recordId.abs();
+    final base = _deferredCalBaseId + (safeRec % _deferredCalModulo) * 3;
+    for (int r = 0; r <= 2; r++) {
+      await _plugin.cancel(id: base + r);
+    }
+
+    final now = clock();
+    final scheduled = <int>[];
+    final shots = alarmRepeat ? 3 : 1;
+    final dummyTask = Task()
+      ..text = title
+      ..color = TaskColor.standard
+      ..alarmTime = alarmTime
+      ..alarmRepeat = alarmRepeat
+      ..alarmFullScreen = alarmFullScreen;
+
+    for (int r = 0; r < shots; r++) {
+      final shotAt = alarmTime.add(Duration(minutes: 5 * r));
+      if (!shotAt.isAfter(now)) continue;
+      final effectiveSound = QuietHoursHelper.effectiveSound(
+        profile: profile,
+        at: shotAt,
+        isCritical: alarmFullScreen,
+        baseSoundEnabled: soundEnabled,
+      );
+      final id = base + r;
+      final ok = await _zonedScheduleSafe(
+        id: id,
+        title: r == 0 ? '⏰ $title' : '⏰ $title (${r + 1}/3)',
+        body: _body(dummyTask, r + 1),
+        scheduledDate: _toLocalTz(shotAt),
+        notificationDetails: _details(dummyTask, r + 1, soundEnabled: effectiveSound),
+        payload: 'open_today_routine',
+        preferAlarmClock: alarmFullScreen,
+      );
+      if (ok) scheduled.add(id);
+    }
+    return scheduled;
   }
 
   static int _habitHash(String habitId) {

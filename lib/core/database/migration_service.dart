@@ -4,6 +4,7 @@ import 'package:isar/isar.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 import '../../shared/models/blue_habit.dart';
+import '../../shared/models/calendar_import_record.dart';
 import '../../shared/models/routine.dart';
 import '../../shared/models/routine_day.dart';
 import '../../shared/models/task.dart';
@@ -19,7 +20,7 @@ import '../utils/habit_id.dart';
 class MigrationService {
   MigrationService._();
 
-  static const int currentSchemaVersion = 5;
+  static const int currentSchemaVersion = 6;
   static const Uuid _uuid = Uuid();
 
   /// Hook opcional para testes definirem diretório de backup pré-migração.
@@ -46,6 +47,9 @@ class MigrationService {
       if (profile.schemaVersion < 5) {
         await _migrateToV5(isar);
       }
+      if (profile.schemaVersion < 6) {
+        await _migrateToV6(isar);
+      }
 
       // R-07: reler profile dentro do writeTxn para não sobrescrever campos alterados durante a migração
       await isar.writeTxn(() async {
@@ -61,7 +65,10 @@ class MigrationService {
     }
   }
 
-  static Future<File?> _writePreMigrationSnapshot(Isar isar, int fromVersion) async {
+  static Future<File?> _writePreMigrationSnapshot(
+    Isar isar,
+    int fromVersion,
+  ) async {
     try {
       final dir = backupDirectoryProvider != null
           ? await backupDirectoryProvider!()
@@ -72,15 +79,18 @@ class MigrationService {
       }
       final json = await BackupService(isar).exportBackupData();
       final stamp = DateTime.now().millisecondsSinceEpoch;
-      final file = File('${backupDir.path}/pre_v${fromVersion}_to_v${currentSchemaVersion}_$stamp.json');
+      final file = File(
+        '${backupDir.path}/pre_v${fromVersion}_to_v${currentSchemaVersion}_$stamp.json',
+      );
       await file.writeAsString(json);
       // Mantém no máximo os 3 snapshots pré-migração mais recentes (sem acúmulo ilimitado)
       try {
-        final existing = (await backupDir.list().toList())
-            .whereType<File>()
-            .where((f) => f.path.endsWith('.json'))
-            .toList()
-          ..sort((a, b) => b.path.compareTo(a.path));
+        final existing =
+            (await backupDir.list().toList())
+                .whereType<File>()
+                .where((f) => f.path.endsWith('.json'))
+                .toList()
+              ..sort((a, b) => b.path.compareTo(a.path));
         for (int i = 3; i < existing.length; i++) {
           await existing[i].delete();
         }
@@ -96,7 +106,10 @@ class MigrationService {
   /// cópias de tasks de fim de semana que se duplicavam a cada sábado.
   static Future<void> _migrateToV2(Isar isar) async {
     // ── 1. habitId para tasks azuis existentes ────────────────────
-    final blues = await isar.tasks.filter().colorEqualTo(TaskColor.blue).findAll();
+    final blues = await isar.tasks
+        .filter()
+        .colorEqualTo(TaskColor.blue)
+        .findAll();
     final groups = <String, List<Task>>{};
     for (final t in blues) {
       groups.putIfAbsent(t.text.trim().toLowerCase(), () => []).add(t);
@@ -110,8 +123,13 @@ class MigrationService {
           .firstWhere((h) => h != null, orElse: () => null);
       final habitId = existingId ?? HabitIdGenerator.generate();
       final latest = group.last;
-      final anchor = latest.cadenceAnchor ??
-          DateTime(latest.createdAt.year, latest.createdAt.month, latest.createdAt.day);
+      final anchor =
+          latest.cadenceAnchor ??
+          DateTime(
+            latest.createdAt.year,
+            latest.createdAt.month,
+            latest.createdAt.day,
+          );
 
       for (final t in group) {
         bool changed = false;
@@ -163,7 +181,10 @@ class MigrationService {
   /// v3: extração do catálogo mestre BlueHabit (Arquitetura 3-B) a partir
   /// das tasks azuis existentes no histórico.
   static Future<void> _migrateToV3(Isar isar) async {
-    final blues = await isar.tasks.filter().colorEqualTo(TaskColor.blue).findAll();
+    final blues = await isar.tasks
+        .filter()
+        .colorEqualTo(TaskColor.blue)
+        .findAll();
     if (blues.isEmpty) return;
 
     final groups = <String, List<Task>>{};
@@ -194,7 +215,10 @@ class MigrationService {
 
       final existingHabitId = group
           .map((t) => t.habitId)
-          .firstWhere((h) => h != null && h.trim().isNotEmpty, orElse: () => null);
+          .firstWhere(
+            (h) => h != null && h.trim().isNotEmpty,
+            orElse: () => null,
+          );
       final habitId = existingHabitId ?? HabitIdGenerator.generate();
 
       final existingHabit = await isar.blueHabits
@@ -217,7 +241,8 @@ class MigrationService {
 
         // O estado ativo deve refletir a ocorrência MAIS RECENTE desse habitId
         // (e não group.any), evitando ressuscitar hábitos encerrados ou convertidos em 1.0.0.
-        final isActive = latestAny.color == TaskColor.blue &&
+        final isActive =
+            latestAny.color == TaskColor.blue &&
             latestAny.isRecurrenceActive &&
             latestAny.recurrenceEndDate == null &&
             !latestAny.isWeekendTask;
@@ -232,8 +257,13 @@ class MigrationService {
           ..alarmFullScreen = latest.alarmFullScreen
           ..isActive = isActive
           ..recurrenceEndDate = latest.recurrenceEndDate
-          ..cadenceAnchor = latest.cadenceAnchor ??
-              DateTime(latest.createdAt.year, latest.createdAt.month, latest.createdAt.day)
+          ..cadenceAnchor =
+              latest.cadenceAnchor ??
+              DateTime(
+                latest.createdAt.year,
+                latest.createdAt.month,
+                latest.createdAt.day,
+              )
           ..createdAt = group.first.createdAt
           ..updatedAt = DateTime.now();
 
@@ -280,7 +310,8 @@ class MigrationService {
     final allRoutines = await isar.routines.where().findAll();
     final routinesToUpdate = <Routine>[];
     for (final r in allRoutines) {
-      if (!r.autoPrepared && r.lifecycleState == RoutineLifecycleState.prepared) {
+      if (!r.autoPrepared &&
+          r.lifecycleState == RoutineLifecycleState.prepared) {
         r.lifecycleState = RoutineLifecycleState.started;
         routinesToUpdate.add(r);
       }
@@ -308,7 +339,9 @@ class MigrationService {
         t.occurrenceDate = taskRoutineDate[t.id];
         changed = true;
       }
-      if (t.color == TaskColor.red && t.scheduledDate != null && t.dueDate == null) {
+      if (t.color == TaskColor.red &&
+          t.scheduledDate != null &&
+          t.dueDate == null) {
         t.dueDate = t.scheduledDate;
         changed = true;
       }
@@ -344,7 +377,9 @@ class MigrationService {
         t.occurrenceDate = taskRoutineDate[t.id];
         changed = true;
       }
-      if (t.color == TaskColor.red && t.scheduledDate != null && t.dueDate == null) {
+      if (t.color == TaskColor.red &&
+          t.scheduledDate != null &&
+          t.dueDate == null) {
         t.dueDate = t.scheduledDate;
         changed = true;
       }
@@ -356,7 +391,8 @@ class MigrationService {
           origin.status == TaskStatus.completed &&
           t.status != TaskStatus.completed) {
         t.status = TaskStatus.completed;
-        t.completedAt = origin.completedAt ?? origin.completedOnDate ?? t.createdAt;
+        t.completedAt =
+            origin.completedAt ?? origin.completedOnDate ?? t.createdAt;
         t.completedOnDate = t.completedAt;
         changed = true;
       } else if (origin != null &&
@@ -396,7 +432,10 @@ class MigrationService {
   /// quando a ocorrência mais recente daquele `habitId` já havia sido encerrada,
   /// convertida para outra cor (ex.: vermelha em 1.0.0) ou movida ao fim de semana.
   static Future<void> _migrateToV5(Isar isar) async {
-    final activeHabits = await isar.blueHabits.filter().isActiveEqualTo(true).findAll();
+    final activeHabits = await isar.blueHabits
+        .filter()
+        .isActiveEqualTo(true)
+        .findAll();
     if (activeHabits.isEmpty) return;
 
     final allTasks = await isar.tasks.where().findAll();
@@ -414,13 +453,15 @@ class MigrationService {
     for (final habit in activeHabits) {
       final latest = latestByHabitId[habit.habitId];
       if (latest == null) continue;
-      final shouldBeActive = latest.color == TaskColor.blue &&
+      final shouldBeActive =
+          latest.color == TaskColor.blue &&
           latest.isRecurrenceActive &&
           latest.recurrenceEndDate == null &&
           !latest.isWeekendTask;
       if (!shouldBeActive) {
         habit.isActive = false;
-        habit.recurrenceEndDate ??= latest.recurrenceEndDate ?? latest.createdAt;
+        habit.recurrenceEndDate ??=
+            latest.recurrenceEndDate ?? latest.createdAt;
         habit.updatedAt = DateTime.now();
         toDeactivate.add(habit);
       }
@@ -431,6 +472,15 @@ class MigrationService {
         await isar.blueHabits.putAll(toDeactivate);
       });
     }
-    debugPrint('MigrationService v5: ${toDeactivate.length} BlueHabits encerrados/convertidos saneados.');
+    debugPrint(
+      'MigrationService v5: ${toDeactivate.length} BlueHabits encerrados/convertidos saneados.',
+    );
+  }
+
+  /// v6: inicializa o catálogo de soberania local [CalendarImportRecord] e os campos
+  /// opcionais da ponte ChatGPT Plus ↔ Google Calendar no [UserProfile].
+  static Future<void> _migrateToV6(Isar isar) async {
+    final count = await isar.calendarImportRecords.count();
+    debugPrint('MigrationService v6: coleção CalendarImportRecord pronta ($count registros).');
   }
 }

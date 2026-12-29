@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:isar/isar.dart';
 import '../database/isar_service.dart';
 import '../../shared/models/blue_habit.dart';
+import '../../shared/models/calendar_import_record.dart';
 import '../../shared/models/routine.dart';
 import '../../shared/models/routine_day.dart';
 import '../../shared/models/task.dart';
@@ -19,6 +20,7 @@ import '../../shared/models/xp_event.dart';
 import '../services/routine_service.dart';
 import 'alarm_reconciler.dart';
 import 'alarm_service.dart';
+import 'routine/calendar_sync_delegate.dart';
 import 'routine/quiet_hours_helper.dart';
 
 /// P3: Notifier global que comunica ao UI qual payload de notificação foi tocado.
@@ -162,7 +164,15 @@ Future<bool> _handleNotificationActionImpl({
     if (isar == null) {
       final dir = await getApplicationDocumentsDirectory();
       isar = await Isar.open(
-        [BlueHabitSchema, RoutineSchema, RoutineDaySchema, TaskSchema, UserProfileSchema, XPEventSchema],
+        [
+          BlueHabitSchema,
+          CalendarImportRecordSchema,
+          RoutineSchema,
+          RoutineDaySchema,
+          TaskSchema,
+          UserProfileSchema,
+          XPEventSchema,
+        ],
         directory: dir.path,
         name: 'tasktasker_db',
       );
@@ -264,21 +274,30 @@ void callbackDispatcher() {
 
       final dir = await getApplicationDocumentsDirectory();
       isar = await Isar.open(
-        [BlueHabitSchema, RoutineSchema, RoutineDaySchema, TaskSchema, UserProfileSchema, XPEventSchema],
+        [
+          BlueHabitSchema,
+          CalendarImportRecordSchema,
+          RoutineSchema,
+          RoutineDaySchema,
+          TaskSchema,
+          UserProfileSchema,
+          XPEventSchema,
+        ],
         directory: dir.path,
         name: 'tasktasker_db',
       );
 
       final profile = await isar.userProfiles.get(1);
 
-      // Só reconcilia em background se a UI principal não estiver registrada viva,
-      // reduzindo contenção de SharedPreferences entre isolates (além do lockfile).
+      // Só sincroniza agenda e reconcilia em background se a UI principal não estiver viva,
+      // reduzindo contenção entre isolates (além dos lockfiles dedicados).
       if (IsolateNameServer.lookupPortByName(kNotificationRefreshPortName) == null) {
         try {
           await AlarmService.initialize();
+          await CalendarSyncDelegate.sync(isar);
           await AlarmReconciler.reconcile(isar);
         } catch (e) {
-          debugPrint('Background AlarmReconciler warning: $e');
+          debugPrint('Background CalendarSync/AlarmReconciler warning: $e');
         }
       }
 

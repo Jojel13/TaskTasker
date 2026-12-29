@@ -1,7 +1,9 @@
+import 'package:calendar_bridge/calendar_bridge.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:clipboard/clipboard.dart';
+import 'package:intl/intl.dart';
 import '../../core/providers/core_providers.dart';
 import '../../core/theme/theme_config.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -11,9 +13,12 @@ import '../../shared/models/routine.dart';
 import '../../shared/models/routine_day.dart';
 import '../../shared/models/enums.dart';
 import '../../core/services/backup_service.dart';
+import '../../core/services/calendar/calendar_ui_helper.dart';
+import '../../core/services/calendar/chatgpt_prompt_template.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/alarm_reconciler.dart';
 import '../../core/services/permission_service.dart';
+import '../../core/services/routine/calendar_sync_delegate.dart';
 import '../analytics/analytics_provider.dart';
 import '../debug/mascot_debug_lab_screen.dart';
 
@@ -52,6 +57,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   int _defaultSnoozeMinutes = 15;
   PermissionStatusReport? _permissionReport;
 
+  // Ponte ChatGPT Plus ↔ Google Agenda
+  bool _calendarBridgeEnabled = false;
+  bool _calendarPermissionGranted = false;
+  bool _isLoadingCalendars = false;
+  List<DeviceCalendarInfo> _availableCalendars = const [];
+  String? _linkedCalendarId;
+  String? _linkedCalendarName;
+  String? _linkedCalendarAccount;
+  String? _linkedCalendarAccountType;
+  String? _linkedCalendarOwnerAccount;
+  DateTime? _lastCalendarSyncAt;
+
   @override
   void initState() {
     super.initState();
@@ -64,10 +81,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     // AVISO-04: usar addPostFrameCallback para garantir que o userProfileProvider
     // já emitiu um valor antes de popular os campos de texto
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
-        _loadProfileData();
+        await _loadProfileData();
         _checkAlarmHealth();
+        _refreshCalendarBridgeStatus();
       }
     });
   }
@@ -110,7 +128,78 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _quietStartHour = profile.quietHoursStartHour;
       _quietEndHour = profile.quietHoursEndHour;
       _defaultSnoozeMinutes = profile.defaultSnoozeMinutes;
+      _calendarBridgeEnabled = profile.calendarBridgeEnabled;
+      _linkedCalendarId = profile.linkedCalendarId;
+      _linkedCalendarName = profile.linkedCalendarName;
+      _linkedCalendarAccount = profile.linkedCalendarAccount;
+      _linkedCalendarAccountType = profile.linkedCalendarAccountType;
+      _linkedCalendarOwnerAccount = profile.linkedCalendarOwnerAccount;
+      _lastCalendarSyncAt = profile.lastCalendarSyncAt;
       if (mounted) setState(() {});
+  }
+
+  Future<void> _refreshCalendarBridgeStatus({bool requestIfDenied = false}) async {
+    final bridge = MethodChannelCalendarBridge.instance;
+    if (mounted) setState(() => _isLoadingCalendars = true);
+    try {
+      bool granted = await bridge.checkPermission();
+      if (!granted && requestIfDenied) {
+        granted = await bridge.requestPermission();
+      }
+      List<DeviceCalendarInfo> calendars = const [];
+      if (granted) {
+        calendars = await bridge.listCalendars();
+      }
+      if (!mounted) return;
+      setState(() {
+        _calendarPermissionGranted = granted;
+        _availableCalendars = calendars;
+      });
+
+      // Auto-seleciona a agenda secundária "TaskTasker" quando disponível e ainda sem seleção
+      if (granted && (_linkedCalendarId == null || _linkedCalendarId!.isEmpty)) {
+        DeviceCalendarInfo? recommended;
+        for (final c in calendars) {
+          if (c.isRecommendedTaskTaskerCalendar) {
+            recommended = c;
+            break;
+          }
+        }
+        if (recommended != null) {
+          await _selectSecondaryCalendar(recommended);
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _isLoadingCalendars = false);
+    }
+  }
+
+  Future<void> _selectSecondaryCalendar(DeviceCalendarInfo cal) async {
+    if (cal.isPrimary) return;
+    setState(() {
+      _linkedCalendarId = cal.id;
+      _linkedCalendarName = cal.displayName;
+      _linkedCalendarAccount = cal.accountName;
+      _linkedCalendarAccountType = cal.accountType;
+      _linkedCalendarOwnerAccount = cal.ownerAccount;
+    });
+    await _persistCalendarBridgeSettings();
+  }
+
+  Future<void> _persistCalendarBridgeSettings() async {
+    final isar = ref.read(isarProvider);
+    await isar.writeTxn(() async {
+      final profile = await isar.userProfiles.get(1);
+      if (profile == null) return;
+      profile.calendarBridgeEnabled = _calendarBridgeEnabled;
+      profile.linkedCalendarId = _linkedCalendarId;
+      profile.linkedCalendarName = _linkedCalendarName;
+      profile.linkedCalendarAccount = _linkedCalendarAccount;
+      profile.linkedCalendarAccountType = _linkedCalendarAccountType;
+      profile.linkedCalendarOwnerAccount = _linkedCalendarOwnerAccount;
+      await isar.userProfiles.put(profile);
+    });
+    ref.invalidate(userProfileProvider);
   }
 
   @override
@@ -163,6 +252,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       profile.quietHoursStartHour = _quietStartHour;
       profile.quietHoursEndHour = _quietEndHour;
       profile.defaultSnoozeMinutes = _defaultSnoozeMinutes;
+      profile.calendarBridgeEnabled = _calendarBridgeEnabled;
+      profile.linkedCalendarId = _linkedCalendarId;
+      profile.linkedCalendarName = _linkedCalendarName;
+      profile.linkedCalendarAccount = _linkedCalendarAccount;
+      profile.linkedCalendarAccountType = _linkedCalendarAccountType;
+      profile.linkedCalendarOwnerAccount = _linkedCalendarOwnerAccount;
       await isar.writeTxn(() async {
         await isar.userProfiles.put(profile);
 
@@ -882,6 +977,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 
                 const SizedBox(height: 16),
+
+                _buildCalendarBridgeAccordion(theme),
+
+                const SizedBox(height: 16),
                 
                 _buildAccordion(
                   theme: theme,
@@ -1325,6 +1424,318 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               fontSize: 10,
             )),
           ),
+      ],
+    );
+  }
+
+  Widget _buildCalendarBridgeAccordion(AppThemeData theme) {
+    final secondaryCalendars = _availableCalendars.where((c) => !c.isPrimary).toList();
+    DeviceCalendarInfo? selectedCal;
+    for (final c in secondaryCalendars) {
+      if (c.id == _linkedCalendarId ||
+          (_linkedCalendarOwnerAccount != null &&
+              _linkedCalendarOwnerAccount!.isNotEmpty &&
+              c.ownerAccount == _linkedCalendarOwnerAccount)) {
+        selectedCal = c;
+        break;
+      }
+    }
+
+    final deferredAsync = ref.watch(pendingDeferredWhiteTasksProvider);
+    final deferredRecords = deferredAsync.valueOrNull ?? const [];
+    final syncing = ref.watch(isCalendarSyncingProvider);
+
+    return _buildAccordion(
+      theme: theme,
+      title: 'ChatGPT Plus & Google Agenda',
+      icon: Icons.event_available_rounded,
+      children: [
+        Text(
+          'Ponte local gratuita (R\$ 0,00 / zero tokens de API): o ChatGPT Plus cria eventos na agenda secundária "TaskTasker" e o aplicativo importa automaticamente para Manhã, Tarde ou Noite.',
+          style: theme.fontStyleBase(TextStyle(color: theme.textSecondary, fontSize: 12.5, height: 1.35)),
+        ),
+        const SizedBox(height: 12),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(
+            'Importação Automática da Agenda',
+            style: theme.fontStyleBase(TextStyle(color: theme.textPrimary, fontSize: 14)),
+          ),
+          subtitle: Text(
+            'Sincroniza ao abrir, ao voltar para o app e em segundo plano (somente leitura)',
+            style: theme.fontStyleBase(TextStyle(color: theme.textSecondary, fontSize: 11)),
+          ),
+          value: _calendarBridgeEnabled,
+          activeThumbColor: theme.primary,
+          onChanged: (val) async {
+            setState(() => _calendarBridgeEnabled = val);
+            await _persistCalendarBridgeSettings();
+            if (val) {
+              await _refreshCalendarBridgeStatus(requestIfDenied: true);
+            }
+          },
+        ),
+        const Divider(height: 16),
+        _buildPermissionRow(
+          theme,
+          'Permissão de Leitura da Agenda (READ_CALENDAR)',
+          _calendarPermissionGranted,
+          onRequest: () => _refreshCalendarBridgeStatus(requestIfDenied: true),
+        ),
+        const SizedBox(height: 12),
+        if (_isLoadingCalendars)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Center(
+              child: SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2, color: theme.primary),
+              ),
+            ),
+          )
+        else if (_calendarPermissionGranted) ...[
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'AGENDA SECUNDÁRIA VINCULADA',
+                style: theme.fontStyleBase(AppTextStyles.labelSmall).copyWith(color: theme.primary),
+              ),
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                icon: Icon(Icons.refresh_rounded, size: 14, color: theme.secondary),
+                label: Text(
+                  'Recarregar lista',
+                  style: theme.fontStyleBase(TextStyle(color: theme.secondary, fontSize: 11)),
+                ),
+                onPressed: () => _refreshCalendarBridgeStatus(requestIfDenied: false),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (secondaryCalendars.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: theme.taskYellow.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: theme.taskYellow.withValues(alpha: 0.4)),
+              ),
+              child: Text(
+                'Nenhuma agenda secundária apareceu ainda no Samsung.\n'
+                'Abra o app Google Agenda → menu ☰ → Configurações → TaskTasker → ative "Sincronizar" e toque em Recarregar lista.',
+                style: theme.fontStyleBase(TextStyle(color: theme.textPrimary, fontSize: 12, height: 1.35)),
+              ),
+            )
+          else
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: theme.surface,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: theme.border),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  isExpanded: true,
+                  dropdownColor: theme.surfaceVariant,
+                  value: selectedCal?.id,
+                  hint: Text(
+                    _linkedCalendarName != null
+                        ? 'Vinculada: $_linkedCalendarName'
+                        : 'Selecione a agenda secundária "TaskTasker"',
+                    style: theme.fontStyleBase(TextStyle(color: theme.textSecondary, fontSize: 13)),
+                  ),
+                  items: secondaryCalendars.map((c) {
+                    final badge = c.isRecommendedTaskTaskerCalendar ? ' ★ Recomendada' : '';
+                    return DropdownMenuItem<String>(
+                      value: c.id,
+                      child: Text(
+                        '${c.displayName}$badge (${c.accountName})',
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.fontStyleBase(TextStyle(
+                          color: theme.textPrimary,
+                          fontSize: 13,
+                          fontWeight: c.isRecommendedTaskTaskerCalendar
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        )),
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (val) {
+                    if (val == null) return;
+                    final chosen = secondaryCalendars.firstWhere((c) => c.id == val);
+                    _selectSecondaryCalendar(chosen);
+                  },
+                ),
+              ),
+            ),
+          if (selectedCal != null && !selectedCal.syncEnabled) ...[
+            const SizedBox(height: 8),
+            Text(
+              '⚠️ Esta agenda está com "Sincronizar" desligado no Android. Ative nas configurações do app Google Agenda.',
+              style: theme.fontStyleBase(TextStyle(color: theme.taskRed, fontSize: 11.5)),
+            ),
+          ],
+          const SizedBox(height: 6),
+          Text(
+            '🔒 Sua agenda pessoal principal fica oculta e bloqueada por segurança.',
+            style: theme.fontStyleBase(TextStyle(color: theme.textMuted, fontSize: 11)),
+          ),
+        ],
+        if (_lastCalendarSyncAt != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            'Última sincronização: ${DateFormat('dd/MM HH:mm').format(_lastCalendarSyncAt!)}',
+            style: theme.fontStyleMono(TextStyle(color: theme.textMuted, fontSize: 11)),
+          ),
+        ],
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: theme.primary,
+                  foregroundColor: theme.onColor(theme.primary),
+                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+                icon: Icon(
+                  syncing ? Icons.hourglass_top_rounded : Icons.sync_rounded,
+                  size: 18,
+                ),
+                label: Text(
+                  syncing ? 'Sincronizando...' : 'Sincronizar Agora',
+                  style: theme.fontStyleBase(const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                ),
+                onPressed: syncing
+                    ? null
+                    : () async {
+                        await runCalendarSyncWithFeedback(
+                          context: context,
+                          ref: ref,
+                          manual: true,
+                        );
+                        final fresh = await ref.read(isarProvider).userProfiles.get(1);
+                        if (mounted && fresh != null) {
+                          setState(() => _lastCalendarSyncAt = fresh.lastCalendarSyncAt);
+                        }
+                      },
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: theme.accent,
+                  side: BorderSide(color: theme.accent, width: 1.1),
+                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+                icon: const Icon(Icons.copy_all_rounded, size: 17),
+                label: Text(
+                  'Copiar Prompt GPT',
+                  style: theme.fontStyleBase(const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                ),
+                onPressed: () async {
+                  await FlutterClipboard.copy(kOfficialChatGptCalendarPrompt);
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      backgroundColor: theme.accent,
+                      duration: const Duration(seconds: 3),
+                      content: Text(
+                        'Prompt oficial V2 copiado! Cole nas instruções do seu Projeto/GPT no ChatGPT Plus.',
+                        style: theme.fontStyleBase(TextStyle(color: theme.onColor(theme.accent))),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+        if (deferredRecords.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: theme.surfaceVariant.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: theme.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Tarefas Brancas Agendadas (${deferredRecords.length})',
+                  style: theme.fontStyleBase(TextStyle(
+                    color: theme.textPrimary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  )),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Entrarão automaticamente na rotina apenas no dia programado:',
+                  style: theme.fontStyleBase(TextStyle(color: theme.textMuted, fontSize: 11)),
+                ),
+                const SizedBox(height: 6),
+                for (final rec in deferredRecords)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '• ${rec.deferredUntilDate != null ? DateFormat('dd/MM').format(rec.deferredUntilDate!) : '--/--'} — ${extractDeferredRecordTitle(rec)}',
+                            style: theme.fontStyleBase(TextStyle(color: theme.textPrimary, fontSize: 12)),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        IconButton(
+                          icon: Icon(Icons.close_rounded, size: 16, color: theme.taskRed),
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
+                          tooltip: 'Cancelar agendamento',
+                          onPressed: () async {
+                            await CalendarSyncDelegate.cancelDeferredRecord(
+                              ref.read(isarProvider),
+                              rec.id,
+                            );
+                            ref.invalidate(pendingDeferredWhiteTasksProvider);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: theme.surface.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: theme.border.withValues(alpha: 0.6)),
+          ),
+          child: Text(
+            '💡 Dica rápida anti-duplo-alarme: mantenha a agenda "TaskTasker" sem notificações padrão no Google Agenda (quem toca os alarmes é o TaskTasker) e com "Sincronizar" ativo no app Google Agenda do Samsung.',
+            style: theme.fontStyleBase(TextStyle(color: theme.textSecondary, fontSize: 11, height: 1.35)),
+          ),
+        ),
       ],
     );
   }

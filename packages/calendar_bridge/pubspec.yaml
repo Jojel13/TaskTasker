@@ -1,0 +1,19 @@
+name: calendar_bridge
+description: "Plugin local somente-leitura para Android CalendarContract (UI e WorkManager background)."
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.5
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.tasktasker.calendar_bridge
+        pluginClass: CalendarBridgePlugin

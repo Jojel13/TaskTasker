@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/providers/core_providers.dart';
 import '../../core/services/alarm_reconciler.dart';
+import '../../core/services/calendar/calendar_ui_helper.dart';
 import '../../core/theme/theme_config.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../shared/models/enums.dart';
@@ -206,6 +207,29 @@ class _RoutineScreenState extends ConsumerState<RoutineScreen> {
                           .copyWith(color: theme.textMuted)),
                 ]),
               ),
+              // Botão manual de sincronização da agenda secundária na rotina de hoje
+              if (_isToday &&
+                  ref.watch(userProfileProvider).valueOrNull?.calendarBridgeEnabled == true)
+                Consumer(
+                  builder: (context, ref, _) {
+                    final syncing = ref.watch(isCalendarSyncingProvider);
+                    return IconButton(
+                      tooltip: 'Sincronizar agenda TaskTasker',
+                      icon: Icon(
+                        syncing ? Icons.hourglass_top_rounded : Icons.sync_rounded,
+                        color: theme.secondary,
+                        size: 20,
+                      ),
+                      onPressed: syncing
+                          ? null
+                          : () => runCalendarSyncWithFeedback(
+                                context: context,
+                                ref: ref,
+                                manual: true,
+                              ),
+                    );
+                  },
+                ),
               // TT-14: Recolher ou expandir todas as divisões da rotina
               Consumer(
                 builder: (context, ref, _) {

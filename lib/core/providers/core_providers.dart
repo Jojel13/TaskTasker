@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar/isar.dart';
 import '../database/isar_service.dart';
 import '../services/routine_service.dart';
+import '../services/routine/calendar_sync_delegate.dart';
 import '../services/xp_service.dart';
 import '../services/backup_service.dart';
 import '../../shared/models/blue_habit.dart';
+import '../../shared/models/calendar_import_record.dart';
 import '../../shared/models/routine.dart';
 import '../../shared/models/routine_day.dart';
 import '../../shared/models/user_profile.dart';
@@ -449,6 +451,17 @@ final blueHabitsProvider = StreamProvider<List<BlueHabit>>((ref) async* {
   }
 });
 
+// ── Calendar Bridge Providers (Ponte ChatGPT Plus ↔ Google Calendar) ──────────
+final isCalendarSyncingProvider = StateProvider<bool>((ref) => false);
+
+final pendingDeferredWhiteTasksProvider =
+    StreamProvider<List<CalendarImportRecord>>((ref) async* {
+  final isar = ref.watch(isarProvider);
+  await for (final _ in isar.calendarImportRecords.watchLazy(fireImmediately: true)) {
+    yield await CalendarSyncDelegate.getPendingDeferredWhiteRecords(isar);
+  }
+});
+
 /// Invalida todos os providers de dados persistidos após operações globais como
 /// restauração de backup, garantindo sincronização imediata de toda a interface.
 void invalidateAllCoreDataProviders(void Function(ProviderOrFamily) invalidate) {
@@ -458,6 +471,7 @@ void invalidateAllCoreDataProviders(void Function(ProviderOrFamily) invalidate) 
   invalidate(routineDaysProvider);
   invalidate(radarProvider);
   invalidate(blueHabitsProvider);
+  invalidate(pendingDeferredWhiteTasksProvider);
   invalidate(weekendTasksProvider);
   invalidate(completedWeekendTasksProvider);
   invalidate(inboxTasksProvider);

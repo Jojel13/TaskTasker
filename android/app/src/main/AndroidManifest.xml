@@ -12,6 +12,9 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
 
+    <!-- Ponte local somente-leitura com Google Calendar via Android CalendarContract -->
+    <uses-permission android:name="android.permission.READ_CALENDAR"/>
+
     <application
         android:label="TaskTasker"
         android:name="${applicationName}"

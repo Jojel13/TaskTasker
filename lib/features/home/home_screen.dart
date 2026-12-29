@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../core/providers/core_providers.dart';
+import '../../core/services/calendar/calendar_ui_helper.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../shared/models/routine.dart';
 import '../../shared/models/routine_day.dart';
@@ -105,6 +106,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
             const SizedBox(width: 4),
+
+            // Botão rápido de sincronização com a agenda TaskTasker (quando ativa)
+            if (profile?.calendarBridgeEnabled == true)
+              Consumer(
+                builder: (context, ref, _) {
+                  final syncing = ref.watch(isCalendarSyncingProvider);
+                  return _HeaderIconButton(
+                    icon: syncing ? Icons.hourglass_top_rounded : Icons.sync_rounded,
+                    color: theme.secondary,
+                    tooltip: 'Sincronizar agenda TaskTasker',
+                    onTap: () {
+                      if (!syncing) {
+                        runCalendarSyncWithFeedback(
+                          context: context,
+                          ref: ref,
+                          manual: true,
+                        );
+                      }
+                    },
+                  );
+                },
+              ),
 
             // Revisão rápida do dia (Fase 5 — Seção 18)
             _HeaderIconButton(

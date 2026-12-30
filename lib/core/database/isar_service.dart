@@ -65,6 +65,9 @@ class IsarService {
   }
 
   static Future<void> close() async {
-    await _isar.close();
+    if (_isInitialized && _isar.isOpen) {
+      await _isar.close();
+    }
+    _isInitialized = false;
   }
 }

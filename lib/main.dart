@@ -55,19 +55,13 @@ void main() async {
     debugPrint('Boot AlarmService warning: $e');
   }
 
-  try {
-    final report = await AlarmReconciler.reconcile(IsarService.instance);
-    exactFallback = report.usedInexactFallback;
-    if (exactFallback) {
-      warnings.add(
-        'Permissão de alarmes exatos indisponível: lembretes estão em modo aproximado.',
-      );
-    }
-  } catch (e) {
-    notificationsDegraded = true;
-    warnings.add('Reconciliação de alarmes: $e');
-    debugPrint('Boot AlarmReconciler warning: $e');
-  }
+  // Reconciliação inicial executada de forma assíncrona após o primeiro frame
+  // para evitar travar o cold start na Splash Screen com centenas de chamadas de MethodChannel.
+  final bootState = BootInitializationState(
+    notificationsDegraded: notificationsDegraded,
+    exactAlarmsFallbackActive: exactFallback,
+    warningMessage: warnings.isEmpty ? null : warnings.join('\n'),
+  );
 
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
@@ -83,20 +77,36 @@ void main() async {
     ),
   );
 
-  final bootState = BootInitializationState(
-    notificationsDegraded: notificationsDegraded,
-    exactAlarmsFallbackActive: exactFallback,
-    warningMessage: warnings.isEmpty ? null : warnings.join('\n'),
+  final container = ProviderContainer(
+    overrides: [
+      bootStateProvider.overrideWith((ref) => bootState),
+    ],
   );
 
   runApp(
-    ProviderScope(
-      overrides: [
-        bootStateProvider.overrideWith((ref) => bootState),
-      ],
+    UncontrolledProviderScope(
+      container: container,
       child: const TaskTaskerApp(),
     ),
   );
+
+  // Dispara reconciliação inicial em segundo plano sem bloquear a Splash Screen
+  Future<void>.microtask(() async {
+    try {
+      final report = await AlarmReconciler.reconcile(IsarService.instance);
+      if (report.usedInexactFallback) {
+        final cur = container.read(bootStateProvider);
+        final extra = 'Permissão de alarmes exatos indisponível: lembretes estão em modo aproximado.';
+        container.read(bootStateProvider.notifier).state = BootInitializationState(
+          notificationsDegraded: cur.notificationsDegraded,
+          exactAlarmsFallbackActive: true,
+          warningMessage: cur.warningMessage == null ? extra : '${cur.warningMessage}\n$extra',
+        );
+      }
+    } catch (e) {
+      debugPrint('Post-boot AlarmReconciler warning: $e');
+    }
+  });
 }
 
 class TaskTaskerApp extends ConsumerWidget {

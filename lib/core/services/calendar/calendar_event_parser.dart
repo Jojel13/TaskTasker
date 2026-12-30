@@ -489,27 +489,45 @@ class CalendarEventParser {
       final m = int.tryParse(untilRaw.substring(4, 6));
       final d = int.tryParse(untilRaw.substring(6, 8));
       if (y != null && m != null && d != null) {
+        DateTime localUntilDay = DateTime(y, m, d);
+        if (untilRaw.length >= 15 && untilRaw.contains('T')) {
+          final hh = int.tryParse(untilRaw.substring(9, 11)) ?? 0;
+          final mm = int.tryParse(untilRaw.substring(11, 13)) ?? 0;
+          final ss = int.tryParse(untilRaw.substring(13, 15)) ?? 0;
+          if (untilRaw.endsWith('Z')) {
+            final localDt = DateTime.utc(y, m, d, hh, mm, ss).toLocal();
+            localUntilDay = DateTime(localDt.year, localDt.month, localDt.day);
+          }
+        }
         // RFC 5545 UNTIL é inclusivo; BlueCadence.recurrenceEndDate é exclusivo (`!d.isBefore(end)`).
-        untilExclusive = DateTime(y, m, d + 1);
+        untilExclusive = DateTime(
+          localUntilDay.year,
+          localUntilDay.month,
+          localUntilDay.day + 1,
+        );
       }
     }
 
     final interval = int.tryParse(parts['INTERVAL'] ?? '1') ?? 1;
 
     if (freq == 'DAILY') {
+      if (interval == 1) {
+        return ParsedRruleSpec(
+          frequency: FrequencyType.daily,
+          recurrenceEndDateExclusive: untilExclusive,
+        );
+      }
       if (interval == 2) {
         return ParsedRruleSpec(
           frequency: FrequencyType.everyOtherDay,
           recurrenceEndDateExclusive: untilExclusive,
         );
       }
-      return ParsedRruleSpec(
-        frequency: FrequencyType.daily,
-        recurrenceEndDateExclusive: untilExclusive,
-      );
+      // INTERVAL >= 3 não possui equivalente em BlueCadence; evita promover para hábito diário.
+      return null;
     }
 
-    if (freq == 'WEEKLY') {
+    if (freq == 'WEEKLY' && interval == 1) {
       final byDayRaw = parts['BYDAY'];
       final days = <int>{};
       if (byDayRaw != null && byDayRaw.isNotEmpty) {
@@ -556,10 +574,9 @@ class CalendarEventParser {
       }
     }
 
-    return ParsedRruleSpec(
-      frequency: FrequencyType.daily,
-      recurrenceEndDateExclusive: untilExclusive,
-    );
+    // MONTHLY, YEARLY ou WEEKLY com INTERVAL > 1 não têm cadência equivalente em BlueHabit;
+    // retorna null para evitar promover eventos mensais/anuais a hábitos diários.
+    return null;
   }
 
   static _DescriptionParseResult _parseDescription(String rawDescription) {
@@ -597,7 +614,7 @@ class CalendarEventParser {
     });
 
     final inlineColorRe = RegExp(
-      r'(?:!(?:cor|tipo):|!(?=(?:branca|branco|white|normal|amarela|amarelo|yellow|importante|pendente|vermelha|vermelho|red|critica|crítica|prazo|azul|blue|habito|hábito)\b)|#)(branca|branco|white|normal|amarela|amarelo|yellow|importante|pendente|vermelha|vermelho|red|critica|crítica|prazo|azul|blue|habito|hábito)\b',
+      r'(?:(?<=^)|(?<=\s))(?:!(?:cor|tipo):|!(?=(?:branca|branco|white|normal|amarela|amarelo|yellow|importante|pendente|vermelha|vermelho|red|critica|crítica|prazo|azul|blue|habito|hábito)\b)|#)(branca|branco|white|normal|amarela|amarelo|yellow|importante|pendente|vermelha|vermelho|red|critica|crítica|prazo|azul|blue|habito|hábito)\b',
       caseSensitive: false,
     );
     working = working.replaceAllMapped(inlineColorRe, (m) {
@@ -648,7 +665,7 @@ class CalendarEventParser {
 
     // ── Extrair diretivas de roteamento / divisão (`@manha`, `@tarde`, `@noite`, `@amanha`, `@fds`, `@inbox`, `!destino:...`) ──
     final routeRe = RegExp(
-      r'(?:@|!(?:destino|divisao|divisão):)(manha|manhã|morning|tarde|afternoon|noite|night|amanha|amanhã|tomorrow|fds|fim-de-semana|weekend|inbox|caixa)\b',
+      r'(?:(?<=^)|(?<=\s))(?:@|!(?:destino|divisao|divisão):)(manha|manhã|morning|tarde|afternoon|noite|night|amanha|amanhã|tomorrow|fds|fim-de-semana|weekend|inbox|caixa)\b',
       caseSensitive: false,
     );
     working = working.replaceAllMapped(routeRe, (m) {
@@ -829,8 +846,12 @@ class CalendarEventParser {
       if (rawAlarm is String && rawAlarm.contains(':')) {
         final parts = rawAlarm.split(':');
         if (parts.length >= 2) {
-          alarmH = int.tryParse(parts[0]);
-          alarmM = int.tryParse(parts[1]);
+          final h = int.tryParse(parts[0]);
+          final m = int.tryParse(parts[1]);
+          if (h != null && m != null && h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+            alarmH = h;
+            alarmM = m;
+          }
         }
       }
 

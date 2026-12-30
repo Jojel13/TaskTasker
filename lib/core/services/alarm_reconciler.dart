@@ -11,6 +11,7 @@ import '../../shared/models/user_profile.dart';
 import 'alarm_service.dart';
 import 'calendar/calendar_event_parser.dart';
 import 'notification_service.dart';
+import 'permission_service.dart';
 import 'routine/quiet_hours_helper.dart';
 
 /// Resultado estruturado de uma execução idempotente do [AlarmReconciler].
@@ -119,6 +120,10 @@ class AlarmReconciler {
 
   static Future<AlarmReconcileReport> _reconcileInternal(Isar isar) async {
     await AlarmService.refreshLocalTimezone();
+    try {
+      AlarmService.usingInexactFallback =
+          !(await PermissionService.canScheduleExactAlarms());
+    } catch (_) {}
     final now = clock();
     final today = DateTime(now.year, now.month, now.day);
     final todayEnd = DateTime(today.year, today.month, today.day, 23, 59, 59, 999);
@@ -219,7 +224,10 @@ class AlarmReconciler {
 
     for (final t in independentTasks) {
       try {
-        if (t.hasAlarm && t.alarmTime!.isAfter(now)) {
+        final lastShotAt = t.hasAlarm
+            ? (t.alarmRepeat ? t.alarmTime!.add(const Duration(minutes: 10)) : t.alarmTime!)
+            : null;
+        if (lastShotAt != null && lastShotAt.isAfter(now)) {
           await AlarmService.scheduleAlarm(
             t,
             soundEnabled: soundEnabled,
@@ -251,7 +259,10 @@ class AlarmReconciler {
       for (final t in allActiveTasks) {
         if (!todayRoutineTaskIds.contains(t.id)) continue;
         if (t.color == TaskColor.red || (t.alarmIndependent && t.color != TaskColor.blue)) continue;
-        if (!t.hasAlarm || !t.alarmTime!.isAfter(now)) continue;
+        final lastShotAt = t.hasAlarm
+            ? (t.alarmRepeat ? t.alarmTime!.add(const Duration(minutes: 10)) : t.alarmTime!)
+            : null;
+        if (lastShotAt == null || !lastShotAt.isAfter(now)) continue;
 
         try {
           await AlarmService.scheduleAlarm(
@@ -287,10 +298,10 @@ class AlarmReconciler {
     final avgShotsPerDay = habitsWithAlarm.isEmpty
         ? 1
         : habitsWithAlarm.map((h) => h.alarmRepeat ? 3 : 1).reduce((a, b) => a + b);
-    final remainingBudget = (maxManagedAlarmBudget - desiredIds.length - 16).clamp(14, maxManagedAlarmBudget);
+    final remainingBudget = (maxManagedAlarmBudget - desiredIds.length - 16).clamp(1, maxManagedAlarmBudget);
     final effectiveWindowDays = habitsWithAlarm.isEmpty
         ? AlarmService.habitWindowDays
-        : (remainingBudget ~/ avgShotsPerDay).clamp(3, AlarmService.habitWindowDays);
+        : (remainingBudget ~/ avgShotsPerDay).clamp(1, AlarmService.habitWindowDays);
 
     for (final habit in habitsWithAlarm) {
       try {

@@ -682,7 +682,7 @@ class RoutineService {
 
       task.version++;
       await _isar.tasks.put(task);
-      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, task.rootId, now);
+      await CalendarSyncDelegate.markTaskModifiedInTxn(_isar, task, now);
       await _syncWeekendSubtasksInTxn(task);
       if (parentCompletedNow != null && task.color == TaskColor.blue && task.habitId != null) {
         await _syncBlueHabitCompletionDateInTxn(task.habitId!, completed: parentCompletedNow!, now: now);
@@ -754,7 +754,7 @@ class RoutineService {
 
       task.version++;
       await _isar.tasks.put(task);
-      await CalendarSyncDelegate.markModifiedByRootIdInTxn(_isar, task.rootId, now);
+      await CalendarSyncDelegate.markTaskModifiedInTxn(_isar, task, now);
       await _syncWeekendSubtasksInTxn(task);
       if (parentCompletedNow != null && task.color == TaskColor.blue && task.habitId != null) {
         await _syncBlueHabitCompletionDateInTxn(task.habitId!, completed: parentCompletedNow!, now: now);
@@ -804,7 +804,19 @@ class RoutineService {
       if (freshTask != null) {
         imageToDelete = freshTask.imageFileName;
         final earnedXp = calculateEarnedXp(freshTask);
-        if (earnedXp > 0) {
+        bool hasOtherCompletedSameRoot = false;
+        if (earnedXp > 0 &&
+            freshTask.color != TaskColor.blue &&
+            freshTask.rootId != null &&
+            freshTask.rootId!.isNotEmpty) {
+          final others = await _isar.tasks
+              .filter()
+              .rootIdEqualTo(freshTask.rootId)
+              .statusEqualTo(TaskStatus.completed)
+              .findAll();
+          hasOtherCompletedSameRoot = others.any((o) => o.id != freshTask.id);
+        }
+        if (earnedXp > 0 && !hasOtherCompletedSameRoot) {
           await _xp.applyXpInTxn(
             -earnedXp,
             'Task deletada (${freshTask.color.name})',
@@ -1106,7 +1118,6 @@ class RoutineService {
     required DateTime now,
   }) async {
     final syncedIds = <int>[primary.id];
-    final historicalIds = await _getHistoricalOnlyTaskIdsInTxn();
     final toSync = <Task>[];
 
     // 1. Se for cópia de FDS, sincronizar a origem no backlog (marcando archivedAt ao concluir)
@@ -1150,6 +1161,11 @@ class RoutineService {
         }
       }
     }
+
+    // Fast-path: evita carregar todo o histórico de rotinas quando não há cópias vinculadas
+    if (toSync.isEmpty) return syncedIds;
+
+    final historicalIds = await _getHistoricalOnlyTaskIdsInTxn();
 
     for (final other in toSync) {
       // BUG-02a: nunca reescreve snapshots pertencentes exclusivamente a dias passados
@@ -1415,7 +1431,10 @@ class RoutineService {
           habit.isActive = false;
           habit.recurrenceEndDate = _clock();
           habit.updatedAt = _clock();
-          await _isar.writeTxn(() => _isar.blueHabits.put(habit));
+          await _isar.writeTxn(() async {
+            await _isar.blueHabits.put(habit);
+            await CalendarSyncDelegate.markDeletedByHabitIdInTxn(_isar, habitId, _clock());
+          });
         }
       }
       task.habitId = null;
@@ -1457,7 +1476,10 @@ class RoutineService {
         habit.isActive = false;
         habit.recurrenceEndDate = DateTime(now.year, now.month, now.day);
         habit.updatedAt = now;
-        await _isar.writeTxn(() => _isar.blueHabits.put(habit));
+        await _isar.writeTxn(() async {
+          await _isar.blueHabits.put(habit);
+          await CalendarSyncDelegate.markDeletedByHabitIdInTxn(_isar, oldHabitId, now);
+        });
       }
     }
     task.habitId = null;
@@ -2397,6 +2419,15 @@ class RoutineService {
         if (earned > 0) {
           await _xp.applyXpInTxn(-earned, 'Tarefa concluída movida para Fim de Semana');
         }
+        // Resetar progresso das subtarefas/mini-tasks cujo XP acabou de ser estornado
+        for (final sub in task.subtasks) {
+          sub.isCompleted = false;
+          sub.completedAt = null;
+          for (final mini in sub.miniTasks) {
+            mini.isCompleted = false;
+            mini.completedAt = null;
+          }
+        }
       }
 
       task.isWeekendTask = true;
@@ -2432,7 +2463,16 @@ class RoutineService {
       if (task != null) {
         imageToDelete = task.imageFileName;
         final earned = calculateEarnedXp(task);
-        if (earned > 0) {
+        bool hasOtherCompletedSameRoot = false;
+        if (earned > 0 && task.rootId != null && task.rootId!.isNotEmpty) {
+          final others = await _isar.tasks
+              .filter()
+              .rootIdEqualTo(task.rootId)
+              .statusEqualTo(TaskStatus.completed)
+              .findAll();
+          hasOtherCompletedSameRoot = others.any((o) => o.id != task.id);
+        }
+        if (earned > 0 && !hasOtherCompletedSameRoot) {
           await _xp.applyXpInTxn(-earned, 'Tarefa de Fim de Semana deletada');
         }
         final parentDay = await _isar.routineDays
@@ -2558,6 +2598,7 @@ class RoutineService {
         task.status = TaskStatus.active;
         task.version++;
         await _isar.tasks.put(task);
+        await CalendarSyncDelegate.markTaskModifiedInTxn(_isar, task, _clock());
       });
       for (final id in alarmsToCancel) {
         await AlarmService.cancelAllForTask(id);
@@ -2614,6 +2655,7 @@ class RoutineService {
       task.sortOrder = maxSort + 1;
       task.version++;
       await _isar.tasks.put(task);
+      await CalendarSyncDelegate.markTaskModifiedInTxn(_isar, task, _clock());
       targetDay.tasks.add(task);
       await targetDay.tasks.save();
     });

@@ -215,11 +215,18 @@ Future<bool> _handleNotificationActionImpl({
       } else if (actionId == 'action_snooze_task') {
         final habit = await isar.blueHabits.filter().habitIdEqualTo(habitId).findFirst();
         if (habit != null) {
+          final snoozeAt = (clock ?? DateTime.now)().add(Duration(minutes: snoozeMinutes));
+          final effectiveSnoozeSound = QuietHoursHelper.effectiveSound(
+            profile: profile,
+            at: snoozeAt,
+            isCritical: habit.alarmFullScreen,
+            baseSoundEnabled: soundEnabled,
+          );
           await AlarmService.scheduleHabitSnooze(
             habitId: habitId,
             text: habit.text,
             minutes: snoozeMinutes,
-            soundEnabled: soundEnabled,
+            soundEnabled: effectiveSnoozeSound,
             fullScreen: habit.alarmFullScreen,
           );
           return true;
@@ -240,10 +247,17 @@ Future<bool> _handleNotificationActionImpl({
       } else {
         await AlarmService.cancelAlarmSlotsOnly(task.id);
       }
+      final snoozeAt = (clock ?? DateTime.now)().add(Duration(minutes: snoozeMinutes));
+      final effectiveSnoozeSound = QuietHoursHelper.effectiveSound(
+        profile: profile,
+        at: snoozeAt,
+        isCritical: task.color == TaskColor.red || task.alarmFullScreen,
+        baseSoundEnabled: soundEnabled,
+      );
       await AlarmService.scheduleSnooze(
         task,
         snoozeMinutes,
-        soundEnabled: soundEnabled,
+        soundEnabled: effectiveSnoozeSound,
         payload: isRedNotice ? 'complete_task_${task.id}' : payload,
       );
       return true;
@@ -289,16 +303,18 @@ void callbackDispatcher() {
 
       final profile = await isar.userProfiles.get(1);
 
-      // Só sincroniza agenda e reconcilia em background se a UI principal não estiver viva,
-      // reduzindo contenção entre isolates (além dos lockfiles dedicados).
-      if (IsolateNameServer.lookupPortByName(kNotificationRefreshPortName) == null) {
-        try {
-          await AlarmService.initialize();
-          await CalendarSyncDelegate.sync(isar);
+      // Sincroniza agenda e reconcilia alarmes em background protegidos pelos
+      // lockfiles cross-isolate (funciona mesmo quando o app está minimizado em recentes).
+      try {
+        await AlarmService.initialize();
+        final syncReport = await CalendarSyncDelegate.sync(isar);
+        if (syncReport.hasAnyChange) {
+          notifyMainIsolateDataChanged();
+        } else {
           await AlarmReconciler.reconcile(isar);
-        } catch (e) {
-          debugPrint('Background CalendarSync/AlarmReconciler warning: $e');
         }
+      } catch (e) {
+        debugPrint('Background CalendarSync/AlarmReconciler warning: $e');
       }
 
       // N-15: tratar weekly_summary_task ANTES do early-return de !notifEnabled
@@ -546,21 +562,21 @@ class NotificationService {
     final wasAlreadyInitialized = _initialized;
     if (!wasAlreadyInitialized) {
       await initializeForBackground();
-      Workmanager().initialize(callbackDispatcher);
+      await Workmanager().initialize(callbackDispatcher);
     }
 
     final isar = IsarService.instance;
     final profile = await isar.userProfiles.get(1);
     final hours = profile?.notificationFrequencyHours ?? 6;
 
-    updatePeriodicChecks(hours);
+    await updatePeriodicChecks(hours);
     if (!wasAlreadyInitialized) {
-      _scheduleWeeklySummaryTask();
+      await _scheduleWeeklySummaryTask();
     }
   }
   
-  void updatePeriodicChecks(int hours) {
-    Workmanager().registerPeriodicTask(
+  Future<void> updatePeriodicChecks(int hours) async {
+    await Workmanager().registerPeriodicTask(
       "tasktasker_daily_checks",
       "check_routines_and_notify",
       frequency: Duration(hours: hours),
@@ -572,11 +588,11 @@ class NotificationService {
     );
   }
 
-  void _scheduleWeeklySummaryTask() {
+  Future<void> _scheduleWeeklySummaryTask() async {
     final now = DateTime.now();
     final delay = calculateDelayUntilNextMonday9AM(now);
     // N-15: ExistingWorkPolicy.replace garante agenda sempre alinhada à próxima segunda 9h
-    Workmanager().registerOneOffTask(
+    await Workmanager().registerOneOffTask(
       "tasktasker_weekly_summary_task",
       "weekly_summary_task",
       initialDelay: delay,

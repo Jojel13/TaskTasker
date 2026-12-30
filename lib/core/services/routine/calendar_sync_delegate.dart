@@ -145,6 +145,17 @@ class CalendarSyncDelegate {
     }
   }
 
+  static Future<void> markTaskModifiedInTxn(
+    Isar isar,
+    Task task,
+    DateTime now,
+  ) async {
+    await markModifiedByRootIdInTxn(isar, task.rootId, now);
+    if (task.habitId != null && task.habitId!.isNotEmpty) {
+      await markModifiedByHabitIdInTxn(isar, task.habitId, now);
+    }
+  }
+
   static Future<void> markModifiedByHabitIdInTxn(
     Isar isar,
     String? habitId,
@@ -481,6 +492,12 @@ class CalendarSyncDelegate {
     final newKeys = <String>[...materializedResult.materializedKeys];
 
     for (final raw in rawEvents) {
+      // Exceções individuais de séries recorrentes (ORIGINAL_SYNC_ID) são ignoradas
+      // para não duplicarem hábitos azuis já representados pela série mestre.
+      if (raw.originalSyncId != null && raw.originalSyncId!.trim().isNotEmpty) {
+        skippedUnchanged++;
+        continue;
+      }
       final parsed = CalendarEventParser.parse(
         raw,
         referenceToday: today,
@@ -921,6 +938,10 @@ class CalendarSyncDelegate {
           ..isWeekendTask = true
           ..scheduledDate = hasFutureOrRedDate ? parsed.eventDate : null
           ..dueDate = hasFutureOrRedDate ? parsed.eventDate : null
+          ..alarmTime = parsed.alarmTime
+          ..alarmRepeat = parsed.alarmRepeat
+          ..alarmFullScreen = parsed.alarmFullScreen
+          ..alarmIndependent = parsed.alarmIndependent || effectiveColor == TaskColor.red
           ..subtasks = subs
           ..hasSubtasks = subs.isNotEmpty;
         await isar.tasks.put(origin);
@@ -1047,7 +1068,29 @@ class CalendarSyncDelegate {
         return true;
       }
 
-      // Foi antecipada para hoje ou convertida para amarela/vermelha!
+      // Foi antecipada para hoje ou convertida para amarela/vermelha/azul!
+      if (parsed.color == TaskColor.blue &&
+          parsed.destination == CalendarImportDestination.routineDivision) {
+        final habitId = await _insertBlueHabitAndTodayIfEligible(
+          isar: isar,
+          routineService: routineService,
+          parsed: parsed,
+          today: today,
+          now: now,
+        );
+        await isar.writeTxn(() async {
+          record.calendarId = calendarId;
+          record.contentFingerprint = parsed.contentFingerprint;
+          record.linkedHabitId = habitId;
+          record.linkedRootId = null;
+          record.deferredUntilDate = null;
+          record.deferredPayloadJson = null;
+          record.updatedAt = now;
+          await isar.calendarImportRecords.put(record);
+        });
+        return true;
+      }
+
       final rootId = await _insertSingleTaskIntoDestination(
         isar: isar,
         routineService: routineService,

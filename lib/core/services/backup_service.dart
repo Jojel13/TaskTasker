@@ -76,6 +76,9 @@ class BackupService {
   static const String completeBackupFormat = 'tasktasker.backup.zip';
   static const int completeBackupFormatVersion = 1;
   static const String _attachmentsPrefix = 'attachments/';
+  static const int _maxBackupJsonBytes = 25 * 1024 * 1024;
+  static const int _maxAttachmentBytes = 10 * 1024 * 1024;
+  static const int _maxTotalUncompressedBytes = 100 * 1024 * 1024;
 
   final Isar isar;
   BackupService(this.isar);
@@ -366,13 +369,20 @@ class BackupService {
   }
 
   UserProfile _userProfileFromJson(Map<String, dynamic> json) {
+    int clampInt(Object? raw, int fallback, int min, int max) {
+      final v = (raw as num?)?.toInt() ?? fallback;
+      if (v < min) return min;
+      if (v > max) return max;
+      return v;
+    }
+
     return UserProfile()
-      ..id = (json['id'] as num?)?.toInt() ?? 1
+      ..id = 1
       ..routineName = json['routineName'] as String? ?? 'Minha Rotina'
-      ..totalXP = (json['totalXP'] as num?)?.toInt() ?? 0
-      ..currentLevel = (json['currentLevel'] as num?)?.toInt() ?? 1
-      ..streakDays = (json['streakDays'] as num?)?.toInt() ?? 0
-      ..streakRecord = (json['streakRecord'] as num?)?.toInt() ?? 0
+      ..totalXP = clampInt(json['totalXP'], 0, 0, 100000000)
+      ..currentLevel = clampInt(json['currentLevel'], 1, 1, 10000)
+      ..streakDays = clampInt(json['streakDays'], 0, 0, 100000)
+      ..streakRecord = clampInt(json['streakRecord'], 0, 0, 100000)
       ..lastOpenedDate = json['lastOpenedDate'] != null ? DateTime.parse(json['lastOpenedDate'] as String) : null
       ..lastRoutineDate = json['lastRoutineDate'] != null ? DateTime.parse(json['lastRoutineDate'] as String) : null
       ..lastWeekendInjection = json['lastWeekendInjection'] != null ? DateTime.parse(json['lastWeekendInjection'] as String) : null
@@ -380,30 +390,33 @@ class BackupService {
       ..divisionAfternoonName = json['divisionAfternoonName'] as String? ?? 'Tarde'
       ..divisionNightName = json['divisionNightName'] as String? ?? 'Noite'
       ..divisionTomorrowName = json['divisionTomorrowName'] as String? ?? 'Para Amanhã'
-      ..notifMorningOffsetMin = (json['notifMorningOffsetMin'] as num?)?.toInt() ?? 0
-      ..notifAfternoonOffsetMin = (json['notifAfternoonOffsetMin'] as num?)?.toInt() ?? 0
-      ..notifNightOffsetMin = (json['notifNightOffsetMin'] as num?)?.toInt() ?? 0
-      ..notificationFrequencyHours = (json['notificationFrequencyHours'] as num?)?.toInt() ?? 6
+      ..notifMorningOffsetMin = clampInt(json['notifMorningOffsetMin'], 0, -120, 120)
+      ..notifAfternoonOffsetMin = clampInt(json['notifAfternoonOffsetMin'], 0, -120, 120)
+      ..notifNightOffsetMin = clampInt(json['notifNightOffsetMin'], 0, -120, 120)
+      ..notificationFrequencyHours = clampInt(json['notificationFrequencyHours'], 6, 1, 24)
       ..appTheme = _enumByNameSafe(AppThemeType.values, json['appTheme'], AppThemeType.cyberpunkDark)
       ..notifEnabled = json['notifEnabled'] as bool? ?? true
       ..alarmSoundEnabled = json['alarmSoundEnabled'] as bool? ?? true
       ..brightnessOverride = json['brightnessOverride'] as bool? ?? false
       ..useBrightnessOverride = json['useBrightnessOverride'] as bool? ?? false
       ..planningReminderEnabled = json['planningReminderEnabled'] as bool? ?? true
-      ..planningReminderHour = (json['planningReminderHour'] as num?)?.toInt() ?? 8
-      ..planningReminderMinute = (json['planningReminderMinute'] as num?)?.toInt() ?? 0
-      ..planningReminderDays = (json['planningReminderDays'] as List?)?.cast<int>() ?? [1, 2, 3, 4, 5, 6, 7]
+      ..planningReminderHour = clampInt(json['planningReminderHour'], 8, 0, 23)
+      ..planningReminderMinute = clampInt(json['planningReminderMinute'], 0, 0, 59)
+      ..planningReminderDays = ((json['planningReminderDays'] as List?)?.cast<int>() ?? [1, 2, 3, 4, 5, 6, 7])
+          .where((d) => d >= 1 && d <= 7)
+          .toSet()
+          .toList()
       ..planningReminderSound = json['planningReminderSound'] as bool? ?? true
       ..eveningReviewEnabled = json['eveningReviewEnabled'] as bool? ?? false
-      ..eveningReviewHour = (json['eveningReviewHour'] as num?)?.toInt() ?? 21
-      ..eveningReviewMinute = (json['eveningReviewMinute'] as num?)?.toInt() ?? 0
+      ..eveningReviewHour = clampInt(json['eveningReviewHour'], 21, 0, 23)
+      ..eveningReviewMinute = clampInt(json['eveningReviewMinute'], 0, 0, 59)
       ..quietHoursEnabled = json['quietHoursEnabled'] as bool? ?? false
-      ..quietHoursStartHour = (json['quietHoursStartHour'] as num?)?.toInt() ?? 22
-      ..quietHoursEndHour = (json['quietHoursEndHour'] as num?)?.toInt() ?? 7
-      ..defaultSnoozeMinutes = (json['defaultSnoozeMinutes'] as num?)?.toInt() ?? 15
-      ..mascotMotionModeIndex = (json['mascotMotionModeIndex'] as num?)?.toInt() ?? 0
+      ..quietHoursStartHour = clampInt(json['quietHoursStartHour'], 22, 0, 23)
+      ..quietHoursEndHour = clampInt(json['quietHoursEndHour'], 7, 0, 23)
+      ..defaultSnoozeMinutes = clampInt(json['defaultSnoozeMinutes'], 15, 1, 120)
+      ..mascotMotionModeIndex = clampInt(json['mascotMotionModeIndex'], 0, 0, 2)
       ..mascotTouchEnabled = json['mascotTouchEnabled'] as bool? ?? true
-      ..mascotSpontaneityIndex = (json['mascotSpontaneityIndex'] as num?)?.toInt() ?? 1
+      ..mascotSpontaneityIndex = clampInt(json['mascotSpontaneityIndex'], 1, 0, 2)
       ..calendarBridgeEnabled = json['calendarBridgeEnabled'] as bool? ?? false
       ..linkedCalendarId = json['linkedCalendarId'] as String?
       ..linkedCalendarName = json['linkedCalendarName'] as String?
@@ -413,7 +426,7 @@ class BackupService {
       ..lastCalendarSyncAt = json['lastCalendarSyncAt'] != null
           ? DateTime.parse(json['lastCalendarSyncAt'] as String)
           : null
-      ..schemaVersion = (json['schemaVersion'] as num?)?.toInt() ?? 1;
+      ..schemaVersion = clampInt(json['schemaVersion'], 1, 1, 100);
   }
 
   XPEvent _xpEventFromJson(Map<String, dynamic> json) {
@@ -880,6 +893,7 @@ class BackupService {
     ArchiveFile? dataEntry;
     final attachmentEntries = <String, ArchiveFile>{};
 
+    int totalDeclaredBytes = 0;
     for (final entry in archive.files) {
       if (!entry.isFile) continue;
       final normalized = entry.name.replaceAll('\\', '/');
@@ -888,11 +902,21 @@ class BackupService {
           normalized.contains(':')) {
         throw FormatException('Caminho inseguro detectado no ZIP: ${entry.name}');
       }
+      totalDeclaredBytes += entry.size;
+      if (totalDeclaredBytes > _maxTotalUncompressedBytes) {
+        throw const FormatException('Backup ZIP excede o limite seguro de tamanho descomprimido.');
+      }
       if (normalized == 'manifest.json') {
         manifestEntry = entry;
       } else if (normalized == 'backup.json') {
+        if (entry.size > _maxBackupJsonBytes) {
+          throw const FormatException('Arquivo backup.json excede o limite seguro (25 MB).');
+        }
         dataEntry = entry;
       } else if (normalized.startsWith(_attachmentsPrefix)) {
+        if (entry.size > _maxAttachmentBytes) {
+          throw FormatException('Anexo excede o limite seguro (10 MB): ${entry.name}');
+        }
         final fileName = normalized.substring(_attachmentsPrefix.length);
         if (!ImageService.isSafeFileName(fileName)) {
           throw FormatException('Nome de anexo inválido no ZIP: ${entry.name}');

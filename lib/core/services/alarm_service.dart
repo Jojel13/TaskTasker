@@ -229,33 +229,35 @@ class AlarmService {
 
     final alarmAt = task.alarmTime!;
     final now = clock();
-    if (!alarmAt.isAfter(now)) return;
-
     final isCritical = task.color == TaskColor.red || task.alarmFullScreen;
-    final primarySound = profile != null
-        ? QuietHoursHelper.effectiveSound(
-            profile: profile,
-            at: alarmAt,
-            isCritical: isCritical,
-            baseSoundEnabled: soundEnabled,
-          )
-        : soundEnabled;
 
-    final tz.TZDateTime tzAlarm = _toLocalTz(alarmAt);
+    if (alarmAt.isAfter(now)) {
+      final primarySound = profile != null
+          ? QuietHoursHelper.effectiveSound(
+              profile: profile,
+              at: alarmAt,
+              isCritical: isCritical,
+              baseSoundEnabled: soundEnabled,
+            )
+          : soundEnabled;
 
-    await _zonedScheduleSafe(
-      id: _notifId(task.id, 0),
-      title: '⏰ ${task.text}',
-      body: _body(task, 1),
-      scheduledDate: tzAlarm,
-      notificationDetails: _details(task, 1, soundEnabled: primarySound),
-      payload: 'complete_task_${task.id}',
-      preferAlarmClock: task.alarmFullScreen,
-    );
+      final tz.TZDateTime tzAlarm = _toLocalTz(alarmAt);
+
+      await _zonedScheduleSafe(
+        id: _notifId(task.id, 0),
+        title: '⏰ ${task.text}',
+        body: _body(task, 1),
+        scheduledDate: tzAlarm,
+        notificationDetails: _details(task, 1, soundEnabled: primarySound),
+        payload: 'complete_task_${task.id}',
+        preferAlarmClock: task.alarmFullScreen,
+      );
+    }
 
     if (task.alarmRepeat) {
       for (int i = 1; i <= 2; i++) {
         final shotAt = alarmAt.add(Duration(minutes: 5 * i));
+        if (!shotAt.isAfter(now)) continue;
         final shotSound = profile != null
             ? QuietHoursHelper.effectiveSound(
                 profile: profile,
@@ -263,7 +265,7 @@ class AlarmService {
                 isCritical: isCritical,
                 baseSoundEnabled: soundEnabled,
               )
-            : primarySound;
+            : soundEnabled;
         await _zonedScheduleSafe(
           id: _notifId(task.id, i),
           title: '⏰ ${task.text} (${i + 1}/3)',
@@ -917,11 +919,6 @@ class AlarmService {
 
   static NotificationDetails _redTaskDetails(Task task, {bool soundEnabled = true}) {
     final Int64List vibrationPattern = Int64List.fromList([0, 800, 300, 800, 300, 800]);
-    final now = clock();
-    final isToday = task.scheduledDate != null &&
-        task.scheduledDate!.year == now.year &&
-        task.scheduledDate!.month == now.month &&
-        task.scheduledDate!.day == now.day;
     final dateFormatted = task.scheduledDate != null
         ? '${task.scheduledDate!.day.toString().padLeft(2, '0')}/${task.scheduledDate!.month.toString().padLeft(2, '0')}/${task.scheduledDate!.year}'
         : '';
@@ -951,7 +948,7 @@ class AlarmService {
       playSound: soundEnabled,
       silent: !soundEnabled,
       styleInformation: bigTextStyleInfo,
-      ongoing: isToday,
+      ongoing: true,
       category: AndroidNotificationCategory.reminder,
       actions: const <AndroidNotificationAction>[
         AndroidNotificationAction(

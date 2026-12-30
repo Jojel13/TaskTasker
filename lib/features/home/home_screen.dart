@@ -636,7 +636,9 @@ class _QuickCaptureInboxBarState extends ConsumerState<_QuickCaptureInboxBar> {
                       InkWell(
                         onTap: () async {
                           await ref.read(routineServiceProvider).completeTask(item.id);
-                          invalidateAllCoreDataProviders(ref.invalidate);
+                          if (!mounted) return;
+                          ref.invalidate(routineDaysProvider);
+                          ref.invalidate(heatmapProvider);
                         },
                         child: Icon(Icons.radio_button_unchecked_rounded, size: 18, color: theme.textSecondary),
                       ),
@@ -659,7 +661,8 @@ class _QuickCaptureInboxBarState extends ConsumerState<_QuickCaptureInboxBar> {
                           await ref
                               .read(routineServiceProvider)
                               .moveInboxTaskToToday(item.id, DivisionType.morning);
-                          invalidateAllCoreDataProviders(ref.invalidate);
+                          if (!mounted) return;
+                          ref.invalidate(routineDaysProvider);
                         },
                         child: Text('Hoje', style: TextStyle(color: theme.primary, fontSize: 11)),
                       ),
@@ -671,7 +674,8 @@ class _QuickCaptureInboxBarState extends ConsumerState<_QuickCaptureInboxBar> {
                         ),
                         onPressed: () async {
                           await ref.read(routineServiceProvider).moveToWeekendBacklog(item.id);
-                          invalidateAllCoreDataProviders(ref.invalidate);
+                          if (!mounted) return;
+                          ref.invalidate(routineDaysProvider);
                         },
                         child: Text('FDS', style: TextStyle(color: theme.secondary, fontSize: 11)),
                       ),

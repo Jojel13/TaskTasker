@@ -15,7 +15,6 @@ import '../../shared/models/user_profile.dart';
 import '../../shared/models/task.dart';
 import '../../shared/models/enums.dart';
 import '../../shared/models/xp_event.dart';
-import '../../shared/mascot/mascot_state_controller.dart';
 import '../theme/theme_config.dart';
 
 // ── Boot Initialization State (Ciclo 1.2) ────────────────────────────────────
@@ -139,17 +138,20 @@ final userProfileProvider = StreamProvider<UserProfile?>((ref) {
 });
 
 final currentThemeProvider = Provider<AppThemeData>((ref) {
-  final profileAsync = ref.watch(userProfileProvider);
-  final profile = profileAsync.valueOrNull;
-  final themeType = profile?.appTheme ?? AppThemeType.cyberpunkDark;
-  var theme = AppThemeData.fromType(themeType);
-  
-  if (profile != null && profile.useBrightnessOverride) {
-    if (profile.brightnessOverride) {
-      theme = theme.toDark();
-    } else {
-      theme = theme.toLight();
-    }
+  final themeTuple = ref.watch(
+    userProfileProvider.select((async) {
+      final p = async.valueOrNull;
+      return (
+        p?.appTheme ?? AppThemeType.cyberpunkDark,
+        p?.useBrightnessOverride ?? false,
+        p?.brightnessOverride ?? false,
+      );
+    }),
+  );
+  var theme = AppThemeData.fromType(themeTuple.$1);
+
+  if (themeTuple.$2) {
+    theme = themeTuple.$3 ? theme.toDark() : theme.toLight();
   }
   return theme;
 });
@@ -204,6 +206,7 @@ final radarProvider = StreamProvider<List<RadarTaskInfo>>((ref) {
       final latestRoutineTaskIds = <Id>{};
       final supersededRoutineTaskIds = <Id>{};
       for (final r in routines) {
+        if (myVersion != queryVersion || controller.isClosed) return;
         final isSuperseded = latestRoutineId != null && r.id != latestRoutineId;
         await r.days.load();
         for (final day in r.days) {
@@ -340,13 +343,20 @@ final radarProvider = StreamProvider<List<RadarTaskInfo>>((ref) {
     }
   }
 
-  final subTasks = isar.tasks.watchLazy().listen((_) => runQuery());
-  final subRoutines = isar.routines.watchLazy().listen((_) => runQuery());
+  Timer? debounce;
+  void scheduleQuery() {
+    debounce?.cancel();
+    debounce = Timer(const Duration(milliseconds: 120), runQuery);
+  }
+
+  final subTasks = isar.tasks.watchLazy().listen((_) => scheduleQuery());
+  final subRoutines = isar.routines.watchLazy().listen((_) => scheduleQuery());
 
   // Gatilho inicial
   runQuery();
 
   ref.onDispose(() {
+    debounce?.cancel();
     subTasks.cancel();
     subRoutines.cancel();
     controller.close();
@@ -477,7 +487,6 @@ void invalidateAllCoreDataProviders(void Function(ProviderOrFamily) invalidate) 
   invalidate(inboxTasksProvider);
   invalidate(heatmapProvider);
   invalidate(recentXpEventsProvider);
-  invalidate(levelUpCelebrationGuardProvider);
 }
 
 

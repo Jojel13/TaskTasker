@@ -343,7 +343,7 @@ class _AlarmRingingScreenState extends ConsumerState<AlarmRingingScreen> with Si
                                 const Icon(Icons.snooze_rounded, size: 18),
                                 const SizedBox(width: 6),
                                 Text(
-                                  'Soneca 5m',
+                                  'Soneca ${ref.watch(userProfileProvider).valueOrNull?.defaultSnoozeMinutes ?? 15}m',
                                   style: theme.fontStyleBase(const TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 14,

@@ -26,3 +26,6 @@
 
 # Isar native JNI bindings
 -keep class dev.isar.** { *; }
+
+# Optional Flutter Play Store deferred components (não usados em APK standalone)
+-dontwarn com.google.android.play.core.**

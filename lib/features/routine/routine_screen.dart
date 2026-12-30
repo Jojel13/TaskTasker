@@ -11,6 +11,7 @@ import '../../core/services/alarm_reconciler.dart';
 import '../../core/services/calendar/calendar_ui_helper.dart';
 import '../../core/theme/theme_config.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../shared/mascot/mascot_state_controller.dart';
 import '../../shared/models/enums.dart';
 import '../../shared/models/routine.dart';
 import '../../shared/models/routine_day.dart';
@@ -49,6 +50,9 @@ class _RoutineScreenState extends ConsumerState<RoutineScreen> {
             .read(routineServiceProvider)
             .setRoutineLifecycle(widget.routine.id, RoutineLifecycleState.started);
         widget.routine.lifecycleState = RoutineLifecycleState.started;
+        if (mounted) {
+          ref.read(mascotStateMachineProvider.notifier).notifyRoutineStarted();
+        }
         await AlarmReconciler.reconcile(ref.read(isarProvider));
       });
     }

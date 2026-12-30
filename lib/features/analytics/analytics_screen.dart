@@ -253,7 +253,7 @@ class AnalyticsScreen extends ConsumerWidget {
             show: false,
           ),
           minX: 0,
-          maxX: (sortedStats.length - 1).toDouble(),
+          maxX: sortedStats.length > 1 ? (sortedStats.length - 1).toDouble() : 1.0,
           minY: 0,
           maxY: 100,
           lineBarsData: [

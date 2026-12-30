@@ -272,7 +272,9 @@ class _MainWrapperState extends ConsumerState<MainWrapper> with WidgetsBindingOb
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 300),
               child: _currentIndex == 0
-                  ? const ParticlesBackground(intensive: false)
+                  ? const RepaintBoundary(
+                      child: ParticlesBackground(intensive: false),
+                    )
                   : const SizedBox.shrink(),
             ),
           ),

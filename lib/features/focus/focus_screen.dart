@@ -164,14 +164,8 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
                 // N-10: conclusão idempotente (nunca reabre tarefa já concluída)
                 await routineService.completeTask(widget.task.id);
                 // Invalidar providers para sincronizar imediatamente tela de rotina, radar, XP e progresso
-                ref.invalidate(radarProvider);
-                ref.invalidate(allRoutinesProvider);
-                ref.invalidate(todayRoutineProvider);
-                ref.invalidate(userProfileProvider);
-                final routines = await routineService.allRoutines();
-                for (final r in routines) {
-                  ref.invalidate(routineDaysProvider(r.id));
-                }
+                ref.invalidate(routineDaysProvider);
+                ref.invalidate(heatmapProvider);
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
@@ -246,13 +240,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
         ),
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new_rounded, color: theme.primary, size: 20),
-          onPressed: () {
-            if (_isRunning) {
-              _showExitConfirmation(theme);
-            } else {
-              Navigator.pop(context);
-            }
-          },
+          onPressed: () => Navigator.maybePop(context),
         ),
       ),
       body: SafeArea(
@@ -491,36 +479,6 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
           fontWeight: FontWeight.bold,
           fontSize: 14,
         )),
-      ),
-    );
-  }
-
-  void _showExitConfirmation(AppThemeData theme) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: theme.surface,
-        title: Text(
-          'Abandonar Sessão?',
-          style: theme.fontStyleBase(TextStyle(color: theme.taskRed, fontWeight: FontWeight.bold)),
-        ),
-        content: Text(
-          'Se você sair agora, o progresso da sessão atual será perdido.',
-          style: theme.fontStyleBase(TextStyle(color: theme.textPrimary)),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text('Continuar Foco', style: theme.fontStyleBase(TextStyle(color: theme.textSecondary))),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx); // Close dialog
-              Navigator.pop(context); // Exit FocusScreen
-            },
-            child: Text('Sair', style: theme.fontStyleBase(TextStyle(color: theme.taskRed, fontWeight: FontWeight.bold))),
-          ),
-        ],
       ),
     );
   }

@@ -383,11 +383,14 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
   void notifyXpEvent({required int amount, required String description}) {
     if (amount <= 0) return;
     final desc = description.toLowerCase();
-    final isRoutine100 = desc.contains('100%') ||
-        desc.contains('rotina') ||
-        desc.contains('bônus') ||
-        desc.contains('bonus') ||
-        desc.contains('streak');
+    // Remove o título livre da tarefa entre parênteses (ex.: "Sessão de foco concluída (Revisar rotina)")
+    // para evitar falso positivo de "Rotina 100%" quando o título contém a palavra "rotina" ou "bônus".
+    final descPrefix = desc.contains('(') ? desc.substring(0, desc.indexOf('(')) : desc;
+    final isRoutine100 = descPrefix.contains('100%') ||
+        descPrefix.contains('rotina') ||
+        descPrefix.contains('bônus') ||
+        descPrefix.contains('bonus') ||
+        descPrefix.contains('streak');
     final isHabit = desc.contains('(blue)') ||
         desc.contains('hábito') ||
         desc.contains('habito');
@@ -440,7 +443,6 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
     // Spam protection: if tapped within 450ms, ignore duplicate rapid bursts
     if ((_clockMs - _lastTapAtMs) < 450) return;
     _lastTapAtMs = _clockMs;
-    _tapComboCount++;
 
     final options = <String>[
       if (_has('f03_tap_react')) 'f03_tap_react',
@@ -453,13 +455,17 @@ class MascotStateMachine extends StateNotifier<MascotPlaybackState> {
       triggerPet();
       return;
     }
-    final chosen = options[(_tapComboCount - 1) % options.length];
+    final nextIndex = _tapComboCount % options.length;
+    final chosen = options[nextIndex];
     final particle = chosen == 'f02_wave' || chosen == 'b02_jump_small'
         ? _spawnParticles('pixel_star', count: 2)
         : const <MascotParticleItem>[];
 
-    state = state.copyWith(interactionCount: state.interactionCount + 1);
-    requestState(chosen, particles: particle);
+    final accepted = requestState(chosen, forceRestart: true, particles: particle);
+    if (accepted) {
+      _tapComboCount++;
+      state = state.copyWith(interactionCount: state.interactionCount + 1);
+    }
   }
 
   /// Affectionate petting (long-press, swipe-pet, or legacy direct tap).

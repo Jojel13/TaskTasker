@@ -36,7 +36,7 @@ class DailyReviewSheet extends ConsumerWidget {
       builder: (context, scrollCtrl) {
         return Container(
           decoration: BoxDecoration(
-            color: theme.surface,
+            color: theme.modalSurface,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             border: Border(top: BorderSide(color: theme.primary.withValues(alpha: 0.5), width: 1.5)),
           ),

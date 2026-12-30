@@ -11,6 +11,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'widgets/daily_review_sheet.dart';
 import 'widgets/routine_card.dart';
 import '../routine/routine_screen.dart';
+import '../routine/task_tree_screen.dart';
 import 'settings_screen.dart';
 import '../dashboard/xp_dashboard_screen.dart';
 import '../analytics/analytics_screen.dart';
@@ -644,27 +645,37 @@ class _QuickCaptureInboxBarState extends ConsumerState<_QuickCaptureInboxBar> {
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(
-                          item.text,
-                          style: theme.fontStyleBase(TextStyle(color: theme.textPrimary, fontSize: 12)),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        child: InkWell(
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => TaskTreeScreen(task: item)),
+                          ),
+                          child: Text(
+                            item.text,
+                            style: theme.fontStyleBase(TextStyle(color: theme.textPrimary, fontSize: 12)),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ),
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          minimumSize: const Size(0, 26),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        onPressed: () async {
-                          await ref
-                              .read(routineServiceProvider)
-                              .moveInboxTaskToToday(item.id, DivisionType.morning);
+                      PopupMenuButton<DivisionType>(
+                        tooltip: 'Mover para divisão de hoje',
+                        color: theme.modalSurface,
+                        padding: EdgeInsets.zero,
+                        onSelected: (div) async {
+                          await ref.read(routineServiceProvider).moveInboxTaskToToday(item.id, div);
                           if (!mounted) return;
                           ref.invalidate(routineDaysProvider);
                         },
-                        child: Text('Hoje', style: TextStyle(color: theme.primary, fontSize: 11)),
+                        itemBuilder: (_) => const [
+                          PopupMenuItem(value: DivisionType.morning, child: Text('☀️ Manhã')),
+                          PopupMenuItem(value: DivisionType.afternoon, child: Text('🌤️ Tarde')),
+                          PopupMenuItem(value: DivisionType.night, child: Text('🌙 Noite')),
+                        ],
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                          child: Text('Hoje ▾', style: TextStyle(color: theme.primary, fontSize: 11, fontWeight: FontWeight.w600)),
+                        ),
                       ),
                       TextButton(
                         style: TextButton.styleFrom(
@@ -678,6 +689,16 @@ class _QuickCaptureInboxBarState extends ConsumerState<_QuickCaptureInboxBar> {
                           ref.invalidate(routineDaysProvider);
                         },
                         child: Text('FDS', style: TextStyle(color: theme.secondary, fontSize: 11)),
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.close_rounded, size: 15, color: theme.taskRed),
+                        tooltip: 'Excluir da Inbox',
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
+                        onPressed: () async {
+                          await ref.read(routineServiceProvider).deleteInboxTask(item.id);
+                        },
                       ),
                     ],
                   );

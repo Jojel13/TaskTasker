@@ -239,18 +239,19 @@ class _ParticlesBackgroundState extends ConsumerState<ParticlesBackground>
   @override
   Widget build(BuildContext context) {
     final theme = ref.watch(currentThemeProvider);
-    ref.watch(mascotReduceMotionProvider);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    ref.listen<bool>(mascotReduceMotionProvider, (_, _) {
       if (mounted) _syncPlayback();
     });
+    final monoFontFamily = GoogleFonts.shareTechMono().fontFamily;
     return CustomPaint(
       size: Size.infinite,
       painter: _ParticlesPainter(
-        particles: _particles, 
+        particles: _particles,
         theme: theme,
         intensive: widget.intensive,
         repaint: _controller,
         glyphCache: _glyphCache,
+        monoFontFamily: monoFontFamily,
       ),
     );
   }
@@ -287,14 +288,16 @@ class _ParticlesPainter extends CustomPainter {
   final AppThemeData theme;
   final bool intensive;
   final Map<String, ui.Paragraph> glyphCache;
+  final String? monoFontFamily;
 
   _ParticlesPainter({
-    required this.particles, 
+    required this.particles,
     required this.theme,
     required this.intensive,
-    required Listenable repaint,
+    required super.repaint,
     required this.glyphCache,
-  }) : super(repaint: repaint);
+    this.monoFontFamily,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -351,6 +354,12 @@ class _ParticlesPainter extends CustomPainter {
 
           var paragraph = glyphCache[cacheKey];
           if (paragraph == null) {
+            if (glyphCache.length >= 128) {
+              for (final old in glyphCache.values) {
+                old.dispose();
+              }
+              glyphCache.clear();
+            }
             final builder = ui.ParagraphBuilder(ui.ParagraphStyle(
               textDirection: TextDirection.ltr,
             ))
@@ -358,7 +367,7 @@ class _ParticlesPainter extends CustomPainter {
                 color: p.color.withValues(alpha: alpha),
                 fontSize: fontSize,
                 fontWeight: FontWeight.bold,
-                fontFamily: GoogleFonts.shareTechMono().fontFamily,
+                fontFamily: monoFontFamily,
               ))
               ..addText(char);
             paragraph = builder.build()

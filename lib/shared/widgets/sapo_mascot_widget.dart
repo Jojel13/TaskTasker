@@ -128,16 +128,13 @@ class _SapoMascotWidgetState extends ConsumerState<SapoMascotWidget>
           useTransition: widget.useTransitions,
         );
       } else {
-        if (widget.useTransitions && _localMachine != null) {
-          _localMachine!.setForcedBaseState(null, useTransition: true);
-        }
         _localMachine?.dispose();
         _localMachine = null;
         if (_bundle != null) {
           final global = ref.read(mascotStateMachineProvider.notifier);
           global.attachAtlas(_bundle!.atlas);
           if (widget.useTransitions && oldWidget.forcedState == 'focus') {
-            global.requestState('t04_focus_to_idle', forceRestart: false);
+            global.requestState('t04_focus_to_idle', forceRestart: true);
           }
         }
       }

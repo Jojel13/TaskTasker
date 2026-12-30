@@ -2529,6 +2529,25 @@ class RoutineService {
     return task;
   }
 
+  /// Exclui uma tarefa da Caixa de Entrada (Inbox), estornando XP se necessário
+  /// e gravando tombstone na ponte do Google Calendar.
+  Future<void> deleteInboxTask(int taskId) async {
+    await AlarmService.cancelAllForTask(taskId);
+    String? imageToDelete;
+    await _isar.writeTxn(() async {
+      final task = await _isar.tasks.get(taskId);
+      if (task == null) return;
+      imageToDelete = task.imageFileName;
+      final earned = calculateEarnedXp(task);
+      if (earned > 0) {
+        await _xp.applyXpInTxn(-earned, 'Tarefa da Inbox deletada');
+      }
+      await CalendarSyncDelegate.markDeletedByRootIdInTxn(_isar, task.rootId, _clock());
+      await _isar.tasks.delete(taskId);
+    });
+    await _deleteImageIfUnreferenced(imageToDelete);
+  }
+
   /// Move uma tarefa da Inbox para uma divisão da rotina de hoje sem criar duplicata.
   Future<void> moveInboxTaskToToday(int taskId, DivisionType division) async {
     final routine = await ensureTodayRoutinePrepared();

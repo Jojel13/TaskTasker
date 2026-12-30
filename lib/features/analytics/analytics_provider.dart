@@ -117,6 +117,7 @@ final analyticsProvider = FutureProvider.autoDispose<AnalyticsData>((ref) async 
 
   Map<DivisionType, DivisionStats> divisionStats = {};
   for (final type in DivisionType.values) {
+    if (type == DivisionType.tomorrow) continue;
     divisionStats[type] = DivisionStats(
       completed: divCompleted[type] ?? 0,
       total: divTotal[type] ?? 0,

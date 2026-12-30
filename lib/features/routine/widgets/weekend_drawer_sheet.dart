@@ -779,17 +779,22 @@ class _WeekendDrawerSheetState extends ConsumerState<WeekendDrawerSheet> {
                             await ref
                                 .read(routineServiceProvider)
                                 .toggleTask(t);
-                            invalidateAllCoreDataProviders(ref.invalidate);
+                            if (!mounted) return;
+                            ref.invalidate(routineDaysProvider);
+                            ref.invalidate(heatmapProvider);
                           },
                           onDelete: () async {
                             await ref
                                 .read(routineServiceProvider)
                                 .deleteWeekendTask(t.id);
-                            invalidateAllCoreDataProviders(ref.invalidate);
+                            if (!mounted) return;
+                            ref.invalidate(routineDaysProvider);
+                            ref.invalidate(heatmapProvider);
                           },
                           onEdit: () async {
                             await _WeekendEditSheet.show(context, t);
-                            invalidateAllCoreDataProviders(ref.invalidate);
+                            if (!mounted) return;
+                            ref.invalidate(routineDaysProvider);
                           },
                           onOpenTree: () async {
                             await Navigator.push(
@@ -798,7 +803,9 @@ class _WeekendDrawerSheetState extends ConsumerState<WeekendDrawerSheet> {
                                 builder: (_) => TaskTreeScreen(task: t),
                               ),
                             );
-                            invalidateAllCoreDataProviders(ref.invalidate);
+                            if (!mounted) return;
+                            ref.invalidate(routineDaysProvider);
+                            ref.invalidate(heatmapProvider);
                           },
                           onMoveOut: () => _showMoveOutSheet(t, theme),
                         ),
@@ -848,17 +855,22 @@ class _WeekendDrawerSheetState extends ConsumerState<WeekendDrawerSheet> {
                                 await ref
                                     .read(routineServiceProvider)
                                     .toggleTask(t);
-                                invalidateAllCoreDataProviders(ref.invalidate);
+                                if (!mounted) return;
+                                ref.invalidate(routineDaysProvider);
+                                ref.invalidate(heatmapProvider);
                               },
                               onDelete: () async {
                                 await ref
                                     .read(routineServiceProvider)
                                     .deleteWeekendTask(t.id);
-                                invalidateAllCoreDataProviders(ref.invalidate);
+                                if (!mounted) return;
+                                ref.invalidate(routineDaysProvider);
+                                ref.invalidate(heatmapProvider);
                               },
                               onEdit: () async {
                                 await _WeekendEditSheet.show(context, t);
-                                invalidateAllCoreDataProviders(ref.invalidate);
+                                if (!mounted) return;
+                                ref.invalidate(routineDaysProvider);
                               },
                               onOpenTree: () async {
                                 await Navigator.push(
@@ -867,7 +879,9 @@ class _WeekendDrawerSheetState extends ConsumerState<WeekendDrawerSheet> {
                                     builder: (_) => TaskTreeScreen(task: t),
                                   ),
                                 );
-                                invalidateAllCoreDataProviders(ref.invalidate);
+                                if (!mounted) return;
+                                ref.invalidate(routineDaysProvider);
+                                ref.invalidate(heatmapProvider);
                               },
                               onMoveOut: () => _showMoveOutSheet(t, theme),
                             ),

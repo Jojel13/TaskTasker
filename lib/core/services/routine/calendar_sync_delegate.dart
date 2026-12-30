@@ -851,7 +851,7 @@ class CalendarSyncDelegate {
               ..alarmTime = habitAlarm
               ..alarmRepeat = habit.alarmRepeat
               ..alarmFullScreen = habit.alarmFullScreen
-              ..alarmIndependent = habitAlarm != null
+              ..alarmIndependent = false
               ..subtasks = subs
               ..hasSubtasks = subs.isNotEmpty;
             await isar.tasks.put(occurrence);

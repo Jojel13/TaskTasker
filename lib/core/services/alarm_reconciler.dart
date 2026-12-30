@@ -250,7 +250,7 @@ class AlarmReconciler {
     if (todayRoutineStarted) {
       for (final t in allActiveTasks) {
         if (!todayRoutineTaskIds.contains(t.id)) continue;
-        if (t.color == TaskColor.red || t.alarmIndependent) continue;
+        if (t.color == TaskColor.red || (t.alarmIndependent && t.color != TaskColor.blue)) continue;
         if (!t.hasAlarm || !t.alarmTime!.isAfter(now)) continue;
 
         try {

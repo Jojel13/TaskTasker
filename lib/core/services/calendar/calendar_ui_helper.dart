@@ -16,13 +16,14 @@ Future<CalendarSyncReport> runCalendarSyncWithFeedback({
   required WidgetRef ref,
   bool manual = false,
 }) async {
-  if (ref.read(isCalendarSyncingProvider)) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  if (container.read(isCalendarSyncingProvider)) {
     return const CalendarSyncReport(throttled: true);
   }
 
-  ref.read(isCalendarSyncingProvider.notifier).state = true;
+  container.read(isCalendarSyncingProvider.notifier).state = true;
   try {
-    final isar = ref.read(isarProvider);
+    final isar = container.read(isarProvider);
     final report = await CalendarSyncDelegate.sync(
       isar,
       force: manual,
@@ -30,14 +31,15 @@ Future<CalendarSyncReport> runCalendarSyncWithFeedback({
     );
 
     if (report.hasAnyChange) {
-      invalidateAllCoreDataProviders(ref.invalidate);
+      container.invalidate(routineDaysProvider);
+      container.invalidate(heatmapProvider);
     }
 
     if (!context.mounted) return report;
-    final theme = ref.read(currentThemeProvider);
+    final theme = container.read(currentThemeProvider);
 
     if (report.totalNewVisibleCount > 0) {
-      ref.read(mascotStateMachineProvider.notifier).notifyTaskCreated();
+      container.read(mascotStateMachineProvider.notifier).notifyTaskCreated();
       final count = report.totalNewVisibleCount;
       final label = count == 1
           ? '1 item importado da agenda TaskTasker'
@@ -51,8 +53,9 @@ Future<CalendarSyncReport> runCalendarSyncWithFeedback({
         message: '📅 $label',
         onUndo: () async {
           await CalendarSyncDelegate.undoImportBatch(isar, keysToUndo);
-          invalidateAllCoreDataProviders(ref.invalidate);
-          ref.read(mascotStateMachineProvider.notifier).notifyCompletionUndone();
+          container.invalidate(routineDaysProvider);
+          container.invalidate(heatmapProvider);
+          container.read(mascotStateMachineProvider.notifier).notifyCompletionUndone();
         },
       );
       return report;
@@ -88,7 +91,7 @@ Future<CalendarSyncReport> runCalendarSyncWithFeedback({
 
     return report;
   } finally {
-    ref.read(isCalendarSyncingProvider.notifier).state = false;
+    container.read(isCalendarSyncingProvider.notifier).state = false;
   }
 }
 

@@ -305,8 +305,11 @@ class RoutineService {
       }
 
       if (didInjectWeekendTasks) {
-        profile.lastWeekendInjection = today;
-        await _isar.userProfiles.put(profile);
+        final freshProfile = await _isar.userProfiles.get(1);
+        if (freshProfile != null) {
+          freshProfile.lastWeekendInjection = today;
+          await _isar.userProfiles.put(freshProfile);
+        }
       }
 
       final r = Routine()
@@ -479,22 +482,26 @@ class RoutineService {
       }
     }
 
-    if (lastDateNormalized == yesterdayNormalized && yesterdayHadCompletedTasks) {
-      updatedProfile.streakDays += 1;
-    } else {
-      updatedProfile.streakDays = 0; // Quebrou o streak
-    }
-
-    if (updatedProfile.streakDays > updatedProfile.streakRecord) {
-      updatedProfile.streakRecord = updatedProfile.streakDays;
-    }
-    updatedProfile.lastRoutineDate = today;
-
+    final newStreakDays =
+        (lastDateNormalized == yesterdayNormalized && yesterdayHadCompletedTasks)
+            ? updatedProfile.streakDays + 1
+            : 0;
+    UserProfile? persistedProfile;
     await _isar.writeTxn(() async {
-      await _isar.userProfiles.put(updatedProfile);
+      final freshProfile = await _isar.userProfiles.get(1);
+      if (freshProfile == null) return;
+      freshProfile.streakDays = newStreakDays;
+      if (freshProfile.streakDays > freshProfile.streakRecord) {
+        freshProfile.streakRecord = freshProfile.streakDays;
+      }
+      freshProfile.lastRoutineDate = today;
+      await _isar.userProfiles.put(freshProfile);
+      persistedProfile = freshProfile;
     });
 
-    await _xp.checkStreakBonus(updatedProfile);
+    if (persistedProfile != null) {
+      await _xp.checkStreakBonus(persistedProfile!);
+    }
   }
 
   // ── Task CRUD ────────────────────────────────────────────────
@@ -810,14 +817,19 @@ class RoutineService {
     });
 
     if (imageToDelete != null) {
-      final refs = await _isar.tasks.filter().imageFileNameEqualTo(imageToDelete).count();
-      if (refs == 0) {
-        await ImageService.deleteImage(imageToDelete!);
-      }
+      await _deleteImageIfUnreferenced(imageToDelete);
     }
 
     if (deleted) {
       await AlarmService.cancelAllForTask(taskId);
+    }
+  }
+
+  Future<void> _deleteImageIfUnreferenced(String? fileName) async {
+    if (fileName == null || fileName.isEmpty) return;
+    final refs = await _isar.tasks.filter().imageFileNameEqualTo(fileName).count();
+    if (refs == 0) {
+      await ImageService.deleteImage(fileName);
     }
   }
 
@@ -1788,7 +1800,7 @@ class RoutineService {
     }
 
     if (oldFileNameToDelete != null) {
-      await ImageService.deleteImage(oldFileNameToDelete!);
+      await _deleteImageIfUnreferenced(oldFileNameToDelete);
     }
   }
 
@@ -1810,15 +1822,16 @@ class RoutineService {
     }
   }
 
-  /// Registra conclusão de foco Pomodoro com incremento seguro e XP
+  /// Registra conclusão de foco Pomodoro com incremento seguro e XP atômico
   Future<void> recordFocusSession(int taskId) async {
-    final task = await _isar.tasks.get(taskId);
-    if (task == null) return;
     await _isar.writeTxn(() async {
-      task.focusCount++;
-      await _isar.tasks.put(task);
+      final fresh = await _isar.tasks.get(taskId);
+      if (fresh == null) return;
+      fresh.focusCount++;
+      fresh.version++;
+      await _isar.tasks.put(fresh);
+      await _xp.applyXpInTxn(8, 'Sessão de foco concluída 🎯 (${fresh.text})');
     });
-    await _xp.addXp(8, 'Sessão de foco concluída 🎯 (${task.text})');
   }
 
   // ── TaskTree (delegado coeso em routine/task_tree_delegate.dart) ─────────
@@ -1917,7 +1930,7 @@ class RoutineService {
       await AlarmService.cancelAllForTask(taskId);
     }
     for (final image in imagesToDelete) {
-      await ImageService.deleteImage(image);
+      await _deleteImageIfUnreferenced(image);
     }
   }
 
@@ -2268,7 +2281,7 @@ class RoutineService {
           });
         }
         for (final img in imagesToRemove) {
-          await ImageService.deleteImage(img);
+          await _deleteImageIfUnreferenced(img);
         }
       }
     }

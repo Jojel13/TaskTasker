@@ -7,6 +7,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,21 +24,20 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Configurar cache Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Configurar Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.5'
           channel: 'stable'
+          cache: true
 
       - name: Configurar Python para validacao de assets
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
-      - name: Blindagem de Memória (Evita Java Heap Space)
-        run: |
-          mkdir -p ~/.gradle
-          echo "org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=512m -XX:+UseG1GC" >> ~/.gradle/gradle.properties
 
       - name: Instalar dependencias
         run: flutter pub get
@@ -51,35 +53,45 @@ jobs:
       - name: Executar testes automatizados e regressao (flutter test)
         run: |
           set +e
-          flutter test -r expanded 2>&1 | tee test_output.log
+          flutter test -r expanded 2>&1 | tee /tmp/tasktasker_test_output.log
           EXIT_CODE=${PIPESTATUS[0]}
           if [ $EXIT_CODE -ne 0 ]; then
-            grep -E "(\[E\]|Exception|Error|Expected:|Actual:|Failed to load)" test_output.log | head -n 15 | while IFS= read -r line; do
+            grep -E "(\[E\]|Exception|Error|Expected:|Actual:|Failed to load)" /tmp/tasktasker_test_output.log | head -n 15 | while IFS= read -r line; do
               echo "::error::${line}"
             done
           fi
           exit $EXIT_CODE
 
-      - name: Corrigir SDK 36 e Namespace (Isar e App)
-        run: |
-          # 1. Injeta o namespace no banco de dados Isar
-          find /home/runner/.pub-cache/ -name "build.gradle" -path "*isar_flutter_libs*" -exec sed -i '/android {/a \    namespace "dev.isar.isar_flutter_libs"' {} + || true
-
-          # 2. Força EXCLUSIVAMENTE o Isar a usar o SDK 36
-          find /home/runner/.pub-cache/ -name "build.gradle" -path "*isar_flutter_libs*" -exec sed -i 's/compileSdkVersion [0-9]*/compileSdkVersion 36/g' {} + || true
-
-          # 3. Garante que o aplicativo principal use SDK 36 (Cobre arquivos .gradle e .gradle.kts sem gerar erro)
-          sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/g' android/app/build.gradle.kts || true
-          sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 36/g' android/app/build.gradle || true
-          sed -i 's/compileSdk flutter.compileSdkVersion/compileSdk 36/g' android/app/build.gradle || true
-
-      - name: Compilar APK Release
+      - name: Configurar assinatura persistente de Release (quando Secrets presentes)
         if: github.event_name != 'pull_request'
-        run: flutter build apk --release
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ] && [ -n "$STORE_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+            cat <<EOF > android/key.properties
+          storePassword=$STORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=upload-keystore.jks
+          EOF
+            echo "Assinatura de release persistente configurada via Secrets."
+          else
+            echo "::warning::Secrets de assinatura ausentes; usando debug.keystore efêmera (não compatível para update in-place entre builds de CI)."
+          fi
 
-      - name: Disponibilizar APK para download
+      - name: Compilar APKs Release otimizados por ABI (--split-per-abi)
+        if: github.event_name != 'pull_request'
+        run: flutter build apk --release --split-per-abi
+
+      - name: Disponibilizar APKs para download
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: TaskTasker-Release
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: TaskTasker-Release-APKs
+          path: |
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk

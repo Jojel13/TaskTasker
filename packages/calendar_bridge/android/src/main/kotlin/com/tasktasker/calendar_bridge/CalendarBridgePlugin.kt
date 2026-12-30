@@ -8,6 +8,8 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.CalendarContract
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
@@ -17,6 +19,8 @@ import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.MethodChannel.MethodCallHandler
 import io.flutter.plugin.common.MethodChannel.Result
 import io.flutter.plugin.common.PluginRegistry
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 /**
  * Ponte local estritamente somente-leitura (`READ_CALENDAR`) com o `CalendarContract` do Android.
@@ -40,15 +44,22 @@ class CalendarBridgePlugin :
     private var activity: Activity? = null
     private var activityBinding: ActivityPluginBinding? = null
     private var pendingPermissionResult: Result? = null
+    private var ioExecutor: ExecutorService? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         appContext = binding.applicationContext
+        ioExecutor = Executors.newSingleThreadExecutor()
         channel = MethodChannel(binding.binaryMessenger, CHANNEL_NAME)
         channel.setMethodCallHandler(this)
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         channel.setMethodCallHandler(null)
+        pendingPermissionResult?.success(false)
+        pendingPermissionResult = null
+        ioExecutor?.shutdownNow()
+        ioExecutor = null
         appContext = null
     }
 
@@ -59,7 +70,7 @@ class CalendarBridgePlugin :
     }
 
     override fun onDetachedFromActivityForConfigChanges() {
-        detachActivity()
+        detachActivity(resolvePending = false)
     }
 
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) {
@@ -67,13 +78,17 @@ class CalendarBridgePlugin :
     }
 
     override fun onDetachedFromActivity() {
-        detachActivity()
+        detachActivity(resolvePending = true)
     }
 
-    private fun detachActivity() {
+    private fun detachActivity(resolvePending: Boolean) {
         activityBinding?.removeRequestPermissionsResultListener(this)
         activityBinding = null
         activity = null
+        if (resolvePending) {
+            pendingPermissionResult?.success(false)
+            pendingPermissionResult = null
+        }
     }
 
     override fun onRequestPermissionsResult(
@@ -133,10 +148,18 @@ class CalendarBridgePlugin :
                     result.error("PERMISSION_DENIED", "Permissão READ_CALENDAR não concedida.", null)
                     return
                 }
-                try {
-                    result.success(queryCalendars(ctx))
-                } catch (t: Throwable) {
-                    result.error("QUERY_CALENDARS_ERROR", t.message, null)
+                val exec = ioExecutor
+                if (exec == null || exec.isShutdown) {
+                    result.error("ENGINE_DETACHED", "Executor indisponível.", null)
+                    return
+                }
+                exec.execute {
+                    try {
+                        val calendars = queryCalendars(ctx)
+                        mainHandler.post { result.success(calendars) }
+                    } catch (t: Throwable) {
+                        mainHandler.post { result.error("QUERY_CALENDARS_ERROR", t.message, null) }
+                    }
                 }
             }
 
@@ -153,18 +176,24 @@ class CalendarBridgePlugin :
                 val windowStartMs = (call.argument<Number>("windowStartMs"))?.toLong()
                 val windowEndMs = (call.argument<Number>("windowEndMs"))?.toLong()
                 val includeCancelled = call.argument<Boolean>("includeCancelled") ?: false
-                try {
-                    result.success(
-                        queryEventsForCalendar(
+                val exec = ioExecutor
+                if (exec == null || exec.isShutdown) {
+                    result.error("ENGINE_DETACHED", "Executor indisponível.", null)
+                    return
+                }
+                exec.execute {
+                    try {
+                        val events = queryEventsForCalendar(
                             ctx = ctx,
                             calendarId = calendarId,
                             windowStartMs = windowStartMs,
                             windowEndMs = windowEndMs,
                             includeCancelled = includeCancelled
                         )
-                    )
-                } catch (t: Throwable) {
-                    result.error("QUERY_EVENTS_ERROR", t.message, null)
+                        mainHandler.post { result.success(events) }
+                    } catch (t: Throwable) {
+                        mainHandler.post { result.error("QUERY_EVENTS_ERROR", t.message, null) }
+                    }
                 }
             }
 
@@ -176,16 +205,24 @@ class CalendarBridgePlugin :
                     result.success(false)
                     return
                 }
-                try {
-                    val account = Account(accountName, accountType)
-                    val extras = Bundle().apply {
-                        putBoolean(ContentResolver.SYNC_EXTRAS_MANUAL, true)
-                        putBoolean(ContentResolver.SYNC_EXTRAS_EXPEDITED, true)
-                    }
-                    ContentResolver.requestSync(account, CalendarContract.AUTHORITY, extras)
-                    result.success(true)
-                } catch (_: Throwable) {
+                val exec = ioExecutor
+                if (exec == null || exec.isShutdown) {
                     result.success(false)
+                    return
+                }
+                exec.execute {
+                    val ok = try {
+                        val account = Account(accountName, accountType)
+                        val extras = Bundle().apply {
+                            putBoolean(ContentResolver.SYNC_EXTRAS_MANUAL, true)
+                            putBoolean(ContentResolver.SYNC_EXTRAS_EXPEDITED, true)
+                        }
+                        ContentResolver.requestSync(account, CalendarContract.AUTHORITY, extras)
+                        true
+                    } catch (_: Throwable) {
+                        false
+                    }
+                    mainHandler.post { result.success(ok) }
                 }
             }
 
@@ -307,10 +344,14 @@ class CalendarBridgePlugin :
         }
 
         if (windowStartMs != null) {
-            // Séries recorrentes (RRULE preenchido) permanecem elegíveis mesmo quando DTSTART inicial é antigo.
+            // Séries recorrentes ativas permanecem elegíveis mesmo com DTSTART antigo,
+            // mas séries já encerradas (LAST_DATE < windowStartMs) são descartadas.
             whereParts.add(
-                "((${CalendarContract.Events.RRULE} IS NOT NULL AND ${CalendarContract.Events.RRULE} != '') OR ${CalendarContract.Events.DTSTART} >= ?)"
+                "((${CalendarContract.Events.RRULE} IS NOT NULL AND ${CalendarContract.Events.RRULE} != '' " +
+                    "AND (${CalendarContract.Events.LAST_DATE} IS NULL OR ${CalendarContract.Events.LAST_DATE} >= ?)) " +
+                    "OR ${CalendarContract.Events.DTSTART} >= ?)"
             )
+            args.add(windowStartMs.toString())
             args.add(windowStartMs.toString())
         }
 

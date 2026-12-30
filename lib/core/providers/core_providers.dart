@@ -384,11 +384,11 @@ final heatmapProvider = FutureProvider<Map<DateTime, int>>((ref) async {
     if (total > 0 && completed > 0) {
       final percentage = completed / total;
       int weight = 1;
-      if (percentage >= 1.0) {
+      if (percentage >= 0.75) {
         weight = 4;
-      } else if (percentage >= 0.75) {
+      } else if (percentage >= 0.50) {
         weight = 3;
-      } else if (percentage >= 0.5) {
+      } else if (percentage >= 0.25) {
         weight = 2;
       }
       

@@ -269,7 +269,7 @@ class _TaskCardState extends ConsumerState<TaskCard> {
                 context,
                 MaterialPageRoute(builder: (_) => TaskTreeScreen(task: widget.task, isReadOnly: widget.isReadOnly && !canInteractYesterday)),
               );
-              setState(() {});
+              if (mounted) setState(() {});
             },
             backgroundColor: actionOverlayColor,
             foregroundColor: theme.taskYellow,
@@ -283,7 +283,7 @@ class _TaskCardState extends ConsumerState<TaskCard> {
                 context,
                 MaterialPageRoute(builder: (_) => FocusScreen(task: widget.task)),
               );
-              setState(() {});
+              if (mounted) setState(() {});
             },
             backgroundColor: actionOverlayColor,
             foregroundColor: theme.accent,

@@ -191,15 +191,18 @@ class _MainWrapperState extends ConsumerState<MainWrapper> with WidgetsBindingOb
     if (task.alarmFullScreen && task.status != TaskStatus.completed) {
       if (_isAlarmScreenOpen) return;
       _isAlarmScreenOpen = true;
-      await Navigator.push(
-        context,
-        PageRouteBuilder(
-          pageBuilder: (c, a1, a2) => AlarmRingingScreen(task: task!),
-          transitionsBuilder: (c, anim, a2, child) => FadeTransition(opacity: anim, child: child),
-          transitionDuration: const Duration(milliseconds: 300),
-        ),
-      );
-      _isAlarmScreenOpen = false;
+      try {
+        await Navigator.push(
+          context,
+          PageRouteBuilder(
+            pageBuilder: (c, a1, a2) => AlarmRingingScreen(task: task!),
+            transitionsBuilder: (c, anim, a2, child) => FadeTransition(opacity: anim, child: child),
+            transitionDuration: const Duration(milliseconds: 300),
+          ),
+        );
+      } finally {
+        _isAlarmScreenOpen = false;
+      }
       return;
     }
 

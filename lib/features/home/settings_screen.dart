@@ -1,8 +1,8 @@
 import 'package:calendar_bridge/calendar_bridge.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:clipboard/clipboard.dart';
 import 'package:intl/intl.dart';
 import '../../core/providers/core_providers.dart';
 import '../../core/theme/theme_config.dart';
@@ -429,7 +429,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final theme = ref.read(currentThemeProvider);
     try {
       final data = await ref.read(backupServiceProvider).exportBackupData();
-      await FlutterClipboard.copy(data);
+      await Clipboard.setData(ClipboardData(text: data));
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -1646,7 +1646,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   style: theme.fontStyleBase(const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                 ),
                 onPressed: () async {
-                  await FlutterClipboard.copy(kOfficialChatGptCalendarPrompt);
+                  await Clipboard.setData(
+                    const ClipboardData(text: kOfficialChatGptCalendarPrompt),
+                  );
                   if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
